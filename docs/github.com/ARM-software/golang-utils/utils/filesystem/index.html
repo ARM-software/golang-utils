@@ -141,6 +141,7 @@
   <li><a href="#NewTarFileSystemFromStandardFileSystem">func NewTarFileSystemFromStandardFileSystem(source string, limits ILimits) (ICloseableFS, File, error)</a></li>
   <li><a href="#NewZipFileSystem">func NewZipFileSystem(fs FS, source string, limits ILimits) (zipFs ICloseableFS, zipFile File, err error)</a></li>
   <li><a href="#NewZipFileSystemFromStandardFileSystem">func NewZipFileSystemFromStandardFileSystem(source string, limits ILimits) (ICloseableFS, File, error)</a></li>
+  <li><a href="#PathContains">func PathContains(basePath, targetPath string) bool</a></li>
   <li><a href="#PathSeparator">func PathSeparator() rune</a></li>
   <li><a href="#ReadFile">func ReadFile(name string) ([]byte, error)</a></li>
   <li><a href="#ReadFileContent">func ReadFileContent(ctx context.Context, file File) ([]byte, error)</a></li>
@@ -169,6 +170,7 @@
           <li><a href="#ExtendedOsFs.ChownIfPossible">func (c *ExtendedOsFs) ChownIfPossible(name string, uid int, gid int) error</a></li>
           <li><a href="#ExtendedOsFs.ForceRemoveIfPossible">func (c *ExtendedOsFs) ForceRemoveIfPossible(path string) error</a></li>
           <li><a href="#ExtendedOsFs.LinkIfPossible">func (c *ExtendedOsFs) LinkIfPossible(oldname, newname string) (err error)</a></li>
+          <li><a href="#ExtendedOsFs.Name">func (c *ExtendedOsFs) Name() string</a></li>
           <li><a href="#ExtendedOsFs.Remove">func (c *ExtendedOsFs) Remove(name string) (err error)</a></li>
           </ul>
       </li>
@@ -182,6 +184,7 @@
           <li><a href="#NewInMemoryFileSystem">func NewInMemoryFileSystem() FS</a></li>
           <li><a href="#NewStandardFileSystem">func NewStandardFileSystem() FS</a></li>
           <li><a href="#NewTestFilesystem">func NewTestFilesystem(t *testing.T, pathSeparator rune) FS</a></li>
+          <li><a href="#NewTestFs">func NewTestFs(t *testing.T, fsType FilesystemType) FS</a></li>
           <li><a href="#NewTestOSFilesystem">func NewTestOSFilesystem(t *testing.T) FS</a></li>
           <li><a href="#NewVirtualFileSystem">func NewVirtualFileSystem(vfs afero.Fs, fsType FilesystemType, pathConverter func(path string) string) FS</a></li>
           <li><a href="#NewVirtualFileSystemWithPathSeparator">func NewVirtualFileSystemWithPathSeparator(vfs afero.Fs, fsType FilesystemType, pathConverter func(path string) string, ...) FS</a></li>
@@ -227,6 +230,7 @@
       <ul>
           <li><a href="#NewCloseableVirtualFileSystem">func NewCloseableVirtualFileSystem(vfs afero.Fs, fsType FilesystemType, resourceInUse io.Closer, ...) ICloseableFS</a></li>
           <li><a href="#NewCloseableVirtualFileSystemWithPathSeparator">func NewCloseableVirtualFileSystemWithPathSeparator(vfs afero.Fs, fsType FilesystemType, resourceInUse io.Closer, ...) ICloseableFS</a></li>
+          <li><a href="#NewOsBasePathFs">func NewOsBasePathFs(basePath string) (ICloseableFS, error)</a></li>
           </ul>
       </li>
   <li>
@@ -453,7 +457,7 @@
   
   
   <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span class="p">(</span><span class="w">
-</span><span class="w">	</span><span id="FileSystemTypes"><span class="nx">FileSystemTypes</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">{</span><a href="#StandardFS"><span class="nx">StandardFS</span></a><span class="p">,</span><span class="w"> </span><a href="#InMemoryFS"><span class="nx">InMemoryFS</span></a><span class="p">}</span><span class="w">
+</span><span class="w">	</span><span id="FileSystemTypes"><span class="nx">FileSystemTypes</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">{</span><a href="#StandardFS"><span class="nx">StandardFS</span></a><span class="p">,</span><span class="w"> </span><a href="#InMemoryFS"><span class="nx">InMemoryFS</span></a><span class="p">,</span><span class="w"> </span><a href="#OsBasePathFS"><span class="nx">OsBasePathFS</span></a><span class="p">}</span><span class="w">
 </span><span class="p">)</span></pre>
   <h3 id="pkg-functions">Functions</h3>
   
@@ -787,6 +791,11 @@ fs corresponds to the filesystem to use to find the zip file.
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewZipFileSystemFromStandardFileSystem</span><span class="p">(</span><span class="nx">source</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">limits</span><span class="w"> </span><a href="#ILimits"><span class="nx">ILimits</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a><span class="p">,</span><span class="w"> </span><a href="#File"><span class="nx">File</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <p>NewZipFileSystemFromStandardFileSystem returns a zip filesystem similar to NewZipFileSystem but assumes the zip file described by source can be found on the standard file system.
+<h4 id="PathContains">func PathContains</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">PathContains</span><span class="p">(</span><span class="nx">basePath</span><span class="p">,</span><span class="w"> </span><span class="nx">targetPath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>PathContains reports whether targetPath is contained within basePath using
+lexical path analysis only.
 <h4 id="PathSeparator">func PathSeparator</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">PathSeparator</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a></pre>
@@ -895,6 +904,9 @@ traversal starts and before each non-excluded callback invocation.
   <h5 id="ExtendedOsFs.LinkIfPossible">func (*ExtendedOsFs) LinkIfPossible</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#ExtendedOsFs"><span class="nx">ExtendedOsFs</span></a><span class="p">)</span><span class="w"> </span><span class="nf">LinkIfPossible</span><span class="p">(</span><span class="nx">oldname</span><span class="p">,</span><span class="w"> </span><span class="nx">newname</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <h5 id="ExtendedOsFs.Name">func (*ExtendedOsFs) Name</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#ExtendedOsFs"><span class="nx">ExtendedOsFs</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Name</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
   <h5 id="ExtendedOsFs.Remove">func (*ExtendedOsFs) Remove</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#ExtendedOsFs"><span class="nx">ExtendedOsFs</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Remove</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
@@ -1157,6 +1169,9 @@ An exclusion pattern correspond to a regex string following the syntax defined i
   <h5 id="NewTestFilesystem">func NewTestFilesystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <h5 id="NewTestFs">func NewTestFs</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFs</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewTestOSFilesystem">func NewTestOSFilesystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestOSFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
@@ -1217,6 +1232,8 @@ This constructor also gives the possibility to set the path separator when it is
 </span><span class="w">	</span><span id="Custom"><span class="nx">Custom</span></span><span class="w">
 </span><span class="w">	</span><span id="ZipFS"><span class="nx">ZipFS</span></span><span class="w">
 </span><span class="w">	</span><span id="TarFS"><span class="nx">TarFS</span></span><span class="w">
+</span><span class="w">	</span><span id="OsBasePathFS"><span class="nx">OsBasePathFS</span></span><span class="w">
+</span><span class="w">	</span><span id="PermissionDeniedFS"><span class="nx">PermissionDeniedFS</span></span><span class="w">
 </span><span class="p">)</span></pre>
   <h5 id="FilesystemTypeString">func FilesystemTypeString</h5>
   
@@ -1287,6 +1304,20 @@ It is a wrapper over afero.FS virtual filesystem and tends to define common file
   <p>NewCloseableVirtualFileSystemWithPathSeparator returns a virtual filesystem which requires closing after use.
 It is a wrapper over afero.FS virtual filesystem and tends to define common filesystem utilities as the ones available in posix.
 This constructor also gives the possibility to set the path separator when it is different from the platform.PathSeparator
+<h5 id="NewOsBasePathFs">func NewOsBasePathFs</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOsBasePathFs</span><span class="p">(</span><span class="nx">basePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewOsBasePathFs returns a closeable filesystem rooted at basePath.
+<p>The returned filesystem uses os.Root so all operations remain confined to
+basePath, including traversal through symbolic links. Paths are interpreted
+relative to basePath, while absolute paths already under basePath are mapped
+back to filesystem-relative paths.
+<p>Use this filesystem when code should behave like a writable base-path
+filesystem on the host OS, but path resolution must stay safely confined to a
+specific directory tree. It is suited to operations on untrusted or variable
+paths where afero&apos;s lexical base-path restriction is not sufficient because
+symbolic links also need to be contained.
+<p>The filesystem must be closed after use to release the underlying root handle.
 <h4 id="IFileHash">type IFileHash</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">IFileHash</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">

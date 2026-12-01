@@ -14,6 +14,17 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.175.0 (2026-12-01)
+
+## Features
+
+- :sparkles: `[filesystem]` Add `NewOsBasePathFs`, a safe `os.Root`-backed filesystem for constraining writable filesystem access to a base path. (#202611261347)
+
+## Misc
+
+- #20261126143244337448828
+
+
 # 1.174.0 (2026-11-26)
 
 ## Features
