@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/http
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-http-utils/headers v0.0.0-20181008091004-fed159eddc2a
 	github.com/go-logr/logr v1.4.4
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
