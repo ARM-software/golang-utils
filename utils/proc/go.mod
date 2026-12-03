@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/proc
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/shirou/gopsutil/v4 v4.26.10
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/goleak v1.3.0
