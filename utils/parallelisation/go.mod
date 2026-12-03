@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/parallelisation
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/sasha-s/go-deadlock v0.3.9
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/atomic v1.12.0
