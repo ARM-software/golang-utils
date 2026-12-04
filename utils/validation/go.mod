@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/ARM-software/golang-utils/utils/serialisation v1.175.0
 	github.com/deckarep/golang-set/v2 v2.9.0
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/stretchr/testify v1.12.1
