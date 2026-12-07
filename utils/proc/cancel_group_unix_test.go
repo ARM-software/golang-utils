@@ -47,8 +47,7 @@ func TestCancelExecCommandAfterLeaderExit(t *testing.T) {
 			// Cooperative emergency cleanup cannot signal a recycled PID or group.
 			assert.NoError(t, os.WriteFile(filepath.Join(dir, "cleanup"), nil, 0o600))
 			if child != nil {
-				assert.Eventually(t, func() bool { return !child.IsRunning() || child.IsAZombie() },
-					cancelGroupTestTimeout, cancelGroupPollInterval)
+				assert.True(t, waitCancelGroupChild(child), "child survived emergency cleanup")
 			}
 		}
 	})
@@ -68,9 +67,24 @@ func TestCancelExecCommandAfterLeaderExit(t *testing.T) {
 	require.True(t, child.IsRunning(), "child must survive its leader")
 
 	require.NoError(t, CancelExecCommand(cmd))
-	require.Eventually(t, func() bool { return !child.IsRunning() || child.IsAZombie() },
-		cancelGroupTestTimeout, cancelGroupPollInterval, "owned child survived cancellation")
+	require.True(t, waitCancelGroupChild(child), "owned child survived cancellation")
 	stopped = true
+}
+
+func waitCancelGroupChild(child IProcess) bool {
+	// Poll synchronously: an Eventually predicate may outlive its timeout and race with cleanup.
+	timeout := time.NewTimer(cancelGroupTestTimeout)
+	defer timeout.Stop()
+	ticker := time.NewTicker(cancelGroupPollInterval)
+	defer ticker.Stop()
+	for child.IsRunning() && !child.IsAZombie() {
+		select {
+		case <-ticker.C:
+		case <-timeout.C:
+			return false
+		}
+	}
+	return true
 }
 
 func cancelGroupHelperCommand(t *testing.T, ctx context.Context, role, dir string) *exec.Cmd {
