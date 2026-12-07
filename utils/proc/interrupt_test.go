@@ -6,6 +6,7 @@ package proc
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"runtime"
 	"testing"
@@ -20,6 +21,15 @@ import (
 	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 )
+
+func TestCancelExecCommandInvalidInput(t *testing.T) {
+	require.Error(t, CancelExecCommand(nil))
+	require.NoError(t, CancelExecCommand(&exec.Cmd{}))
+	for _, pid := range []int{-1, 0} {
+		cmd := &exec.Cmd{Process: &os.Process{Pid: pid}}
+		errortest.RequireError(t, CancelExecCommand(cmd), commonerrors.ErrInvalid)
+	}
+}
 
 func TestTerminateGracefully(t *testing.T) {
 	type terminateGracefullyTest struct {
