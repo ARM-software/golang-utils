@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 // Package config provides utilities to load configuration from an environment and perform validation at load time.
 package config
