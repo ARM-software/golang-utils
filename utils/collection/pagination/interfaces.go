@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 // Package pagination provides a ways to iterate over collections.
 // For that purposes, it defines iterators and paginators, which act as an abstraction over the process of iterating over an entire result set of a truncated API operation returning pages.
