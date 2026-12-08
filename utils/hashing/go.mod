@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/OneOfOne/xxhash v1.2.8
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/spaolacci/murmur3 v1.1.0
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
