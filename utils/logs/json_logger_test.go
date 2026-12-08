@@ -15,12 +15,12 @@ import (
 func TestLogMessage(t *testing.T) {
 	defer goleak.VerifyNone(t)
 	t.Run("with writer closing", func(t *testing.T) {
-		loggers, err := NewJSONLogger(NewStdWriterWithSource(), "Test", "TestLogMessage")
+		loggers, err := NewJSONLogger(NewStdWriterWithoutSource(), "Test", "TestLogMessage")
 		require.NoError(t, err)
 		testLog(t, loggers)
 	})
 	t.Run("without writer closing", func(t *testing.T) {
-		writer := NewStdWriterWithSource()
+		writer := NewStdWriterWithoutSource()
 		defer func() { require.NoError(t, writer.Close()) }()
 		loggers, err := NewJSONLoggerWithWriter(writer, "Test", "TestLogMessage")
 		require.NoError(t, err)

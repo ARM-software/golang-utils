@@ -31,8 +31,27 @@ func (w *StdWriter) SetSource(source string) error {
 	return err
 }
 
+// NewStdWriterWithSource returns a stdout writer that emits plaintext source headers.
+//
+// Deprecated: Use NewStdWriterWithoutSource and keep source metadata in logger records.
 func NewStdWriterWithSource() WriterWithSource {
 	return &StdWriter{}
+}
+
+// StdWriterWithoutSource writes to stdout without plaintext source headers.
+// Closing it leaves stdout open.
+type StdWriterWithoutSource struct {
+	StdWriter
+}
+
+func (w *StdWriterWithoutSource) SetSource(_ string) error {
+	return nil
+}
+
+// NewStdWriterWithoutSource returns a stdout writer suitable for structured logs.
+// Source metadata is handled by the logger rather than printed by the writer.
+func NewStdWriterWithoutSource() WriterWithSource {
+	return &StdWriterWithoutSource{}
 }
 
 type StdErrWriter struct {
