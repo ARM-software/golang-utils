@@ -1,1 +1,1 @@
-Add logs.NewStdWriterWithoutSource for structured stdout logging without plaintext source headers, and deprecate NewStdWriterWithSource while preserving its existing behaviour.
+Add opt-in StructuredJSONLogger constructors with source/content envelopes and NewStructuredStdWriter without plaintext headers. Deprecate NewStdWriterWithSource while preserving existing writer and JSON logger output formats.
