@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 // Package subprocess allows you to spawn new processes, log their output/error and obtain their return codes.
 package subprocess
