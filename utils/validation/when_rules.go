@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 package validation
 
 // when_rules.go contains conditional validation helpers that extend
