@@ -116,11 +116,15 @@ func (l *JSONLoggers) Close() error {
 }
 
 // NewJSONLogger creates a Json logger.
+//
+// Deprecated: Use NewStructuredJSONLogger for source/content JSON envelopes.
 func NewJSONLogger(writer WriterWithSource, loggerSource string, source string) (Loggers, error) {
 	return newJSONLogger(true, writer, loggerSource, source, false)
 }
 
 // NewJSONLoggerWithWriter creates a Json logger. It is similar to NewJSONLogger but does not close the writer on Close().
+//
+// Deprecated: Use NewStructuredJSONLoggerWithWriter for source/content JSON envelopes.
 func NewJSONLoggerWithWriter(writer WriterWithSource, loggerSource string, source string) (Loggers, error) {
 	return newJSONLogger(false, writer, loggerSource, source, false)
 }
@@ -163,6 +167,8 @@ func newJSONLogger(closeWriterOnClose bool, writer WriterWithSource, loggerSourc
 // source : source string
 // droppedMessagesLogger : logger for dropped messages
 // If pollInterval is greater than 0, a poller is used otherwise a waiter is used.
+//
+// Deprecated: Use NewStructuredJSONLoggerForSlowWriter for source/content JSON envelopes.
 func NewJSONLoggerForSlowWriter(slowWriter WriterWithSource, ringBufferSize int, pollInterval time.Duration, loggerSource string, source string, droppedMessagesLogger Loggers) (loggers Loggers, err error) {
 	return NewJSONLogger(NewDiodeWriterForSlowWriter(slowWriter, ringBufferSize, pollInterval, droppedMessagesLogger), loggerSource, source)
 }
@@ -178,6 +184,8 @@ func NewJSONLoggerForSlowWriter(slowWriter WriterWithSource, ringBufferSize int,
 // source : source string
 // droppedMessagesLogger : logger for dropped messages
 // If pollInterval is greater than 0, a poller is used otherwise a waiter is used.
+//
+// Deprecated: Use NewStructuredJSONLoggerForSlowWriterWithoutClosingWriter for source/content JSON envelopes.
 func NewJSONLoggerForSlowWriterWithoutClosingWriter(slowWriter WriterWithSource, ringBufferSize int, pollInterval time.Duration, loggerSource string, source string, droppedMessagesLogger Loggers) (loggers Loggers, err error) {
 	// We call NewJSONLogger which closes the writer, because in this case the writer is a DiodeWriter that doesn't close the writer that is passed to it.
 	// JSONLogger.Close()

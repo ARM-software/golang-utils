@@ -1,1 +1,0 @@
-Add opt-in StructuredJSONLogger constructors with source/content envelopes and NewStructuredStdWriter without plaintext headers. Deprecate NewStdWriterWithSource while preserving existing writer and JSON logger output formats.
