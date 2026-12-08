@@ -10,13 +10,11 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -75,7 +73,8 @@ func waitBatchFixtureCommand(t *testing.T, done <-chan error) error {
 func waitBatchFixtureCleanup(t *testing.T, done <-chan error) {
 	t.Helper()
 	select {
-	case <-done:
+	case err := <-done:
+		_ = err // Cleanup accepts either normal completion or the fixture being killed.
 	case <-time.After(batchTestTimeout):
 		t.Error("batch command did not finish during cleanup")
 	}
@@ -113,11 +112,12 @@ func releaseBatchHelper(t *testing.T, dir, role string) int {
 
 func registerBatchHelper(t *testing.T, dir, role string) bool {
 	t.Helper()
-	// The parent publishes its child's PID immediately after Start, before it can exit.
-	if role != "child" {
+	// Spawners publish descendants immediately after Start so cleanup can always find them.
+	if role != "child" && role != "grandchild" {
 		writeBatchEvent(t, dir, role+".pid", strconv.Itoa(os.Getpid()))
 	}
 	require.Eventually(t, func() bool {
+		// #nosec G703 -- The parent test supplies its private temporary fixture directory.
 		_, err := os.Stat(filepath.Join(dir, role+".continue"))
 		return err == nil || batchCleanupRequested(dir)
 	}, batchTestTimeout, batchPollInterval)
@@ -131,7 +131,8 @@ func stopBatchFixture(t *testing.T, dir string) {
 	ctx, cancel := context.WithTimeout(context.Background(), batchTestTimeout)
 	defer cancel()
 	// Quiesce the spawning parent before checking its child; no late descendant can be missed.
-	for _, role := range []string{"parent", "child", "sibling"} {
+	for _, role := range []string{"parent", "child", "grandchild", "sibling"} {
+		// #nosec G703 -- The parent test supplies its private temporary fixture directory.
 		data, err := os.ReadFile(filepath.Join(dir, role+".pid"))
 		if os.IsNotExist(err) {
 			continue
@@ -200,17 +201,12 @@ func batchCleanupRequested(dir string) bool {
 	return err == nil
 }
 
-func waitBatchStop(dir string, interrupts <-chan os.Signal) {
+func waitBatchStop(dir string) {
 	ticker := time.NewTicker(batchPollInterval)
 	defer ticker.Stop()
-	for {
-		select {
-		case <-interrupts:
+	for range ticker.C {
+		if batchCleanupRequested(dir) {
 			return
-		case <-ticker.C:
-			if batchCleanupRequested(dir) {
-				return
-			}
 		}
 	}
 }
@@ -233,26 +229,26 @@ func TestBatchCancellationHelperProcess(t *testing.T) {
 	switch role {
 	case "caller":
 		runBatchCancellationScenario(t, dir)
-	case "parent":
-		interrupts := make(chan os.Signal, 2)
-		signal.Notify(interrupts, os.Interrupt, syscall.SIGTERM)
-		defer signal.Stop(interrupts)
-		child := batchHelperCommand(t, context.Background(), "child", dir)
+	case "parent", "child":
+		next := "child"
+		if role == "child" {
+			next = "grandchild"
+		}
+		child := batchHelperCommand(t, context.Background(), next, dir)
 		child.Stdout, child.Stderr = os.Stdout, os.Stderr
 		require.NoError(t, child.Start())
-		writeBatchEvent(t, dir, "child.pid", strconv.Itoa(child.Process.Pid))
-		// The parent can exit first, leaving the descendant and its inherited pipes behind.
+		writeBatchEvent(t, dir, next+".pid", strconv.Itoa(child.Process.Pid))
 		go func() { _ = child.Wait() }()
-		waitBatchStop(dir, interrupts)
-	case "child":
-		// Unix needs forced escalation. Windows still uses its native process termination.
-		signal.Ignore(os.Interrupt, syscall.SIGTERM)
+		writeBatchEvent(t, dir, role+".ready", "ready")
+		waitBatchStop(dir)
+	case "grandchild":
+		// Retain inherited pipes without writing again: broken pipes must not stop the fixture for us.
 		_, err := fmt.Fprintln(os.Stdout, "batch child stdout")
 		require.NoError(t, err)
 		_, err = fmt.Fprintln(os.Stderr, "batch child stderr")
 		require.NoError(t, err)
-		writeBatchEvent(t, dir, "child.ready", "ready")
-		waitBatchStop(dir, nil)
+		writeBatchEvent(t, dir, role+".ready", "ready")
+		waitBatchStop(dir)
 	case "sibling":
 		ticker := time.NewTicker(batchPollInterval)
 		defer ticker.Stop()

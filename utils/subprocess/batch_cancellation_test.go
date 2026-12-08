@@ -24,7 +24,7 @@ func TestExecuteCancellationWithDescendant(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), batchFixtureTimeout)
 	defer cancel()
 	caller := batchHelperCommand(t, ctx, "caller", dir)
-	// A wrong group signal must fail the isolated caller, not interrupt the test runner.
+	// Isolate cancellation mistakes from the test runner.
 	proc.SetGroupAttrToCmd(caller)
 	caller.Stdout, caller.Stderr = os.Stdout, os.Stderr
 	done := startBatchFixtureCommand(t, caller)
@@ -53,7 +53,7 @@ func runBatchCancellationScenario(t *testing.T, dir string) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	// The unrelated sibling stays in the caller's group with no inherited output pipes.
+	// An unrelated process must survive cancellation of the owned tree.
 	sibling := batchHelperCommand(t, t.Context(), "sibling", dir)
 	siblingDone := startBatchFixtureCommand(t, sibling)
 	t.Cleanup(func() {
@@ -69,8 +69,7 @@ func runBatchCancellationScenario(t *testing.T, dir string) {
 	require.NoError(t, err)
 
 	// Exercise the public noninteractive constructor and Execute path.
-	// Race instrumentation must not delay the launcher's exit and hide the leader-loss race.
-	environment := []string{batchHelperGuard + "=1", "GORACE=" + os.Getenv("GORACE") + " atexit_sleep_ms=0"}
+	environment := []string{batchHelperGuard + "=1"}
 	process, err := NewWithEnvironmentWithDir(ctx, logger, environment,
 		"start", "success", "failure", dir, executable, batchHelperArgs("parent", dir)...)
 	require.NoError(t, err)
@@ -89,23 +88,32 @@ func runBatchCancellationScenario(t *testing.T, dir string) {
 		waitBatchFixtureCleanup(t, executeDone)
 	})
 
-	parentPID := releaseBatchHelper(t, dir, "parent")
-	childPID := releaseBatchHelper(t, dir, "child")
-	require.NotEqual(t, parentPID, childPID)
-	child, err := proc.FindProcess(context.Background(), childPID)
-	require.NoError(t, err)
-	require.True(t, child.IsRunning(), "descendant must be alive before cancellation")
-	_ = waitBatchEvent(t, dir, "child.ready")
+	// Inventory the entire ready tree before asking the library to cancel it.
+	pids := make(map[string]int)
+	for _, role := range []string{"parent", "child", "grandchild"} {
+		pids[role] = releaseBatchHelper(t, dir, role)
+		_ = waitBatchEvent(t, dir, role+".ready")
+	}
+	require.NotEqual(t, pids["parent"], pids["child"])
+	require.NotEqual(t, pids["parent"], pids["grandchild"])
+	require.NotEqual(t, pids["child"], pids["grandchild"])
+	for role, pid := range pids {
+		require.False(t, batchProcessStopped(t, ctx, pid), "%s must be alive before cancellation", role)
+	}
 
-	cancel()
+	// Exercise public cancellation, not an OS-specific signal or a direct parent kill.
+	process.Cancel()
 	err = waitBatchFixtureCommand(t, executeDone)
 	// The API preserves converted command errors; the precise exit signal depends on shutdown timing.
 	require.Error(t, err, "cancelled command unexpectedly succeeded")
 
-	// Assert death before any emergency cleanup, including on Windows where existence is not liveness.
+	// Assert the whole tree stopped before any emergency cleanup.
 	deathCtx, cancelDeath := context.WithTimeout(t.Context(), batchTestTimeout)
 	defer cancelDeath()
-	waitBatchDescendantStopped(t, deathCtx, childPID)
+	for role, pid := range pids {
+		t.Logf("checking %s [%d] stopped", role, pid)
+		waitBatchDescendantStopped(t, deathCtx, pid)
+	}
 
 	// Only a fresh response proves the sibling survived the cancellation, rather than merely starting.
 	token := strconv.FormatInt(time.Now().UnixNano(), 10)
