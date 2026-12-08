@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/platform
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/iamacarpet/go-win64api v0.0.0-20240507095429-873e84e85847
 	github.com/mitchellh/go-homedir v1.1.0
@@ -13,11 +13,11 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/encoding v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.175.0 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.175.1 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
@@ -32,15 +32,15 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.175.0
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.0
-	github.com/ARM-software/golang-utils/utils/proc v1.175.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.175.0
-	github.com/ARM-software/golang-utils/utils/safecast v1.175.0
-	github.com/ARM-software/golang-utils/utils/subprocess/command v1.175.0
-	github.com/ARM-software/golang-utils/utils/validation v1.175.0
+	github.com/ARM-software/golang-utils/utils/collection v1.175.1
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.1
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1
+	github.com/ARM-software/golang-utils/utils/proc v1.175.1
+	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
+	github.com/ARM-software/golang-utils/utils/safecast v1.175.1
+	github.com/ARM-software/golang-utils/utils/subprocess/command v1.175.1
+	github.com/ARM-software/golang-utils/utils/validation v1.175.1
 	github.com/ebitengine/purego v0.11.2 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/google/cabbie v1.0.2 // indirect
