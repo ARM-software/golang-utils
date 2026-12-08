@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 package logs
 
@@ -31,8 +29,25 @@ func (w *StdWriter) SetSource(source string) error {
 	return err
 }
 
+// NewStdWriterWithSource returns a stdout writer that emits plaintext source headers.
 func NewStdWriterWithSource() WriterWithSource {
 	return &StdWriter{}
+}
+
+// StructuredStdWriter writes structured records to stdout without plaintext headers.
+// Closing it leaves stdout open.
+type StructuredStdWriter struct {
+	StdWriter
+}
+
+func (*StructuredStdWriter) SetSource(string) error {
+	return nil
+}
+
+// NewStructuredStdWriter returns a stdout writer without plaintext source headers.
+// The logger is responsible for encoding source metadata in each record.
+func NewStructuredStdWriter() WriterWithSource {
+	return &StructuredStdWriter{}
 }
 
 type StdErrWriter struct {
