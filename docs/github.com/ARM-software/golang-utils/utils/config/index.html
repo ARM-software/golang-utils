@@ -45,6 +45,7 @@ SPDX-License-Identifier: Apache-2.0
   <li><a href="#NewFieldNameConverter">func NewFieldNameConverter(match collection.MatchingFunction[string], converter value.IValueConverter) value.IValueConverter</a></li>
   <li><a href="#NewFieldNameSecretConverter">func NewFieldNameSecretConverter(match collection.MatchingFunction[string]) value.IValueConverter</a></li>
   <li><a href="#NewFieldTagSecretConverter">func NewFieldTagSecretConverter(tagNames ...string) value.IValueConverter</a></li>
+  <li><a href="#NewSecretConverter">func NewSecretConverter(options ...RedactionOption) value.IValueConverter</a></li>
   <li><a href="#NewValueMatchingConverter">func NewValueMatchingConverter(match collection.MatchingFunction[T]) value.IValueConverter</a></li>
   <li><a href="#NewValueTypeConverter">func NewValueTypeConverter(converter reflection.IValueConverter) value.IValueConverter</a></li>
   <li><a href="#ValidateEmbedded">func ValidateEmbedded(cfg Validator) error</a></li>
@@ -78,6 +79,17 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#DefaultLoadingOptions">func DefaultLoadingOptions() *LoadingOptions</a></li>
           <li><a href="#LoadingOptions.HasDecoderOptions">func (o *LoadingOptions) HasDecoderOptions() bool</a></li>
           <li><a href="#LoadingOptions.Validate">func (o *LoadingOptions) Validate() (err error)</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#RedactionOption">type RedactionOption</a>
+      <ul>
+          <li><a href="#WithFirstRunesVisible">func WithFirstRunesVisible(count int) RedactionOption</a></li>
+          <li><a href="#WithFullRedaction">func WithFullRedaction() RedactionOption</a></li>
+          <li><a href="#WithHashReplacement">func WithHashReplacement(key []byte) RedactionOption</a></li>
+          <li><a href="#WithLastRunesVisible">func WithLastRunesVisible(count int) RedactionOption</a></li>
+          <li><a href="#WithMiddleRedaction">func WithMiddleRedaction() RedactionOption</a></li>
+          <li><a href="#WithNoRedaction">func WithNoRedaction() RedactionOption</a></li>
           </ul>
       </li>
   <li>
@@ -156,26 +168,13 @@ libraries and articles, including:
 </ul>
 
   
-  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="SecretConverter"><span class="nx">SecretConverter</span></span><span class="w"> </span><a href="../value"><span class="nx">value</span></a><span class="p">.</span><a href="../value#IValueConverter"><span class="nx">IValueConverter</span></a><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="../value"><span class="nx">value</span></a><span class="p">.</span><a href="../value#ValueConverterFunc"><span class="nf">ValueConverterFunc</span></a><span class="p">(</span><span class="kd">func</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">input</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">	</span><span class="k">if</span><span class="w"> </span><a href="../reflection"><span class="nx">reflection</span></a><span class="p">.</span><a href="../reflection#IsEmpty"><span class="nf">IsEmpty</span></a><span class="p">(</span><span class="nx">input</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="s">&#34;&#34;</span><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#nil"><span class="kc">nil</span></a><span class="w">
-</span><span class="w">	</span><span class="p">}</span><span class="w">
-</span><span class="w">	</span><span class="nx">converted</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><a href="../value"><span class="nx">value</span></a><span class="p">.</span><a href="../value#StringConverter"><span class="nx">StringConverter</span></a><span class="p">.</span><span class="nf">ConvertValue</span><span class="p">(</span><span class="nx">ctx</span><span class="p">,</span><span class="w"> </span><span class="nx">input</span><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#nil"><span class="kc">nil</span></a><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">		</span><span class="k">return</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#nil"><span class="kc">nil</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w">
-</span><span class="w">	</span><span class="p">}</span><span class="w">
-</span><span class="w">	</span><span class="nx">text</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><a href="https://pkg.go.dev/fmt"><span class="nx">fmt</span></a><span class="p">.</span><a href="https://pkg.go.dev/fmt#Sprint"><span class="nf">Sprint</span></a><span class="p">(</span><span class="nx">converted</span><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="nx">runes</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#rune"><span class="nb">rune</span></a><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="k">if</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#len"><span class="nb">len</span></a><span class="p">(</span><span class="nx">runes</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="s">&#34;&#34;</span><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#nil"><span class="kc">nil</span></a><span class="w">
-</span><span class="w">	</span><span class="p">}</span><span class="w">
-</span><span class="w">	</span><span class="nx">first</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><a href="../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../collection#First"><span class="nf">First</span></a><span class="p">(</span><span class="nx">runes</span><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="nx">last</span><span class="p">,</span><span class="w"> </span><span class="nx">_</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><a href="../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../collection#Last"><span class="nf">Last</span></a><span class="p">(</span><span class="nx">runes</span><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="k">return</span><span class="w"> </span><a href="https://pkg.go.dev/fmt"><span class="nx">fmt</span></a><span class="p">.</span><a href="https://pkg.go.dev/fmt#Sprintf"><span class="nf">Sprintf</span></a><span class="p">(</span><span class="s">&#34;%s*****%s&#34;</span><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="nb">string</span></a><span class="p">(</span><span class="nx">first</span><span class="p">),</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="nb">string</span></a><span class="p">(</span><span class="nx">last</span><span class="p">)),</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#nil"><span class="kc">nil</span></a><span class="w">
-</span><span class="p">})</span></pre>
-  <p>SecretConverter converts a value to a masked string.
-<p>It first uses <a href="../value#StringConverter">value.StringConverter</a> to normalise the input into a string,
-then preserves the first and last rune with `*****` in between.
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="FullSecretConverter"><span class="nx">FullSecretConverter</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="#NewSecretConverter"><span class="nf">NewSecretConverter</span></a><span class="p">()</span></pre>
+  <p>FullSecretConverter replaces non-empty values with a fixed mask.
+
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="SecretConverter"><span class="nx">SecretConverter</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="#NewSecretConverter"><span class="nf">NewSecretConverter</span></a><span class="p">(</span><span class="nf">withMiddleRedaction</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span></pre>
+  <p>SecretConverter uses the original masking scheme, preserving the first and
+last rune even for short values. For new callers, use <a href="#NewSecretConverter">NewSecretConverter</a>.
 <h3 id="pkg-functions">Functions</h3>
   
   <h4 id="BindFlagToEnv">func BindFlagToEnv</h4>
@@ -318,6 +317,12 @@ field metadata carried through the conversion context, and delegates the
 masking itself to <a href="#SecretConverter">SecretConverter</a>. This is useful when generating
 environment-variable views or other derived representations of configuration
 that should avoid leaking secrets or sensitive personal data.
+<h4 id="NewSecretConverter">func NewSecretConverter</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewSecretConverter</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a><span class="p">)</span><span class="w"> </span><a href="../value"><span class="nx">value</span></a><span class="p">.</span><a href="../value#IValueConverter"><span class="nx">IValueConverter</span></a></pre>
+  <p>NewSecretConverter converts values to strings using <a href="../value#StringConverter">value.StringConverter</a>
+and applies full redaction by default. The last non-nil option wins. When
+masking is enabled, cancellation is honoured and empty values stay empty.
 <h4 id="NewValueMatchingConverter">func NewValueMatchingConverter</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewValueMatchingConverter</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">](</span><span class="nx">match</span><span class="w"> </span><a href="../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><span class="nx">T</span><span class="p">])</span><span class="w"> </span><a href="../value"><span class="nx">value</span></a><span class="p">.</span><a href="../value#IValueConverter"><span class="nx">IValueConverter</span></a></pre>
@@ -434,7 +439,40 @@ including support for custom decode hooks and optional keyring integration.
   <h5 id="LoadingOptions.Validate">func (*LoadingOptions) Validate</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#LoadingOptions"><span class="nx">LoadingOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h4 id="Validator">type Validator</h4>
+  <h4 id="RedactionOption">type RedactionOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">RedactionOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><span class="nx">secretRedaction</span><span class="p">)</span></pre>
+    <p>RedactionOption configures the masking scheme used by <a href="#NewSecretConverter">NewSecretConverter</a>.
+<h5 id="WithFirstRunesVisible">func WithFirstRunesVisible</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithFirstRunesVisible</span><span class="p">(</span><span class="nx">count</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithFirstRunesVisible preserves the first count Unicode code points. Values
+with at most count code points, or a non-positive count, use full redaction.
+<h5 id="WithFullRedaction">func WithFullRedaction</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithFullRedaction</span><span class="p">()</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithFullRedaction replaces the entire value with a fixed mask.
+<h5 id="WithHashReplacement">func WithHashReplacement</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithHashReplacement</span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithHashReplacement replaces each value with its hexadecimal HMAC-SHA-256
+digest. Use a strong, private key. Equal values produce equal digests with
+the same key. An empty key selects full redaction.
+<h5 id="WithLastRunesVisible">func WithLastRunesVisible</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithLastRunesVisible</span><span class="p">(</span><span class="nx">count</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithLastRunesVisible preserves the last count Unicode code points. Values
+with at most count code points, or a non-positive count, use full redaction.
+<h5 id="WithMiddleRedaction">func WithMiddleRedaction</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithMiddleRedaction</span><span class="p">()</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithMiddleRedaction preserves the first and last Unicode code points. Values
+shorter than three code points are fully masked.
+<h5 id="WithNoRedaction">func WithNoRedaction</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithNoRedaction</span><span class="p">()</span><span class="w"> </span><a href="#RedactionOption"><span class="nx">RedactionOption</span></a></pre>
+  <p>WithNoRedaction disables masking and uses <a href="../value#StringConverter">value.StringConverter</a> unchanged.
+<h4 id="Validator">type Validator</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Validator</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span><span class="w">	</span><span id="Validator.Validate"><span class="nf">Validate</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
