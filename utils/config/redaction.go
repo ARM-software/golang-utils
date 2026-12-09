@@ -5,7 +5,10 @@ package config
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"fmt"
+	"slices"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/reflection"
@@ -72,6 +75,21 @@ func WithMiddleRedaction() RedactionOption {
 // WithNoRedaction disables masking and uses [value.StringConverter] unchanged.
 func WithNoRedaction() RedactionOption {
 	return withSecretMask(nil)
+}
+
+// WithHashReplacement replaces each value with its hexadecimal HMAC-SHA-256
+// digest. Use a strong, private key. Equal values produce equal digests with
+// the same key. An empty key selects full redaction.
+func WithHashReplacement(key []byte) RedactionOption {
+	if len(key) == 0 {
+		return WithFullRedaction()
+	}
+	key = slices.Clone(key)
+	return withSecretMask(func(text string) string {
+		digest := hmac.New(sha256.New, key)
+		_, _ = digest.Write([]byte(text))
+		return fmt.Sprintf("%x", digest.Sum(nil))
+	})
 }
 
 // WithFirstRunesVisible preserves the first count Unicode code points. Values

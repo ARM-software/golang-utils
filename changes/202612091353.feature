@@ -1,1 +1,1 @@
-:sparkles: Add `config.NewSecretConverter` with full, middle, first- or last-character masking options and explicit opt-out; `config.FullSecretConverter` provides a ready-to-use full redactor.
+:sparkles: Add `config.NewSecretConverter` with full and partial masking, keyed hash replacement and explicit opt-out; `config.FullSecretConverter` provides a ready-to-use full redactor.
