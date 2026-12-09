@@ -14,6 +14,17 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.175.1 (2026-12-08)
+
+## Bugfixes
+
+- :bug: add a logger that puts source metadata and log content in an envelope to ensure that output is valid JSON (#20261208142855)
+
+## Misc
+
+- #20261208143105981522504
+
+
 # 1.175.0 (2026-12-01)
 
 ## Features

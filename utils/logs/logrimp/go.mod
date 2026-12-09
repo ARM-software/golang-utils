@@ -5,10 +5,10 @@ go 1.26.0
 replace github.com/ARM-software/golang-utils/utils => ../../
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
 	github.com/bombsimon/logrusr/v4 v4.2.0
 	github.com/evanphx/hclogr v0.2.0
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zapr v1.3.0
 	github.com/hashicorp/go-hclog v1.6.3
