@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 	"github.com/ARM-software/golang-utils/utils/value"
 )
@@ -24,19 +25,19 @@ type secretRedaction struct {
 	mask func(string) string
 }
 
-// RedactionOptions configures the masking scheme used by [NewSecretConverter].
-type RedactionOptions func(*secretRedaction)
+// RedactionOption configures the masking scheme used by [NewSecretConverter].
+type RedactionOption func(*secretRedaction)
 
 // NewSecretConverter converts values to strings using [value.StringConverter]
 // and applies full redaction by default. The last non-nil option wins. When
 // masking is enabled, empty inputs and empty string results stay empty.
-func NewSecretConverter(options ...RedactionOptions) value.IValueConverter {
+func NewSecretConverter(options ...RedactionOption) value.IValueConverter {
 	config := secretRedaction{mask: maskFullSecret}
-	for _, option := range options {
+	collection.ForEach(options, func(option RedactionOption) {
 		if option != nil {
 			option(&config)
 		}
-	}
+	})
 	if config.mask == nil {
 		return value.StringConverter
 	}
@@ -58,56 +59,58 @@ func NewSecretConverter(options ...RedactionOptions) value.IValueConverter {
 }
 
 // WithFullRedaction replaces the entire value with a fixed mask.
-func WithFullRedaction() RedactionOptions {
+func WithFullRedaction() RedactionOption {
 	return withSecretMask(maskFullSecret)
 }
 
 // WithMiddleRedaction preserves the first and last Unicode code points. Values
 // shorter than three code points are fully masked.
-func WithMiddleRedaction() RedactionOptions {
+func WithMiddleRedaction() RedactionOption {
 	return withMiddleRedaction(3)
 }
 
 // WithNoRedaction disables masking and uses [value.StringConverter] unchanged.
-func WithNoRedaction() RedactionOptions {
+func WithNoRedaction() RedactionOption {
 	return withSecretMask(nil)
 }
 
 // WithFirstRunesVisible preserves the first count Unicode code points. Values
 // with at most count code points, or a non-positive count, use full redaction.
-func WithFirstRunesVisible(count int) RedactionOptions {
+func WithFirstRunesVisible(count int) RedactionOption {
 	return withSecretMask(func(text string) string {
 		runes := []rune(text)
 		if count <= 0 || len(runes) <= count {
 			return secretMask
 		}
-		return string(runes[:count]) + secretMask
+		return fmt.Sprintf("%s%s", string(runes[:count]), secretMask)
 	})
 }
 
 // WithLastRunesVisible preserves the last count Unicode code points. Values
 // with at most count code points, or a non-positive count, use full redaction.
-func WithLastRunesVisible(count int) RedactionOptions {
+func WithLastRunesVisible(count int) RedactionOption {
 	return withSecretMask(func(text string) string {
 		runes := []rune(text)
 		if count <= 0 || len(runes) <= count {
 			return secretMask
 		}
-		return secretMask + string(runes[len(runes)-count:])
+		return fmt.Sprintf("%s%s", secretMask, string(runes[len(runes)-count:]))
 	})
 }
 
-func withMiddleRedaction(minimumLength int) RedactionOptions {
+func withMiddleRedaction(minimumLength int) RedactionOption {
 	return withSecretMask(func(text string) string {
 		runes := []rune(text)
 		if len(runes) < minimumLength {
 			return secretMask
 		}
-		return fmt.Sprintf("%c%s%c", runes[0], secretMask, runes[len(runes)-1])
+		first, _ := collection.First(runes)
+		last, _ := collection.Last(runes)
+		return fmt.Sprintf("%c%s%c", first, secretMask, last)
 	})
 }
 
-func withSecretMask(mask func(string) string) RedactionOptions {
+func withSecretMask(mask func(string) string) RedactionOption {
 	return func(config *secretRedaction) {
 		config.mask = mask
 	}

@@ -99,20 +99,20 @@ func TestNewSecretConverter(t *testing.T) {
 	tests := []struct {
 		name    string
 		input   any
-		options []RedactionOptions
+		options []RedactionOption
 		want    string
 	}{
 		{name: "full by default", input: "café", want: "*****"},
-		{name: "explicit full", input: "café", options: []RedactionOptions{WithFullRedaction()}, want: "*****"},
-		{name: "middle", input: "éab界", options: []RedactionOptions{WithMiddleRedaction()}, want: "é*****界"},
-		{name: "short middle", input: "é界", options: []RedactionOptions{WithMiddleRedaction()}, want: "*****"},
-		{name: "no redaction", input: 42, options: []RedactionOptions{WithNoRedaction()}, want: "42"},
-		{name: "visible first two", input: "é界abc", options: []RedactionOptions{WithFirstRunesVisible(2)}, want: "é界*****"},
-		{name: "visible last two", input: "abcé界", options: []RedactionOptions{WithLastRunesVisible(2)}, want: "*****é界"},
-		{name: "count would expose entire value", input: "é界", options: []RedactionOptions{WithLastRunesVisible(2)}, want: "*****"},
-		{name: "non-positive visible count", input: "café", options: []RedactionOptions{WithFirstRunesVisible(-1)}, want: "*****"},
-		{name: "empty input", input: nil, options: []RedactionOptions{WithMiddleRedaction()}, want: ""},
-		{name: "last option wins", input: "café", options: []RedactionOptions{WithNoRedaction(), WithFullRedaction(), nil}, want: "*****"},
+		{name: "explicit full", input: "café", options: []RedactionOption{WithFullRedaction()}, want: "*****"},
+		{name: "middle", input: "éab界", options: []RedactionOption{WithMiddleRedaction()}, want: "é*****界"},
+		{name: "short middle", input: "é界", options: []RedactionOption{WithMiddleRedaction()}, want: "*****"},
+		{name: "no redaction", input: 42, options: []RedactionOption{WithNoRedaction()}, want: "42"},
+		{name: "visible first two", input: "é界abc", options: []RedactionOption{WithFirstRunesVisible(2)}, want: "é界*****"},
+		{name: "visible last two", input: "abcé界", options: []RedactionOption{WithLastRunesVisible(2)}, want: "*****é界"},
+		{name: "count would expose entire value", input: "é界", options: []RedactionOption{WithLastRunesVisible(2)}, want: "*****"},
+		{name: "non-positive visible count", input: "café", options: []RedactionOption{WithFirstRunesVisible(-1)}, want: "*****"},
+		{name: "empty input", input: nil, options: []RedactionOption{WithMiddleRedaction()}, want: ""},
+		{name: "last option wins", input: "café", options: []RedactionOption{WithNoRedaction(), WithFullRedaction(), nil}, want: "*****"},
 	}
 
 	for _, test := range tests {
