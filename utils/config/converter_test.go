@@ -21,6 +21,12 @@ func (s secretStringer) String() string {
 	return string(s)
 }
 
+type secretStringerFunc func() string
+
+func (f secretStringerFunc) String() string {
+	return f()
+}
+
 type secretTextValue string
 
 func (s secretTextValue) MarshalText() ([]byte, error) {
@@ -93,6 +99,64 @@ func TestSecretConverter(t *testing.T) {
 		errortest.AssertError(t, err, commonerrors.ErrMarshalling)
 		errortest.AssertErrorDescription(t, err, "boom")
 	})
+}
+
+func TestNewSecretConverter(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   any
+		options []RedactionOption
+		want    string
+	}{
+		{name: "full by default", input: "café", want: "*****"},
+		{name: "explicit full", input: "café", options: []RedactionOption{WithFullRedaction()}, want: "*****"},
+		{name: "middle", input: "éab界", options: []RedactionOption{WithMiddleRedaction()}, want: "é*****界"},
+		{name: "short middle", input: "é界", options: []RedactionOption{WithMiddleRedaction()}, want: "*****"},
+		{name: "no redaction", input: 42, options: []RedactionOption{WithNoRedaction()}, want: "42"},
+		{name: "hash replacement", input: "what do ya want for nothing?", options: []RedactionOption{WithHashReplacement([]byte("Jefe"))},
+			want: "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"},
+		{name: "hash replacement without a key", input: "café", options: []RedactionOption{WithHashReplacement(nil)}, want: "*****"},
+		{name: "visible first two", input: "é界abc", options: []RedactionOption{WithFirstRunesVisible(2)}, want: "é界*****"},
+		{name: "visible last two", input: "abcé界", options: []RedactionOption{WithLastRunesVisible(2)}, want: "*****é界"},
+		{name: "count would expose entire value", input: "é界", options: []RedactionOption{WithLastRunesVisible(2)}, want: "*****"},
+		{name: "non-positive visible count", input: "café", options: []RedactionOption{WithFirstRunesVisible(-1)}, want: "*****"},
+		{name: "empty input", input: nil, options: []RedactionOption{WithMiddleRedaction()}, want: ""},
+		{name: "last option wins", input: "café", options: []RedactionOption{WithNoRedaction(), WithFullRedaction(), nil}, want: "*****"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := NewSecretConverter(test.options...).ConvertValue(t.Context(), test.input)
+			require.NoError(t, err)
+			assert.Equal(t, test.want, got)
+		})
+	}
+}
+
+func TestSecretHashReplacementHonoursCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	input := secretStringerFunc(func() string {
+		cancel()
+		return "secret"
+	})
+
+	result, err := NewSecretConverter(WithHashReplacement([]byte("test key"))).ConvertValue(ctx, input)
+	errortest.AssertError(t, err, commonerrors.ErrCancelled)
+	assert.Nil(t, result)
+}
+
+func TestFullSecretConverter(t *testing.T) {
+	for _, input := range []any{"é", "two words", secretTextValue("credential")} {
+		converted, err := FullSecretConverter.ConvertValue(t.Context(), input)
+		require.NoError(t, err)
+		assert.Equal(t, "*****", converted)
+	}
+	for _, input := range []any{nil, "", secretTextValue("")} {
+		converted, err := FullSecretConverter.ConvertValue(t.Context(), input)
+		require.NoError(t, err)
+		assert.Empty(t, converted)
+	}
 }
 
 func TestFieldTagSecretConverters(t *testing.T) {
