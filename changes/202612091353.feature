@@ -1,1 +1,1 @@
-:sparkles: Add `config.FullSecretConverter` to mask a value without revealing its first or last character.
+:sparkles: Add `config.NewSecretConverter` with full, middle, first- or last-character masking options and explicit opt-out; `config.FullSecretConverter` provides a ready-to-use full redactor.

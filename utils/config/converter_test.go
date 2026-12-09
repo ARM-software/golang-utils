@@ -95,6 +95,35 @@ func TestSecretConverter(t *testing.T) {
 	})
 }
 
+func TestNewSecretConverter(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   any
+		options []RedactionOptions
+		want    string
+	}{
+		{name: "full by default", input: "café", want: "*****"},
+		{name: "explicit full", input: "café", options: []RedactionOptions{WithFullRedaction()}, want: "*****"},
+		{name: "middle", input: "éab界", options: []RedactionOptions{WithMiddleRedaction()}, want: "é*****界"},
+		{name: "short middle", input: "é界", options: []RedactionOptions{WithMiddleRedaction()}, want: "*****"},
+		{name: "no redaction", input: 42, options: []RedactionOptions{WithNoRedaction()}, want: "42"},
+		{name: "visible first two", input: "é界abc", options: []RedactionOptions{WithFirstRunesVisible(2)}, want: "é界*****"},
+		{name: "visible last two", input: "abcé界", options: []RedactionOptions{WithLastRunesVisible(2)}, want: "*****é界"},
+		{name: "count would expose entire value", input: "é界", options: []RedactionOptions{WithLastRunesVisible(2)}, want: "*****"},
+		{name: "non-positive visible count", input: "café", options: []RedactionOptions{WithFirstRunesVisible(-1)}, want: "*****"},
+		{name: "empty input", input: nil, options: []RedactionOptions{WithMiddleRedaction()}, want: ""},
+		{name: "last option wins", input: "café", options: []RedactionOptions{WithNoRedaction(), WithFullRedaction(), nil}, want: "*****"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := NewSecretConverter(test.options...).ConvertValue(t.Context(), test.input)
+			require.NoError(t, err)
+			assert.Equal(t, test.want, got)
+		})
+	}
+}
+
 func TestFullSecretConverter(t *testing.T) {
 	for _, input := range []any{"é", "two words", secretTextValue("credential")} {
 		converted, err := FullSecretConverter.ConvertValue(t.Context(), input)
