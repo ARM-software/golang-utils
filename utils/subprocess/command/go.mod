@@ -5,7 +5,7 @@ go 1.26.0
 replace github.com/ARM-software/golang-utils/utils => ../../
 
 require (
-	github.com/go-faker/faker/v4 v4.7.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
 )
 
