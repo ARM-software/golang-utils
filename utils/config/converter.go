@@ -112,23 +112,34 @@ func NewFieldNameConverter(match collection.MatchingFunction[string], converter 
 //
 // It first uses [value.StringConverter] to normalise the input into a string,
 // then preserves the first and last rune with `*****` in between.
-var SecretConverter value.IValueConverter = value.ValueConverterFunc(func(ctx context.Context, input any) (any, error) {
-	if reflection.IsEmpty(input) {
-		return "", nil
-	}
-	converted, err := value.StringConverter.ConvertValue(ctx, input)
-	if err != nil {
-		return nil, err
-	}
-	text := fmt.Sprint(converted)
-	runes := []rune(text)
-	if len(runes) == 0 {
-		return "", nil
-	}
-	first, _ := collection.First(runes)
-	last, _ := collection.Last(runes)
-	return fmt.Sprintf("%s*****%s", string(first), string(last)), nil
-})
+var SecretConverter = newSecretConverter(true)
+
+// FullSecretConverter converts a value to a masked string without preserving
+// any of its runes. Non-empty values are shown as `*****`.
+var FullSecretConverter = newSecretConverter(false)
+
+func newSecretConverter(preserveEnds bool) value.IValueConverter {
+	const mask = "*****"
+	return value.ValueConverterFunc(func(ctx context.Context, input any) (any, error) {
+		if reflection.IsEmpty(input) {
+			return "", nil
+		}
+		converted, err := value.StringConverter.ConvertValue(ctx, input)
+		if err != nil {
+			return nil, err
+		}
+		runes := []rune(fmt.Sprint(converted))
+		if reflection.IsEmpty(runes) {
+			return "", nil
+		}
+		if !preserveEnds {
+			return mask, nil
+		}
+		first, _ := collection.First(runes)
+		last, _ := collection.Last(runes)
+		return fmt.Sprintf("%c%s%c", first, mask, last), nil
+	})
+}
 
 // NewFieldTagSecretConverter returns a converter that masks values whose source
 // configuration field defines any of tagNames.

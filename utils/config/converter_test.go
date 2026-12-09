@@ -95,6 +95,19 @@ func TestSecretConverter(t *testing.T) {
 	})
 }
 
+func TestFullSecretConverter(t *testing.T) {
+	for _, input := range []any{"é", "two words", secretTextValue("credential")} {
+		converted, err := FullSecretConverter.ConvertValue(t.Context(), input)
+		require.NoError(t, err)
+		assert.Equal(t, "*****", converted)
+	}
+	for _, input := range []any{nil, "", secretTextValue("")} {
+		converted, err := FullSecretConverter.ConvertValue(t.Context(), input)
+		require.NoError(t, err)
+		assert.Empty(t, converted)
+	}
+}
+
 func TestFieldTagSecretConverters(t *testing.T) {
 	configValue := &taggedSecretConfig{
 		Username: faker.Username(),
