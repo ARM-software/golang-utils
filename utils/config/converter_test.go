@@ -21,6 +21,12 @@ func (s secretStringer) String() string {
 	return string(s)
 }
 
+type secretStringerFunc func() string
+
+func (f secretStringerFunc) String() string {
+	return f()
+}
+
 type secretTextValue string
 
 func (s secretTextValue) MarshalText() ([]byte, error) {
@@ -125,6 +131,19 @@ func TestNewSecretConverter(t *testing.T) {
 			assert.Equal(t, test.want, got)
 		})
 	}
+}
+
+func TestSecretHashReplacementHonoursCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	input := secretStringerFunc(func() string {
+		cancel()
+		return "secret"
+	})
+
+	result, err := NewSecretConverter(WithHashReplacement([]byte("test key"))).ConvertValue(ctx, input)
+	errortest.AssertError(t, err, commonerrors.ErrCancelled)
+	assert.Nil(t, result)
 }
 
 func TestFullSecretConverter(t *testing.T) {

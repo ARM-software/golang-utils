@@ -11,7 +11,9 @@ import (
 	"slices"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
+	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/reflection"
+	"github.com/ARM-software/golang-utils/utils/safeio"
 	"github.com/ARM-software/golang-utils/utils/value"
 )
 
@@ -24,8 +26,10 @@ var SecretConverter = NewSecretConverter(withMiddleRedaction(1))
 // FullSecretConverter replaces non-empty values with a fixed mask.
 var FullSecretConverter = NewSecretConverter()
 
+type secretMaskFunc func(context.Context, string) (string, error)
+
 type secretRedaction struct {
-	mask func(string) string
+	mask secretMaskFunc
 }
 
 // RedactionOption configures the masking scheme used by [NewSecretConverter].
@@ -33,7 +37,7 @@ type RedactionOption func(*secretRedaction)
 
 // NewSecretConverter converts values to strings using [value.StringConverter]
 // and applies full redaction by default. The last non-nil option wins. When
-// masking is enabled, empty inputs and empty string results stay empty.
+// masking is enabled, cancellation is honoured and empty values stay empty.
 func NewSecretConverter(options ...RedactionOption) value.IValueConverter {
 	config := secretRedaction{mask: maskFullSecret}
 	collection.ForEach(options, func(option RedactionOption) {
@@ -46,6 +50,9 @@ func NewSecretConverter(options ...RedactionOption) value.IValueConverter {
 	}
 
 	return value.ValueConverterFunc(func(ctx context.Context, input any) (any, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, commonerrors.ConvertContextError(err)
+		}
 		if reflection.IsEmpty(input) {
 			return "", nil
 		}
@@ -57,7 +64,11 @@ func NewSecretConverter(options ...RedactionOption) value.IValueConverter {
 		if text == "" {
 			return "", nil
 		}
-		return config.mask(text), nil
+		masked, err := config.mask(ctx, text)
+		if err != nil {
+			return nil, err
+		}
+		return masked, nil
 	})
 }
 
@@ -85,55 +96,57 @@ func WithHashReplacement(key []byte) RedactionOption {
 		return WithFullRedaction()
 	}
 	key = slices.Clone(key)
-	return withSecretMask(func(text string) string {
+	return withSecretMask(func(ctx context.Context, text string) (string, error) {
 		digest := hmac.New(sha256.New, key)
-		_, _ = digest.Write([]byte(text))
-		return fmt.Sprintf("%x", digest.Sum(nil))
+		if _, err := safeio.WriteString(ctx, digest, text); err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("%x", digest.Sum(nil)), nil
 	})
 }
 
 // WithFirstRunesVisible preserves the first count Unicode code points. Values
 // with at most count code points, or a non-positive count, use full redaction.
 func WithFirstRunesVisible(count int) RedactionOption {
-	return withSecretMask(func(text string) string {
+	return withSecretMask(func(_ context.Context, text string) (string, error) {
 		runes := []rune(text)
 		if count <= 0 || len(runes) <= count {
-			return secretMask
+			return secretMask, nil
 		}
-		return fmt.Sprintf("%s%s", string(runes[:count]), secretMask)
+		return fmt.Sprintf("%s%s", string(runes[:count]), secretMask), nil
 	})
 }
 
 // WithLastRunesVisible preserves the last count Unicode code points. Values
 // with at most count code points, or a non-positive count, use full redaction.
 func WithLastRunesVisible(count int) RedactionOption {
-	return withSecretMask(func(text string) string {
+	return withSecretMask(func(_ context.Context, text string) (string, error) {
 		runes := []rune(text)
 		if count <= 0 || len(runes) <= count {
-			return secretMask
+			return secretMask, nil
 		}
-		return fmt.Sprintf("%s%s", secretMask, string(runes[len(runes)-count:]))
+		return fmt.Sprintf("%s%s", secretMask, string(runes[len(runes)-count:])), nil
 	})
 }
 
 func withMiddleRedaction(minimumLength int) RedactionOption {
-	return withSecretMask(func(text string) string {
+	return withSecretMask(func(_ context.Context, text string) (string, error) {
 		runes := []rune(text)
 		if len(runes) < minimumLength {
-			return secretMask
+			return secretMask, nil
 		}
 		first, _ := collection.First(runes)
 		last, _ := collection.Last(runes)
-		return fmt.Sprintf("%c%s%c", first, secretMask, last)
+		return fmt.Sprintf("%c%s%c", first, secretMask, last), nil
 	})
 }
 
-func withSecretMask(mask func(string) string) RedactionOption {
+func withSecretMask(mask secretMaskFunc) RedactionOption {
 	return func(config *secretRedaction) {
 		config.mask = mask
 	}
 }
 
-func maskFullSecret(string) string {
-	return secretMask
+func maskFullSecret(context.Context, string) (string, error) {
+	return secretMask, nil
 }

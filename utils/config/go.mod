@@ -26,6 +26,7 @@ require (
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
+	github.com/dolmen-go/contextio v1.0.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
@@ -44,6 +45,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/field v1.175.1
 	github.com/ARM-software/golang-utils/utils/keyring v1.175.1
 	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
+	github.com/ARM-software/golang-utils/utils/safeio v1.175.1
 	github.com/ARM-software/golang-utils/utils/validation v1.175.1
 	github.com/ARM-software/golang-utils/utils/value v1.175.1
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
