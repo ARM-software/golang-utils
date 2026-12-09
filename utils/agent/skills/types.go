@@ -51,14 +51,16 @@ func CompareSkills(a, b Skill) int {
 	return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Location, b.Location))
 }
 
+//go:generate go tool enumer -type=ScanScope -linecomment -text -json -yaml
+
 // ScanScope identifies where skill discovery looks for files.
-type ScanScope string
+type ScanScope uint8
 
 const (
 	// ProjectScope searches paths relative to a project.
-	ProjectScope ScanScope = "project"
+	ProjectScope ScanScope = iota + 1 // project
 	// UserScope searches paths relative to a user's home or configuration directory.
-	UserScope ScanScope = "user"
+	UserScope // user
 )
 
 //go:generate go tool enumer -type=InstallMethod -linecomment -text -json -yaml
