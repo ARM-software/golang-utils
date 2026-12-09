@@ -6,7 +6,7 @@ require (
 	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 )
 
 require (
