@@ -7,21 +7,21 @@ import (
 	"bytes"
 	"context"
 	"encoding/xml"
-	"html/template"
 	"io"
 	"slices"
+	"text/template"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 	"github.com/ARM-software/golang-utils/utils/safeio"
 )
 
 var skillXMLTemplate = template.Must(template.New("available_skills").Funcs(template.FuncMap{
-	"xmlText": func(value string) template.HTML {
+	"xmlText": func(value string) string {
 		var escaped bytes.Buffer
 		_ = xml.EscapeText(&escaped, []byte(value))
-		// This value is already XML-escaped for use in element text.
-		return template.HTML(escaped.String())
+		return escaped.String()
 	},
 }).Parse(`<available_skills>
 {{range .}}<skill>
@@ -32,12 +32,13 @@ var skillXMLTemplate = template.Must(template.New("available_skills").Funcs(temp
 {{end}}</available_skills>`))
 
 // RenderSkill executes tmpl with a []Skill sorted by name and then location.
-// It writes the result to wr without changing the order of the input skills.
-func RenderSkill(ctx context.Context, tmpl *template.Template, wr io.Writer, skills ...Skill) error {
+// It accepts both text and HTML templates and leaves escaping to the template.
+// The order of the input skills is unchanged.
+func RenderSkill(ctx context.Context, tmpl interface{ Execute(io.Writer, any) error }, wr io.Writer, skills ...Skill) error {
 	if err := parallelisation.DetermineContextError(ctx); err != nil {
 		return err
 	}
-	if tmpl == nil {
+	if reflection.IsNilInterface(tmpl) {
 		return commonerrors.UndefinedVariable("template")
 	}
 	if wr == nil {

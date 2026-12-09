@@ -19,11 +19,11 @@ func TestRenderSkillToXMLEscapesXML(t *testing.T) {
 	var rendered strings.Builder
 	err := RenderSkillToXML(context.Background(), &rendered, Skill{
 		Name:        `a&b`,
-		Description: `<use "quotes" & apostrophes'>`,
+		Description: "<use \"quotes\" & apostrophes'>\r\n\x00",
 		Location:    `/tmp/a&b/SKILL.md`,
 	})
 	require.NoError(t, err)
-	assert.Equal(t, "<available_skills>\n<skill>\n<name>a&amp;b</name>\n<description>&lt;use &#34;quotes&#34; &amp; apostrophes&#39;&gt;</description>\n<location>/tmp/a&amp;b/SKILL.md</location>\n</skill>\n</available_skills>", rendered.String())
+	assert.Equal(t, "<available_skills>\n<skill>\n<name>a&amp;b</name>\n<description>&lt;use &#34;quotes&#34; &amp; apostrophes&#39;&gt;&#xD;&#xA;\uFFFD</description>\n<location>/tmp/a&amp;b/SKILL.md</location>\n</skill>\n</available_skills>", rendered.String())
 }
 
 func TestRenderSkillExecutesTemplateInSkillOrder(t *testing.T) {
