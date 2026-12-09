@@ -3,17 +3,17 @@ module github.com/ARM-software/golang-utils/utils/transaction
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.175.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.175.1 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/gofrs/uuid/v5 v5.5.1 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
@@ -26,11 +26,11 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.0
-	github.com/ARM-software/golang-utils/utils/idgen v1.175.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.175.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.1
+	github.com/ARM-software/golang-utils/utils/idgen v1.175.1
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1
+	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.44.0 // indirect

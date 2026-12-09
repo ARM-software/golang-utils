@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/encryption
 go 1.26.0
 
 require (
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
 	golang.org/x/crypto v0.59.0
@@ -28,10 +28,10 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.0
-	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.175.0 // indirect
-	github.com/ARM-software/golang-utils/utils/logs/logstest v1.175.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.1
+	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/logs/logstest v1.175.1
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

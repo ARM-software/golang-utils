@@ -1,13 +1,10 @@
-/*
- * Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- */
+// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
 
 package config
 
 import (
 	"context"
-	"fmt"
 	"reflect"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
@@ -109,28 +106,6 @@ func NewFieldNameConverter(match collection.MatchingFunction[string], converter 
 		return converter.ConvertValue(ctx, input)
 	})
 }
-
-// SecretConverter converts a value to a masked string.
-//
-// It first uses [value.StringConverter] to normalise the input into a string,
-// then preserves the first and last rune with `*****` in between.
-var SecretConverter value.IValueConverter = value.ValueConverterFunc(func(ctx context.Context, input any) (any, error) {
-	if reflection.IsEmpty(input) {
-		return "", nil
-	}
-	converted, err := value.StringConverter.ConvertValue(ctx, input)
-	if err != nil {
-		return nil, err
-	}
-	text := fmt.Sprint(converted)
-	runes := []rune(text)
-	if len(runes) == 0 {
-		return "", nil
-	}
-	first, _ := collection.First(runes)
-	last, _ := collection.Last(runes)
-	return fmt.Sprintf("%s*****%s", string(first), string(last)), nil
-})
 
 // NewFieldTagSecretConverter returns a converter that masks values whose source
 // configuration field defines any of tagNames.

@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/bombsimon/logrusr/v4 v4.2.0
-	github.com/go-faker/faker/v4 v4.12.0
+	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-logr/logr v1.4.4
 	github.com/sirupsen/logrus v1.10.2
 )
@@ -23,8 +23,8 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.0
-	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.175.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
+	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.175.1
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
