@@ -14,6 +14,18 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.176.0 (2026-12-09)
+
+## Features
+
+- `agent/skills`: Add a Go module for discovering, parsing, validating, rendering and installing Agent Skills bundles. (#202612091157)
+- :sparkles: Add `config.NewSecretConverter` with full and partial masking, keyed hash replacement and explicit opt-out; `config.FullSecretConverter` provides a ready-to-use full redactor. (#202612091353)
+
+## Misc
+
+- #202612091608, #20261209115753219138873, #20261209152651213940445
+
+
 # 1.175.1 (2026-12-08)
 
 ## Bugfixes
