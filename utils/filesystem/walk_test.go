@@ -10,6 +10,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/ARM-software/golang-utils/utils/commonerrors"
+	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 )
 
 func TestWalkWithOptionsFollowsSymlinks(t *testing.T) {
@@ -50,4 +53,23 @@ func TestWalkWithOptionsFollowsSymlinks(t *testing.T) {
 		root, linked, FilePathJoin(fs, linked, "visible"),
 		alias, FilePathJoin(fs, alias, "visible"), linkedFile, pruned,
 	}, visited)
+}
+
+func TestWalkWithOptionsStopsWhenFilesystemCloses(t *testing.T) {
+	fs, err := NewOsBasePathFs(t.TempDir())
+	require.NoError(t, err)
+	defer func() { _ = fs.Close() }()
+	require.NoError(t, fs.WriteFile("first", []byte("one"), 0o644))
+	require.NoError(t, fs.WriteFile("second", []byte("two"), 0o644))
+
+	var visits int
+	err = fs.WalkWithOptions(t.Context(), ".", func(_ string, info os.FileInfo, _ error) error {
+		visits++
+		if IsRegularFile(info) {
+			return fs.Close()
+		}
+		return nil
+	})
+	errortest.RequireError(t, err, commonerrors.ErrCondition)
+	assert.Equal(t, 2, visits)
 }

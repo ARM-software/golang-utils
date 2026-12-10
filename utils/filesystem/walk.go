@@ -97,7 +97,7 @@ func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.Wal
 }
 
 type filesystemWalk struct {
-	fs             FS
+	fs             *VFS
 	visit          filepath.WalkFunc
 	followSymlinks bool
 	exclusions     []*regexp.Regexp
@@ -108,14 +108,18 @@ func (walk filesystemWalk) walk(ctx context.Context, path string, ancestors []os
 		return err
 	}
 	info, err := walk.fs.Lstat(path)
-	if err != nil {
-		return commonerrors.Ignore(walk.visit(path, info, err), filepath.SkipDir)
-	}
-	if walk.followSymlinks && IsSymLink(info) {
+	followingLink := err == nil && walk.followSymlinks && IsSymLink(info)
+	if followingLink {
 		info, err = walk.fs.Stat(path)
-		if err != nil {
+	}
+	if closedErr := walk.fs.checkWhetherUnderlyingResourceIsClosed(); closedErr != nil {
+		return closedErr
+	}
+	if err != nil {
+		if followingLink {
 			return nil
 		}
+		return commonerrors.Ignore(walk.visit(path, info, err), filepath.SkipDir)
 	}
 	if walk.followSymlinks && IsDirectory(info) {
 		if slices.ContainsFunc(ancestors, func(ancestor os.FileInfo) bool { return SameFile(ancestor, info) }) {
@@ -132,6 +136,9 @@ func (walk filesystemWalk) walk(ctx context.Context, path string, ancestors []os
 	}
 	items, err := walk.fs.Ls(path)
 	if err != nil {
+		if closedErr := walk.fs.checkWhetherUnderlyingResourceIsClosed(); closedErr != nil {
+			return closedErr
+		}
 		return commonerrors.Ignore(walk.visit(path, info, err), filepath.SkipDir)
 	}
 	children, err := ExcludeFiles(items, walk.exclusions)
