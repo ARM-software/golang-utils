@@ -159,6 +159,8 @@ type FS interface {
 	StatTimes(name string) (FileTimeInfo, error)
 	// GetType returns the type of the file system.
 	GetType() FilesystemType
+	// Equal reports whether another filesystem refers to the same namespace.
+	Equal(other FS) bool
 	// CleanDir removes all the files in a directory (equivalent rm -rf .../*)
 	CleanDir(dir string) (err error)
 	// CleanDirWithContext removes all the files in a directory (equivalent rm -rf .../*)

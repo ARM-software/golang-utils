@@ -1,1 +1,1 @@
-:sparkles: Add SyncSkills to refresh a managed Agent Skills directory from a filtered registry.
+:sparkles: `[agent]` Add `SyncSkills` to refresh a managed Agent Skills directory from a filtered registry.

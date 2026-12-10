@@ -49,7 +49,7 @@ func WalkUpFromPath(ctx context.Context, fs FS, start string, fn func(dir string
 	if !FilePathIsAbs(fs, start) {
 		if cwd, err := fs.CurrentDirectory(); err == nil {
 			absolute := FilePathAbs(fs, start, cwd)
-			if absoluteInfo, err := fs.Stat(absolute); err == nil && os.SameFile(info, absoluteInfo) {
+			if absoluteInfo, err := fs.Stat(absolute); err == nil && SameFile(info, absoluteInfo) {
 				start = absolute
 			}
 		}

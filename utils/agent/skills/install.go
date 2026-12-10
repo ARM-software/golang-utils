@@ -321,8 +321,8 @@ func copyInstalledSkill(ctx context.Context, registry filesystem.FS, source stri
 		if !info.IsDir() && !info.Mode().IsRegular() {
 			return commonerrors.Newf(commonerrors.ErrUnsupported, "unsupported source entry %q", path)
 		}
-		if info.IsDir() && (os.SameFile(info, parentInfo) ||
-			(registry == projectFS && filesystem.FilePathClean(registry, path) == parent)) {
+		if info.IsDir() && (filesystem.SameFile(info, parentInfo) ||
+			(filesystem.FilePathClean(registry, path) == parent && registry.Equal(projectFS))) {
 			return commonerrors.Newf(commonerrors.ErrInvalid, "destination %q is inside the source skill", destination)
 		}
 		return nil

@@ -92,7 +92,7 @@ func checkSyncSources(ctx context.Context, registry filesystem.FS, sources []str
 			if err != nil {
 				return false, err
 			}
-			if (registry == projectFS && current == destination) || os.SameFile(info, destinationInfo) {
+			if filesystem.SameFile(info, destinationInfo) || (current == destination && registry.Equal(projectFS)) {
 				return false, commonerrors.Newf(commonerrors.ErrInvalid, "skill source %q is inside sync destination %q", source, destination)
 			}
 			return false, nil
