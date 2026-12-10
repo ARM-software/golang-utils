@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
@@ -416,13 +417,9 @@ type multiFlags struct {
 }
 
 func (m *multiFlags) HasChanged() bool {
-	for i := range m.flags {
-		flag := m.flags[i]
-		if flag != nil && flag.Changed {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(m.flags, func(flag *pflag.Flag) bool {
+		return flag != nil && flag.Changed
+	})
 }
 
 func (m *multiFlags) Name() string {
@@ -642,18 +639,16 @@ func configSourceField(source reflect.Value, key string) (child reflect.Value, o
 }
 
 func configStructFieldByKey(rt reflect.Type, key string) (reflect.StructField, bool) {
-	for _, field := range reflect.VisibleFields(rt) {
+	return collection.FirstBy(reflect.VisibleFields(rt), func(field reflect.StructField) bool {
 		if !field.IsExported() {
-			continue
+			return false
 		}
 		if field.Name == key {
-			return field, true
+			return true
 		}
-		if tag, ok := configStructTagName(field, "mapstructure"); ok && tag == key {
-			return field, true
-		}
-	}
-	return reflect.StructField{}, false
+		tag, ok := configStructTagName(field, "mapstructure")
+		return ok && tag == key
+	})
 }
 
 func configStructTagName(field reflect.StructField, tagName string) (string, bool) {

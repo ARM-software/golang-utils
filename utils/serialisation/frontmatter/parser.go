@@ -299,16 +299,10 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 	}
 }
 
-func matchingEndCandidates(candidates []*candidateFormat, line string) (matching []*candidateFormat) {
-	for _, candidate := range candidates {
-		if candidate.format.End != line {
-			continue
-		}
-
-		matching = append(matching, candidate)
-	}
-
-	return
+func matchingEndCandidates(candidates []*candidateFormat, line string) []*candidateFormat {
+	return collection.Filter(candidates, func(candidate *candidateFormat) bool {
+		return candidate.format.End == line
+	})
 }
 
 func (e *extractor) readLine() (line string, err error) {
