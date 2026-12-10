@@ -76,3 +76,17 @@ func TestSyncSkillsUnlinksWithoutRemovingSource(t *testing.T) {
 	_, err = files.Lstat(link)
 	assert.Error(t, err, "sync should remove the dangling link")
 }
+
+func TestSyncSkillsRejectsRelativeDiskSourceInsideDestination(t *testing.T) {
+	t.Chdir(t.TempDir())
+	registry := filesystem.NewStandardFileSystem()
+	projectFS := filesystem.NewStandardFileSystem()
+	root := filesystem.FilePathJoin(registry, "project", "mirror")
+	source := filesystem.FilePathJoin(registry, root, "nested")
+	original := filesystem.FilePathJoin(registry, source, "demo", "SKILL.md")
+	writeSkillFile(t, original, "demo", "Source skill")
+
+	err := SyncSkills(t.Context(), registry, source, projectFS, "project", WithCopy(), WithInstallDestinationRoot("mirror"))
+	errortest.AssertError(t, err, commonerrors.ErrInvalid)
+	assert.True(t, registry.Exists(original))
+}

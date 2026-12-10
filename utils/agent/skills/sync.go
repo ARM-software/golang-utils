@@ -12,6 +12,7 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
+	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
@@ -44,7 +45,7 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 		return skill.Directory
 	})
 	sources = append(sources, discoveredRoot)
-	if err := checkSyncSources(registry, sources, projectFS, destination); err != nil {
+	if err := checkSyncSources(ctx, registry, sources, projectFS, destination); err != nil {
 		return err
 	}
 	if err := removeSyncedSkills(ctx, projectFS, destination); err != nil {
@@ -75,7 +76,7 @@ func syncDestination(projectFS filesystem.FS, projectPath, destinationRoot strin
 	return destination, nil
 }
 
-func checkSyncSources(registry filesystem.FS, sources []string, projectFS filesystem.FS, destination string) error {
+func checkSyncSources(ctx context.Context, registry filesystem.FS, sources []string, projectFS filesystem.FS, destination string) error {
 	destinationInfo, err := projectFS.Lstat(destination)
 	if filesystem.IsPathNotExist(err) || commonerrors.Any(err, commonerrors.ErrNotFound) {
 		return nil
@@ -87,13 +88,29 @@ func checkSyncSources(registry filesystem.FS, sources []string, projectFS filesy
 		if reflection.IsEmpty(source) {
 			return nil
 		}
-		for current := filesystem.FilePathClean(registry, source); ; {
+		check := func(current string) error {
 			info, err := registry.Stat(current)
 			if err != nil {
 				return err
 			}
 			if (registry == projectFS && current == destination) || os.SameFile(info, destinationInfo) {
 				return commonerrors.Newf(commonerrors.ErrInvalid, "skill source %q is inside sync destination %q", source, destination)
+			}
+			return nil
+		}
+		if registry.GetType() == filesystem.StandardFS || filesystem.FilePathIsAbs(registry, source) {
+			return registry.WalkUp(ctx, source, func(current string) (bool, error) {
+				return false, check(current)
+			})
+		}
+		// WalkUp resolves relative paths against the process's working directory.
+		// Relative paths in virtual filesystems may only exist in their own namespace.
+		for current := filesystem.FilePathClean(registry, source); ; {
+			if err := parallelisation.DetermineContextError(ctx); err != nil {
+				return err
+			}
+			if err := check(current); err != nil {
+				return err
 			}
 			parent := filesystem.FilePathDir(registry, current)
 			if parent == current {
