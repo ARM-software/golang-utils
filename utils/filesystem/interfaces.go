@@ -197,14 +197,13 @@ type FS interface {
 	Glob(pattern string) ([]string, error)
 	// FindAll finds all the files with extensions
 	FindAll(dir string, extensions ...string) (files []string, err error)
-	// Walk walks  the file tree rooted at root, calling fn for each file or
-	// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir
+	// Walk visits root and its descendants on this filesystem without following
+	// symbolic links. See [VFS.Walk] for differences from [filepath.WalkDir] and [io/fs.WalkDir].
 	Walk(root string, fn filepath.WalkFunc) error
-	// WalkWithContext walks  the file tree rooted at root, calling fn for each file or
-	// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir
+	// WalkWithContext behaves like Walk and checks ctx before visiting each entry.
 	WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error
-	// WalkWithContextAndExclusionPatterns walks through the file tree rooted at root, calling fn for each file or
-	// directory in the tree as long as they do not match an exclusion pattern.
+	// WalkWithContextAndExclusionPatterns behaves like WalkWithContext and skips
+	// entries matching an exclusion pattern.
 	WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error
 	// WalkUp walks from start to the filesystem root, visiting start before its ancestors.
 	// The traversal is lexical and does not resolve symbolic links.
