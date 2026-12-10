@@ -25,6 +25,17 @@ type WalkOptions struct {
 // WalkOption configures a call to [FS.WalkWithOptions].
 type WalkOption func(*WalkOptions)
 
+// WithWalkOptions applies non-nil options in order to the default walk configuration.
+func WithWalkOptions(options ...WalkOption) WalkOptions {
+	var config WalkOptions
+	collection.ForEach(options, func(option WalkOption) {
+		if option != nil {
+			option(&config)
+		}
+	})
+	return config
+}
+
 // FollowSymlinks enables following symbolic links at the root and within the
 // tree. The callback receives the link path and the target's file info.
 // Unresolvable targets and links back to an ancestor are skipped. Separate
@@ -81,12 +92,7 @@ func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.Wal
 	if fn == nil {
 		return commonerrors.UndefinedVariable("walk function")
 	}
-	var config WalkOptions
-	for _, option := range options {
-		if option != nil {
-			option(&config)
-		}
-	}
+	config := WithWalkOptions(options...)
 	root = FilePathJoin(fs, root, string(fs.PathSeparator()))
 	exclusions, err := NewExclusionRegexList(fs.PathSeparator(), config.ExclusionPatterns...)
 	if err != nil || IsPathExcluded(root, exclusions...) {
