@@ -82,6 +82,39 @@ func TestSyncSkillsDoesNotLockDuringDiscovery(t *testing.T) {
 	}
 }
 
+func TestSyncSkillsLocksOnlyTheDestinationFilesystem(t *testing.T) {
+	t.Parallel()
+
+	for _, fsType := range filesystem.FileSystemTypes {
+		t.Run(fsType.String(), func(t *testing.T) {
+			registry := demoRegistry(t)
+			projectFS, base := newSyncTestFilesystem(t, fsType)
+			otherFS, otherBase := newSyncTestFilesystem(t, fsType)
+			project := filesystem.FilePathJoin(projectFS, base, "project")
+			otherProject := filesystem.FilePathJoin(otherFS, otherBase, "project")
+			options := []InstallOption{WithCopy(), WithInstallDestinationRoot("mirror")}
+
+			unlock, err := lockSyncDestination(t.Context(), projectFS, project)
+			require.NoError(t, err)
+			t.Cleanup(func() { require.NoError(t, unlock()) })
+
+			independent, cancelIndependent := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancelIndependent()
+			require.NoError(t, SyncSkills(independent, registry, "registry", otherFS, otherProject, options...))
+
+			waitingFS := projectFS
+			if fsType == filesystem.StandardFS {
+				waitingFS = filesystem.NewStandardFileSystem()
+			}
+			waiting, cancelWaiting := context.WithTimeout(t.Context(), 100*time.Millisecond)
+			defer cancelWaiting()
+			err = SyncSkills(waiting, registry, "registry", waitingFS, project, options...)
+			errortest.AssertError(t, err, commonerrors.ErrTimeout)
+			assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, project, "mirror", "demo")))
+		})
+	}
+}
+
 func testSyncSkillsReplacesOnlySkills(t *testing.T, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, project string) {
 	t.Helper()
 

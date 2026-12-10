@@ -40,10 +40,11 @@ and links, keeps unrelated files such as `.keep`, and then installs the selected
 skills. An empty selection clears the old skills. A failure after removal begins
 can leave a partially synchronised destination.
 
-Discovery and filtering can run concurrently. Destination checks, removal and
-installation are serialised within one Go process using a deadlock-aware
-mutex to help diagnose locking errors. This is not a file lock: separate
-processes must coordinate before synchronising the same destination.
+Discovery and filtering can run concurrently. A lock beside the destination
+coordinates removal and installation across processes using the same parent
+directory. Unrelated parent directories can be synchronised independently.
+In-memory filesystems use a lock scoped to the filesystem and parent directory
+within the same process.
 
 ## Frontmatter schema
 

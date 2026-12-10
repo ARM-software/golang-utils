@@ -39,6 +39,42 @@ func (fs *cancellingMkdirFs) Mkdir(name string, perm os.FileMode) error {
 	return err
 }
 
+type removeHookFs struct {
+	afero.Fs
+	afterRemove func(string)
+}
+
+func (fs *removeHookFs) Remove(path string) error {
+	if err := fs.Fs.Remove(path); err != nil {
+		return err
+	}
+	if fs.afterRemove != nil {
+		fs.afterRemove(path)
+	}
+	return nil
+}
+
+func TestUnlockPreservesNewLock(t *testing.T) {
+	backend := &removeHookFs{Fs: NewExtendedOsFs()}
+	fs := NewVirtualFileSystem(backend, StandardFS, IdentityPathConverterFunc)
+	parent := t.TempDir()
+	first := fs.NewRemoteLockFile("test", parent)
+	second := fs.NewRemoteLockFile("test", parent)
+	lockPath := FilePathJoin(fs, parent, LockFilePrefix+"-test")
+	require.NoError(t, first.TryLock(t.Context()))
+
+	// Reacquire the lock before the first owner returns from Unlock.
+	backend.afterRemove = func(path string) {
+		if path == lockPath {
+			backend.afterRemove = nil
+			require.NoError(t, second.TryLock(t.Context()))
+			t.Cleanup(func() { require.NoError(t, second.Unlock(context.Background())) })
+		}
+	}
+	require.NoError(t, first.Unlock(t.Context()))
+	assert.True(t, fs.Exists(lockPath))
+}
+
 func TestLockStale(t *testing.T) {
 	lockFuncs := []struct {
 		LockFunc func(l ILock, ctx context.Context) error

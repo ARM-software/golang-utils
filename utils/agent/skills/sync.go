@@ -5,28 +5,21 @@ package skills
 
 import (
 	"context"
+	"errors"
 	"os"
-
-	"github.com/sasha-s/go-deadlock"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
-	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
-
-// syncSkillsMu serialises destination updates within one Go process, including
-// when different filesystem handles address the same directory. go-deadlock
-// reports potential locking errors; it does not provide a file lock.
-var syncSkillsMu deadlock.Mutex
 
 // SyncSkills discovers and validates the selected registry skills, removes the
 // existing skill directories and links under the destination, and installs the
 // selection. Other entries, such as a .keep file, are preserved. An empty
 // selection removes existing skills. Use a destination managed by the caller:
 // a removal or installation failure can leave it partially synchronised.
-func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath string, options ...InstallOption) error {
+func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath string, options ...InstallOption) (err error) {
 	if err := validateInstallRequest(ctx, registry, projectFS, projectPath); err != nil {
 		return err
 	}
@@ -46,12 +39,22 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 		return skill.Directory
 	})
 	sources = append(sources, discoveredRoot)
-	if err := parallelisation.DetermineContextError(ctx); err != nil {
+	if err := validateSyncDestination(ctx, projectFS, project, destination); err != nil {
 		return err
 	}
+	if len(matches) == 0 && !projectFS.Exists(destination) {
+		return nil
+	}
 
-	syncSkillsMu.Lock()
-	defer syncSkillsMu.Unlock()
+	unlock, err := lockSyncDestination(ctx, projectFS, filesystem.FilePathDir(projectFS, destination))
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if unlockErr := unlock(); unlockErr != nil {
+			err = errors.Join(err, unlockErr)
+		}
+	}()
 	if err := validateSyncDestination(ctx, projectFS, project, destination); err != nil {
 		return err
 	}
