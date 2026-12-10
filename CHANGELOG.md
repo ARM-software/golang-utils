@@ -14,6 +14,17 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.177.0 (2026-12-10)
+
+## Features
+
+- :sparkles: Add InstallSkills to discover and install all Agent Skills selected by discovery and parsing options. (#20261210125337776365700)
+
+## Bugfixes
+
+- Dependency upgrade: crypto-0.60.0 (#20261210104443518969633, #20261210104454530953051)
+
+
 # 1.176.0 (2026-12-09)
 
 ## Features
