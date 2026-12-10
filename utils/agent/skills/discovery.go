@@ -8,7 +8,7 @@ import (
 	"fmt"
 	stdmaps "maps"
 	"os"
-	"regexp"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -395,79 +395,56 @@ func DiscoverSkillFilesWithinRoot(ctx context.Context, fsys filesystem.FS, optio
 	}
 
 	root := cleanFSPath(fsys, options.Root)
-	info, err := fsys.Lstat(root)
-	if err != nil {
+	if _, err := fsys.Lstat(root); err != nil {
 		return nil, nil
 	}
 	results := newDiscoveredSkillPaths(fsys)
-	walk := skillDiscoveryWalk{fsys: fsys, root: root, options: options, results: results}
-	if err := walk.discover(ctx, root, info, nil); err != nil {
+	visit := func(path string, info os.FileInfo, err error) error {
+		if err != nil || !filesystem.IsDirectory(info) {
+			return err
+		}
+		relativePath, err := filesystem.FilePathRel(fsys, root, path)
+		if err != nil {
+			return err
+		}
+		depth, err := skillDirectoryDepth(fsys, relativePath)
+		if err != nil {
+			return err
+		}
+		if limit := discoverMaxDepth(options); limit >= 0 && depth > limit {
+			return filepath.SkipDir
+		}
+		entries, err := fsys.Lls(path)
+		if err != nil {
+			return err
+		}
+		skillEntry, found := collection.FirstBy(entries, func(child os.FileInfo) bool {
+			if !isSkillFile(child.Name()) {
+				return false
+			}
+			skillPath := filesystem.FilePathJoin(fsys, path, child.Name())
+			return filesystem.IsRegularFile(discoveryEntryInfo(fsys, skillPath, child, options.FollowSymlinks))
+		})
+		if !found {
+			return nil
+		}
+		skillPath := filesystem.FilePathJoin(fsys, path, skillEntry.Name())
+		if discoveredSkillMatchesOptions(fsys, skillPath, options) {
+			results.Add(skillPath)
+		}
+		return filepath.SkipDir
+	}
+	const exclusions = `(^|[/\\])(\.git|node_modules)([/\\]|$)`
+	var err error
+	if options.FollowSymlinks {
+		err = filesystem.WalkFollowingSymlinks(ctx, fsys, root, visit, exclusions)
+	} else {
+		err = fsys.WalkWithContextAndExclusionPatterns(ctx, root, visit, exclusions)
+	}
+	if err != nil {
 		return nil, err
 	}
 	return results.Sorted(), nil
-}
-
-var excludedDiscoveryPath = regexp.MustCompile(`(^|[/\\])(\.git|node_modules)([/\\]|$)`)
-
-type skillDiscoveryWalk struct {
-	fsys    filesystem.FS
-	root    string
-	options *DiscoveryOptions
-	results *discoveredSkillPaths
-}
-
-func (walk skillDiscoveryWalk) discover(ctx context.Context, path string, entry os.FileInfo, ancestors []os.FileInfo) error {
-	if err := parallelisation.DetermineContextError(ctx); err != nil {
-		return err
-	}
-	if excludedDiscoveryPath.MatchString(path) {
-		return nil
-	}
-	info := discoveryEntryInfo(walk.fsys, path, entry, walk.options.FollowSymlinks)
-	if !filesystem.IsDirectory(info) {
-		return nil
-	}
-	relativePath, err := filesystem.FilePathRel(walk.fsys, walk.root, path)
-	if err != nil {
-		return err
-	}
-	depth, err := skillDirectoryDepth(walk.fsys, relativePath)
-	if err != nil {
-		return err
-	}
-	if limit := discoverMaxDepth(walk.options); limit >= 0 && depth > limit {
-		return nil
-	}
-	if walk.options.FollowSymlinks {
-		if collection.AnyFunc(ancestors, func(ancestor os.FileInfo) bool { return os.SameFile(ancestor, info) }) {
-			return nil
-		}
-		ancestors = append(ancestors, info)
-	}
-	entries, err := walk.fsys.Lls(path)
-	if err != nil {
-		return err
-	}
-	skillEntry, found := collection.FirstBy(entries, func(child os.FileInfo) bool {
-		if !isSkillFile(child.Name()) {
-			return false
-		}
-		skillPath := filesystem.FilePathJoin(walk.fsys, path, child.Name())
-		return filesystem.IsRegularFile(discoveryEntryInfo(walk.fsys, skillPath, child, walk.options.FollowSymlinks))
-	})
-	if found {
-		skillPath := filesystem.FilePathJoin(walk.fsys, path, skillEntry.Name())
-		if discoveredSkillMatchesOptions(walk.fsys, skillPath, walk.options) {
-			walk.results.Add(skillPath)
-		}
-		return nil
-	}
-	return collection.EachSlice(entries, func(child os.FileInfo) error {
-		if !child.IsDir() && !(walk.options.FollowSymlinks && filesystem.IsSymLink(child)) {
-			return nil
-		}
-		return walk.discover(ctx, filesystem.FilePathJoin(walk.fsys, path, child.Name()), child, ancestors)
-	})
 }
 
 func discoveryEntryInfo(fsys filesystem.FS, path string, info os.FileInfo, followSymlinks bool) os.FileInfo {
