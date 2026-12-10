@@ -5,6 +5,7 @@ package skills
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -161,6 +162,48 @@ func TestDiscoverProjectSkillsDoesNotImplicitlyFollowCandidateParents(t *testing
 	assert.Equal(t, []string{filesystem.FilePathJoin(fsys, root, ".agents", "skills", "remote", "SKILL.md")}, discovered)
 }
 
+func TestDiscoverSkillsExcludesGitAndNodeModules(t *testing.T) {
+	t.Parallel()
+
+	fsys := filesystem.NewInMemoryFileSystem()
+	const root = "repository"
+	var expected []string
+	for _, fixture := range []struct {
+		directory string
+		excluded  bool
+	}{
+		{".git/root-skill", true},
+		{"node_modules/root-skill", true},
+		{"nested/.git/nested-skill", true},
+		{"nested/node_modules/nested-skill", true},
+		{".github/visible-skill", false},
+		{"nested/node_modules_backup/visible-skill", false},
+	} {
+		directory := filesystem.FilePathFromSlash(fsys, fixture.directory)
+		path := filesystem.FilePathJoin(fsys, root, directory, "SKILL.md")
+		content := fmt.Sprintf("---\nname: %s\ndescription: Discovery fixture\n---\nBody\n", filesystem.FilePathBase(fsys, directory))
+		writeFSFile(t, fsys, path, content)
+		if !fixture.excluded {
+			expected = append(expected, path)
+		}
+	}
+
+	discovered, err := DiscoverSkillFilesWithinRoot(t.Context(), fsys, FromRoot(root))
+	require.NoError(t, err)
+	assert.ElementsMatch(t, expected, discovered)
+
+	projectSkills, err := DiscoverSkills(t.Context(), fsys, FromProject(root))
+	require.NoError(t, err)
+	assert.ElementsMatch(t, expected, projectSkills)
+
+	for _, directory := range []string{".git", "node_modules"} {
+		excludedRoot := filesystem.FilePathJoin(fsys, root, directory)
+		discovered, err := DiscoverSkillFilesWithinRoot(t.Context(), fsys, FromRoot(excludedRoot))
+		require.NoError(t, err)
+		assert.Empty(t, discovered, "excluded root %s", excludedRoot)
+	}
+}
+
 func TestDiscoverSkillFilesAppliesExclusionsAcrossSymlinks(t *testing.T) {
 	t.Parallel()
 
@@ -168,6 +211,7 @@ func TestDiscoverSkillFilesAppliesExclusionsAcrossSymlinks(t *testing.T) {
 	root, external := t.TempDir(), t.TempDir()
 	linked := filesystem.FilePathJoin(fsys, root, "linked")
 	writeSkillFile(t, filesystem.FilePathJoin(fsys, external, "allowed", "SKILL.md"), "allowed", "Visible skill")
+	writeSkillFile(t, filesystem.FilePathJoin(fsys, external, ".git", "nested", "SKILL.md"), "nested", "Excluded through a link")
 	writeSkillFile(t, filesystem.FilePathJoin(fsys, external, "node_modules", "nested", "SKILL.md"), "nested", "Excluded through a link")
 	writeSkillFile(t, filesystem.FilePathJoin(fsys, root, "node_modules", "local", "SKILL.md"), "local", "Excluded locally")
 	require.NoError(t, fsys.Symlink(external, linked))
