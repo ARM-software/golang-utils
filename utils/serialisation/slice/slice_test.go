@@ -118,6 +118,8 @@ func TestToSlice(t *testing.T) {
 		random, err := faker.RandomInt(0, 1000, 50)
 		require.NoError(t, err)
 		testStruct.Array = random
+		// Empty slices have no entries in the flattened representation.
+		testStruct.Struct.Array = []string{"second", "first"}
 
 		structSlice, err := ToSlice[TestStruct1](&testStruct)
 		require.NoError(t, err)

@@ -242,6 +242,10 @@ runs:
         name: "${{ inputs.artifact-prefix }}coverage"
         path: ${{ github.workspace }}/artifacts/coverage/*.out
         if-no-files-found: error
+    - name: Summarise failing tests
+      if: ${{ always() && steps.prepare.outcome == 'success' }}
+      shell: bash
+      run: python "$GITHUB_ACTION_PATH/summarise_failures.py" "$GITHUB_WORKSPACE/artifacts"
     - name: Publish module summary
       if: ${{ always() }}
       shell: bash
