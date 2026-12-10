@@ -32,6 +32,29 @@ func skipIfLinksNotSupported(t *testing.T, err error) {
 	}
 }
 
+func TestRemoveWithContextDoesNotFollowSymlinks(t *testing.T) {
+	t.Parallel()
+
+	fs := NewStandardFileSystem()
+	parent := t.TempDir()
+	target := FilePathJoin(fs, t.TempDir(), "target")
+	require.NoError(t, fs.MkDirAll(target, 0o755))
+	resource := FilePathJoin(fs, target, "file.txt")
+	require.NoError(t, fs.WriteFile(resource, []byte("preserved"), 0o644))
+	link := FilePathJoin(fs, parent, "live")
+	skipIfLinksNotSupported(t, fs.Symlink(target, link))
+	dangling := FilePathJoin(fs, parent, "dangling")
+	require.NoError(t, fs.Symlink(resource, dangling))
+	require.NoError(t, fs.Move(resource, FilePathJoin(fs, target, "moved.txt")))
+
+	require.NoError(t, fs.CleanDirWithContext(t.Context(), parent))
+	assert.True(t, fs.Exists(FilePathJoin(fs, target, "moved.txt")))
+	for _, removed := range []string{link, dangling} {
+		_, err := fs.Lstat(removed)
+		errortest.AssertError(t, err, commonerrors.ErrNotFound)
+	}
+}
+
 func TestLink(t *testing.T) {
 	printWarningOnWindows(t)
 	for _, fsType := range FileSystemTypes {

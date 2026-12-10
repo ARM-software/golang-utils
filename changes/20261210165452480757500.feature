@@ -1,0 +1,1 @@
+:sparkles: `[filesystem]` Add `AcquireMemoryLock`, a context-aware lock scoped to a filesystem and path within one Go process. Unrelated paths and filesystems can be locked independently, without creating lock files.
