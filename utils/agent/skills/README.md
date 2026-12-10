@@ -14,7 +14,24 @@ rendering, and installing Agent Skills bundles.
 - `ParseSkillFiles(...)` and `ParseSkills(...)` parse explicit files or discover files under a root, respectively, skipping files that fail to parse
 - `ScanSkills(...)` discovers and parses project and user skills, preferring project skills with the same name
 - `InstallSkill(...)` installs a skill into a project
+- `InstallSkills(...)` discovers and installs all skills matching the install options
 - `RenderSkill(...)` renders skills with a custom template; `RenderSkillToXML(...)` writes an Agent Skills XML catalogue
+
+`InstallSkills` accepts the same discovery, parsing, and destination options as
+`InstallSkill`, without requiring skill names up front. For example, copy only
+the skills whose frontmatter sets `metadata.scope` to `tool`:
+
+```go
+err := skills.InstallSkills(ctx, registryFS, registryRoot, projectFS, projectRoot,
+    skills.WithCopy(),
+    skills.WithParsingOptions(skills.WithSkillMatching(func(frontmatter skills.SkillFrontMatter) bool {
+        return frontmatter.Metadata["scope"] == "tool"
+    })),
+)
+```
+
+An empty selection succeeds without writing anything. If an installation
+fails, skills already installed by that call remain in place.
 
 ## Frontmatter schema
 
