@@ -22,6 +22,7 @@ import (
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/afero"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/platform"
@@ -616,14 +617,9 @@ func (fs *VFS) CleanDirWithContextAndExclusionPatterns(ctx context.Context, dir 
 	if err != nil {
 		return
 	}
-	for i := range files {
-		subErr := fs.removeFileWithContext(ctx, dir, files[i])
-		if subErr != nil {
-			err = subErr
-			return
-		}
-	}
-	return
+	return collection.EachSlice(files, func(file string) error {
+		return fs.removeFileWithContext(ctx, dir, file)
+	})
 }
 
 func (fs *VFS) removeFileWithContext(ctx context.Context, dir, f string) (err error) {
@@ -1378,14 +1374,11 @@ func (fs *VFS) ConvertToRelativePath(rootPath string, paths ...string) ([]string
 		return nil, err
 	}
 	basepath := fs.ConvertFilePath(rootPath)
-	converted := make([]string, 0, len(paths))
-	for i := range paths {
-		path := paths[i]
-		relPath, err := FilePathRel(fs, basepath, fs.ConvertFilePath(path))
-		if err != nil {
-			return nil, err
-		}
-		converted = append(converted, relPath)
+	converted, err := collection.MapWithError(paths, func(path string) (string, error) {
+		return FilePathRel(fs, basepath, fs.ConvertFilePath(path))
+	})
+	if err != nil {
+		return nil, err
 	}
 	return converted, nil
 }
@@ -1460,12 +1453,11 @@ func (fs *VFS) moveFolder(ctx context.Context, src string, dest string) (err err
 			}
 			return err
 		}
-		for i := range files {
-			f := files[i]
-			err = fs.MoveWithContext(ctx, FilePathJoin(fs, src, f), FilePathJoin(fs, dest, f))
-			if err != nil {
-				return err
-			}
+		err = collection.EachSlice(files, func(file string) error {
+			return fs.MoveWithContext(ctx, FilePathJoin(fs, src, file), FilePathJoin(fs, dest, file))
+		})
+		if err != nil {
+			return err
 		}
 	}
 	err = fs.RemoveWithContext(ctx, src)
@@ -1719,13 +1711,10 @@ func copyFolderBetweenFSWithExclusionRegexes(ctx context.Context, srcFs FS, src 
 		if err != nil {
 			return err
 		}
-		for i := range files {
-			srcPath := FilePathJoin(srcFs, src, files[i])
-			err = CopyBetweenFSWithExclusionRegexes(ctx, srcFs, srcPath, destFs, dest, exclusionSrcFsRegexes, exclusionDestFsRegexes)
-			if err != nil {
-				return err
-			}
-		}
+		return collection.EachSlice(files, func(file string) error {
+			srcPath := FilePathJoin(srcFs, src, file)
+			return CopyBetweenFSWithExclusionRegexes(ctx, srcFs, srcPath, destFs, dest, exclusionSrcFsRegexes, exclusionDestFsRegexes)
+		})
 	}
 	return
 }

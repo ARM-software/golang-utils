@@ -3,6 +3,7 @@
 package maps
 
 import (
+	"slices"
 	"strings"
 )
 
@@ -18,13 +19,7 @@ type Map map[string]string
 
 // Contains returns true if the maps contains the given key.
 func (m Map) Contains(key string) bool {
-	for _, k := range m.Keys() {
-		if k == key {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(m.Keys(), key)
 }
 
 func (m Map) AsMap() map[string]string {

@@ -94,19 +94,10 @@ func (l *RemoteLockFile) IsStale() bool {
 }
 
 func areHeartBeatFilesAllStale(fs *VFS, lockPath string, heartBeatFiles []string, lockHeartBeatPeriod time.Duration) bool {
-	staleFiles := []bool{}
-	for i := range heartBeatFiles {
-		heartBeat := FilePathJoin(fs, lockPath, heartBeatFiles[i]) // there should only be one file in the directory
-		// check the time since the heart beat was last modified.
-		// if this is less than that beat period then the lock is alive
-		info, err := fs.StatTimes(heartBeat)
-		isStaleB := false
-		if err == nil {
-			isStaleB = isStale(info, lockHeartBeatPeriod)
-		}
-		staleFiles = append(staleFiles, isStaleB)
-	}
-	return collection.All(staleFiles)
+	return collection.AllFunc(heartBeatFiles, func(file string) bool {
+		info, err := fs.StatTimes(FilePathJoin(fs, lockPath, file))
+		return err == nil && isStale(info, lockHeartBeatPeriod)
+	})
 }
 
 func isStale(filetime FileTimeInfo, beatPeriod time.Duration) bool {
