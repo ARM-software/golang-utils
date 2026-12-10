@@ -15,6 +15,7 @@ rendering, and installing Agent Skills bundles.
 - `ScanSkills(...)` discovers and parses project and user skills, preferring project skills with the same name
 - `InstallSkill(...)` installs a skill into a project
 - `InstallSkills(...)` discovers and installs all skills matching the install options
+- `SyncSkills(...)` replaces the skills in a destination with the selection from a registry
 - `RenderSkill(...)` renders skills with a custom template; `RenderSkillToXML(...)` writes an Agent Skills XML catalogue
 
 `InstallSkills` accepts the same discovery, parsing, and destination options as
@@ -32,6 +33,12 @@ err := skills.InstallSkills(ctx, registryFS, registryRoot, projectFS, projectRoo
 
 An empty selection succeeds without writing anything. If an installation
 fails, skills already installed by that call remain in place.
+
+Use `SyncSkills` with the same arguments and options to refresh a managed skills
+directory. It validates the selection before removing existing skill directories
+and links, keeps unrelated files such as `.keep`, and then installs the selected
+skills. An empty selection clears the old skills. A failure after removal begins
+can leave a partially synchronized destination.
 
 ## Frontmatter schema
 
