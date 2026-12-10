@@ -98,7 +98,7 @@ func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.Wal
 	if err != nil || IsPathExcluded(root, exclusions...) {
 		return err
 	}
-	walk := filesystemWalk{fs: fs, visit: fn, followSymlinks: config.FollowSymlinks, exclusions: exclusions}
+	walk := &filesystemWalk{fs: fs, visit: fn, followSymlinks: config.FollowSymlinks, exclusions: exclusions}
 	return commonerrors.Ignore(ConvertFileSystemError(walk.walk(ctx, root, nil)), filepath.SkipDir)
 }
 
@@ -109,7 +109,7 @@ type filesystemWalk struct {
 	exclusions     []*regexp.Regexp
 }
 
-func (walk filesystemWalk) walk(ctx context.Context, path string, ancestors []os.FileInfo) error {
+func (walk *filesystemWalk) walk(ctx context.Context, path string, ancestors []os.FileInfo) error {
 	if err := parallelisation.DetermineContextError(ctx); err != nil {
 		return err
 	}
