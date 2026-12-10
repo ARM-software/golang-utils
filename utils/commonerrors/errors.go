@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/go-multierror"
@@ -159,24 +160,14 @@ func RetrieveCommonError(target error) (isCommonError bool, commonError error) {
 
 // Any determines whether the target error is of the same type as any of the errors `err`
 func Any(target error, err ...error) bool {
-	for i := range err {
-		e := err[i]
-		if errors.Is(e, target) || errors.Is(target, e) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(err, func(candidate error) bool {
+		return errors.Is(candidate, target) || errors.Is(target, candidate)
+	})
 }
 
 // None determines whether the target error is of none of the types of the errors `err`
 func None(target error, err ...error) bool {
-	for i := range err {
-		e := err[i]
-		if errors.Is(e, target) || errors.Is(target, e) {
-			return false
-		}
-	}
-	return true
+	return !Any(target, err...)
 }
 
 // CorrespondTo determines whether a `target` error corresponds to a specific error described by `description`
@@ -190,24 +181,17 @@ func CorrespondTo(target error, description ...string) bool {
 		return false
 	}
 	desc := strings.ToLower(target.Error())
-	for i := range description {
-		d := strings.ToLower(description[i])
-		if desc == d || strings.Contains(desc, d) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(description, func(candidate string) bool {
+		return strings.Contains(desc, strings.ToLower(candidate))
+	})
 }
 
 // RelatesTo determines whether an error description string could relate to a particular set of common errors
 // This assumes that the error description follows the convention of placing the type of errors at the start of the string.
-func RelatesTo(target string, errors ...error) bool {
-	for i := range errors {
-		if strings.HasPrefix(target, errors[i].Error()) {
-			return true
-		}
-	}
-	return false
+func RelatesTo(target string, candidates ...error) bool {
+	return slices.ContainsFunc(candidates, func(candidate error) bool {
+		return strings.HasPrefix(target, candidate.Error())
+	})
 }
 
 // deserialiseCommonError returns the common error corresponding to its string value

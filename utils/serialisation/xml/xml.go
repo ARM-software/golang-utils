@@ -5,6 +5,7 @@ package xml
 import (
 	"bytes"
 	"encoding/xml"
+	"slices"
 
 	"golang.org/x/net/html/charset"
 )
@@ -53,13 +54,9 @@ func StripLeadingXMLHeaderComment(data []byte) []byte {
 	commentEnd += commentStart + len(xmlCommentEnd)
 
 	comment := data[commentStart:commentEnd]
-	hasHeaderPrefix := false
-	for _, prefix := range xmlHeaderCommentPrefixes {
-		if bytes.Contains(comment, prefix) {
-			hasHeaderPrefix = true
-			break
-		}
-	}
+	hasHeaderPrefix := slices.ContainsFunc(xmlHeaderCommentPrefixes, func(prefix []byte) bool {
+		return bytes.Contains(comment, prefix)
+	})
 	if !hasHeaderPrefix {
 		return data
 	}
