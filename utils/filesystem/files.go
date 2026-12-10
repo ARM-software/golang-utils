@@ -629,6 +629,17 @@ func (fs *VFS) RemoveWithContextAndExclusionPatterns(ctx context.Context, dir st
 	if dir == "" {
 		return
 	}
+	// A symlink is removed as an entry, even when its target no longer exists.
+	// Never stat the target and recursively clean it as a directory.
+	if stat, ok := fs.vfs.(IStater); ok {
+		info, _, statErr := stat.LstatIfPossible(dir)
+		if statErr == nil && IsSymLink(info) {
+			if IsPathExcludedFromPatterns(dir, fs.PathSeparator(), exclusionPatterns...) {
+				return nil
+			}
+			return ConvertFileSystemError(fs.vfs.Remove(dir))
+		}
+	}
 	if !fs.Exists(dir) {
 		return
 	}
@@ -1499,7 +1510,7 @@ func MoveBetweenFS(ctx context.Context, srcFs FS, src string, destFs FS, dest st
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	err = CopyBetweenFS(ctx, srcFs, src, destFs, dest)
@@ -1537,7 +1548,7 @@ func CopyBetweenFSWithExclusionRegexes(ctx context.Context, srcFs FS, src string
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	if !srcFs.Exists(src) {

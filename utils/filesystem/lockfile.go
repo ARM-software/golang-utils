@@ -154,8 +154,15 @@ func (l *RemoteLockFile) TryLock(ctx context.Context) (err error) {
 	heartBeatFilePath := l.heartBeatFile(lockPath)
 	//nolint:gosec // G118: cancel is stored and invoked by cancellationStore via Stop()/Close().
 	subctx, cancelFunc := context.WithCancel(ctx)
-	l.cancelStore.RegisterCancelFunction(cancelFunc)
-	go heartBeat(subctx, l.fs, l.lockHeartBeatPeriod, heartBeatFilePath)
+	done := make(chan struct{})
+	l.cancelStore.RegisterCancelFunction(func() {
+		cancelFunc()
+		<-done
+	})
+	go func() {
+		defer close(done)
+		heartBeat(subctx, l.fs, l.lockHeartBeatPeriod, heartBeatFilePath)
+	}()
 	return nil
 }
 
@@ -200,9 +207,7 @@ func (l *RemoteLockFile) Unlock(ctx context.Context) error {
 			if err != nil {
 				return commonerrors.Newf(err, "cannot unlock lock [%v]", l.id)
 			}
-			if l.fs.Exists(l.lockPath()) {
-				return commonerrors.Newf(commonerrors.ErrLocked, "cannot unlock lock [%v]", l.id)
-			}
+			// Another caller can acquire the lock as soon as Rm succeeds.
 			return nil
 		},
 		retry.MaxJitter(25*time.Millisecond),

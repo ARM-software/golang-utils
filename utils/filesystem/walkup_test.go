@@ -64,6 +64,36 @@ func TestWalkUp_RelativeStart(t *testing.T) {
 	}
 }
 
+func TestWalkUpFromPath_RelativeVirtualPath(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	start := FilePathJoin(fs, "registry", "demo")
+	require.NoError(t, fs.MkDirAll(start, 0o755))
+	cwd, err := fs.CurrentDirectory()
+	require.NoError(t, err)
+	require.NoError(t, fs.MkDirAll(FilePathAbs(fs, start, cwd), 0o755))
+
+	var visited []string
+	err = WalkUpFromPath(t.Context(), fs, start, func(dir string) (bool, error) {
+		visited = append(visited, dir)
+		return false, nil
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{start, "registry", "."}, visited)
+}
+
+func TestWalkUpLexicallyStopsAtProjectWithoutRequiringDirectories(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	parent := FilePathJoin(fs, "project", "internal")
+	start := FilePathJoin(fs, parent, "skills")
+	var visited []string
+	err := WalkUpLexically(t.Context(), fs, start, func(path string) (bool, error) {
+		visited = append(visited, path)
+		return path == "project", nil
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{start, parent, "project"}, visited)
+}
+
 func TestWalkUp_StopEarly(t *testing.T) {
 	for _, fsType := range FileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
