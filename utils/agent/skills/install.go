@@ -8,7 +8,8 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"sync"
+
+	"github.com/sasha-s/go-deadlock"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
@@ -283,8 +284,9 @@ func checkInstallDestination(fsys filesystem.FS, destination string) error {
 	return err
 }
 
-// installPublishMu serialises publication within this process.
-var installPublishMu sync.Mutex
+// installPublishMu serialises publication within a single Go process and helps
+// diagnose locking errors. It is not a file lock.
+var installPublishMu deadlock.Mutex
 
 // publishInstalledSkill checks the destination and publishes while holding the
 // same lock, so concurrent installs cannot replace one another's work.

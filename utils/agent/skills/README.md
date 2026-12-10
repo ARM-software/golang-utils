@@ -38,7 +38,11 @@ Use `SyncSkills` with the same arguments and options to refresh a managed skills
 directory. It validates the selection before removing existing skill directories
 and links, keeps unrelated files such as `.keep`, and then installs the selected
 skills. An empty selection clears the old skills. A failure after removal begins
-can leave a partially synchronized destination.
+can leave a partially synchronised destination.
+
+Synchronisation is serialised within a single Go process using a deadlock-aware
+mutex to help diagnose locking errors. This is not a file lock: separate
+processes must coordinate before synchronising the same destination.
 
 ## Frontmatter schema
 

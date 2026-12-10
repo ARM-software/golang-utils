@@ -6,7 +6,8 @@ package skills
 import (
 	"context"
 	"os"
-	"sync"
+
+	"github.com/sasha-s/go-deadlock"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
@@ -14,13 +15,16 @@ import (
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
-var syncSkillsMu sync.Mutex
+// syncSkillsMu serialises synchronisation within a single Go process.
+// go-deadlock reports potential locking errors; it does not provide a file lock
+// or coordinate separate processes using the same destination.
+var syncSkillsMu deadlock.Mutex
 
 // SyncSkills discovers and validates the selected registry skills, removes the
 // existing skill directories and links under the destination, and installs the
 // selection. Other entries, such as a .keep file, are preserved. An empty
 // selection removes existing skills. Use a destination managed by the caller:
-// a removal or installation failure can leave it partially synchronized.
+// a removal or installation failure can leave it partially synchronised.
 func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath string, options ...InstallOption) error {
 	syncSkillsMu.Lock()
 	defer syncSkillsMu.Unlock()
