@@ -47,12 +47,12 @@ func identityFileInfo(value any) os.FileInfo {
 
 // Equal reports whether both filesystems refer to the same namespace.
 func (fs *VFS) Equal(other FS) bool {
+	if fs != nil && fs == other {
+		return true
+	}
 	right, ok := other.(*VFS)
 	if !ok || fs == nil || right == nil || fs.fsType != right.fsType || fs.PathSeparator() != right.PathSeparator() {
 		return false
-	}
-	if fs == right {
-		return true
 	}
 	leftBackend := identityBackend(fs.vfs)
 	rightBackend := identityBackend(right.vfs)

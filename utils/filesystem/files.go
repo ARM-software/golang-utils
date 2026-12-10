@@ -1610,7 +1610,7 @@ func MoveBetweenFS(ctx context.Context, srcFs FS, src string, destFs FS, dest st
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	err = CopyBetweenFS(ctx, srcFs, src, destFs, dest)
@@ -1648,7 +1648,7 @@ func CopyBetweenFSWithExclusionRegexes(ctx context.Context, srcFs FS, src string
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	if !srcFs.Exists(src) {

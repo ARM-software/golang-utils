@@ -4,6 +4,7 @@
 package filesystem
 
 import (
+	"context"
 	"testing"
 
 	"github.com/spf13/afero"
@@ -48,6 +49,7 @@ func TestFilesystemEqual(t *testing.T) {
 	backend := afero.NewMemMapFs()
 	memory := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
 	sharedMemory := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
+	assert.True(t, memory.Equal(memory))
 	assert.True(t, memory.Equal(sharedMemory))
 	assert.False(t, memory.Equal(NewInMemoryFileSystem()))
 	assert.False(t, standard.Equal(memory))
@@ -66,4 +68,24 @@ func TestFilesystemEqual(t *testing.T) {
 	assert.True(t, first.Equal(sameRoot))
 	assert.False(t, first.Equal(differentRoot))
 	assert.False(t, first.Equal(standard))
+}
+
+func TestTransferBetweenEquivalentFilesystems(t *testing.T) {
+	for name, transfer := range map[string]func(context.Context, FS, string, FS, string) error{
+		"copy": CopyBetweenFS,
+		"move": MoveBetweenFS,
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := NewStandardFileSystem()
+			destination := NewStandardFileSystem()
+			path := FilePathJoin(source, t.TempDir(), "file")
+			content := []byte("original contents")
+			require.NoError(t, source.WriteFile(path, content, 0o644))
+
+			require.NoError(t, transfer(t.Context(), source, path, destination, path))
+			actual, err := source.ReadFile(path)
+			require.NoError(t, err)
+			assert.Equal(t, content, actual)
+		})
+	}
 }
