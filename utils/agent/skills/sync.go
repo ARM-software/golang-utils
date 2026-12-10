@@ -12,12 +12,13 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
+	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
-// syncSkillsMu serialises synchronisation within a single Go process.
-// go-deadlock reports potential locking errors; it does not provide a file lock
-// or coordinate separate processes using the same destination.
+// syncSkillsMu serialises destination updates within one Go process, including
+// when different filesystem handles address the same directory. go-deadlock
+// reports potential locking errors; it does not provide a file lock.
 var syncSkillsMu deadlock.Mutex
 
 // SyncSkills discovers and validates the selected registry skills, removes the
@@ -26,16 +27,17 @@ var syncSkillsMu deadlock.Mutex
 // selection removes existing skills. Use a destination managed by the caller:
 // a removal or installation failure can leave it partially synchronised.
 func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath string, options ...InstallOption) error {
-	syncSkillsMu.Lock()
-	defer syncSkillsMu.Unlock()
 	if err := validateInstallRequest(ctx, registry, projectFS, projectPath); err != nil {
 		return err
 	}
 	config := WithInstallOptions(options...)
-	destination, err := syncDestination(ctx, projectFS, projectPath, config.destinationRoot())
-	if err != nil {
-		return err
+	project := filesystem.FilePathClean(projectFS, projectPath)
+	destinationRoot := config.destinationRoot()
+	root := filesystem.FilePathClean(projectFS, destinationRoot)
+	if root == "." || !filesystem.PathContains(".", filesystem.FilePathToPlatformPathSeparator(projectFS, root)) {
+		return commonerrors.Newf(commonerrors.ErrInvalid, "sync destination %q must be a subdirectory of project %q", destinationRoot, projectPath)
 	}
+	destination := filesystem.FilePathJoin(projectFS, project, root)
 	matches, discoveredRoot, err := discoverInstallSkills(ctx, registry, registryRoot, config, nil)
 	if err != nil {
 		return err
@@ -44,6 +46,15 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 		return skill.Directory
 	})
 	sources = append(sources, discoveredRoot)
+	if err := parallelisation.DetermineContextError(ctx); err != nil {
+		return err
+	}
+
+	syncSkillsMu.Lock()
+	defer syncSkillsMu.Unlock()
+	if err := validateSyncDestination(ctx, projectFS, project, destination); err != nil {
+		return err
+	}
 	if err := checkSyncSources(ctx, registry, sources, projectFS, destination); err != nil {
 		return err
 	}
@@ -53,14 +64,8 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 	return installDiscoveredSkills(ctx, registry, projectFS, projectPath, matches, config)
 }
 
-func syncDestination(ctx context.Context, projectFS filesystem.FS, projectPath, destinationRoot string) (string, error) {
-	project := filesystem.FilePathClean(projectFS, projectPath)
-	root := filesystem.FilePathClean(projectFS, destinationRoot)
-	if root == "." || !filesystem.PathContains(".", filesystem.FilePathToPlatformPathSeparator(projectFS, root)) {
-		return "", commonerrors.Newf(commonerrors.ErrInvalid, "sync destination %q must be a subdirectory of project %q", destinationRoot, projectPath)
-	}
-	destination := filesystem.FilePathJoin(projectFS, project, root)
-	err := filesystem.WalkUpLexically(ctx, projectFS, destination, func(current string) (bool, error) {
+func validateSyncDestination(ctx context.Context, projectFS filesystem.FS, project, destination string) error {
+	return filesystem.WalkUpLexically(ctx, projectFS, destination, func(current string) (bool, error) {
 		if current == project {
 			return true, nil
 		}
@@ -76,10 +81,6 @@ func syncDestination(ctx context.Context, projectFS filesystem.FS, projectPath, 
 		}
 		return false, nil
 	})
-	if err != nil {
-		return "", err
-	}
-	return destination, nil
 }
 
 func checkSyncSources(ctx context.Context, registry filesystem.FS, sources []string, projectFS filesystem.FS, destination string) error {

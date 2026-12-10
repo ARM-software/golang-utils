@@ -4,7 +4,9 @@
 package skills
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,6 +29,56 @@ func TestSyncSkillsReplacesOnlySkills(t *testing.T) {
 				testSyncSkillsReplacesOnlySkills(t, registry, registryRoot, projectFS, project)
 			})
 		}
+	}
+}
+
+func TestSyncSkillsDoesNotLockDuringDiscovery(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	registry := demoRegistry(t)
+	projectFS := filesystem.NewInMemoryFileSystem()
+	discovering := make(chan struct{})
+	resume := make(chan struct{})
+	first := make(chan error, 1)
+	go func() {
+		first <- SyncSkills(ctx, registry, "registry", projectFS, "project", WithCopy(),
+			WithParsingOptions(WithSkillMatching(func(SkillFrontMatter) bool {
+				close(discovering)
+				select {
+				case <-resume:
+					return true
+				case <-ctx.Done():
+					return false
+				}
+			})))
+	}()
+	select {
+	case <-discovering:
+	case err := <-first:
+		t.Fatalf("first sync completed before filtering: %v", err)
+	case <-ctx.Done():
+		t.Fatal("first sync did not reach filtering")
+	}
+
+	second := make(chan error, 1)
+	go func() {
+		second <- SyncSkills(ctx, registry, "registry", projectFS, "project", WithCopy())
+	}()
+	select {
+	case err := <-second:
+		require.NoError(t, err)
+	case <-ctx.Done():
+		t.Fatal("second sync could not complete while first sync was filtering")
+	}
+	close(resume)
+
+	select {
+	case err := <-first:
+		require.NoError(t, err)
+	case <-ctx.Done():
+		t.Fatal("first sync did not complete")
 	}
 }
 
