@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWalkFollowingSymlinks(t *testing.T) {
+func TestWalkWithOptionsFollowsSymlinks(t *testing.T) {
 	fs := NewStandardFileSystem()
 	root, target := t.TempDir(), t.TempDir()
 	linked := FilePathJoin(fs, root, "linked")
@@ -23,6 +23,7 @@ func TestWalkFollowingSymlinks(t *testing.T) {
 	require.NoError(t, fs.MkDirAll(excluded, 0o755))
 	require.NoError(t, fs.WriteFile(FilePathJoin(fs, excluded, "hidden"), []byte("excluded"), 0o644))
 	require.NoError(t, fs.WriteFile(FilePathJoin(fs, target, "visible"), []byte("included"), 0o644))
+	require.NoError(t, fs.WriteFile(FilePathJoin(fs, root, "ignored"), []byte("excluded"), 0o644))
 	skipIfLinksNotSupported(t, fs.Symlink(target, linked))
 	require.NoError(t, fs.Symlink(FilePathJoin(fs, target, "visible"), linkedFile))
 	require.NoError(t, fs.Symlink(target, alias))
@@ -30,7 +31,7 @@ func TestWalkFollowingSymlinks(t *testing.T) {
 	require.NoError(t, fs.Symlink(target, FilePathJoin(fs, target, "cycle")))
 
 	var visited []string
-	err := WalkFollowingSymlinks(t.Context(), fs, root, func(path string, info os.FileInfo, err error) error {
+	err := fs.WalkWithOptions(t.Context(), root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -43,7 +44,7 @@ func TestWalkFollowingSymlinks(t *testing.T) {
 			return filepath.SkipDir
 		}
 		return nil
-	}, `^node_modules$`)
+	}, FollowSymlinks(), WithExclusionPattern(`^node_modules$`), WithExclusionPattern(`^ignored$`))
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{
 		root, linked, FilePathJoin(fs, linked, "visible"),

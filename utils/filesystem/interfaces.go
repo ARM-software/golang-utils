@@ -205,6 +205,9 @@ type FS interface {
 	// WalkWithContextAndExclusionPatterns behaves like WalkWithContext and skips
 	// entries matching an exclusion pattern.
 	WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error
+	// WalkWithOptions visits root and its descendants with optional symbolic
+	// link traversal and exclusion patterns. See [VFS.WalkWithOptions].
+	WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...WalkOption) error
 	// WalkUp walks from start to the filesystem root, visiting start before its ancestors.
 	// The traversal is lexical and does not resolve symbolic links.
 	WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, err error)) error

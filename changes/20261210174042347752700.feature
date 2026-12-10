@@ -1,1 +1,1 @@
-:sparkles: `[filesystem]` Add `WalkFollowingSymlinks` for opt-in symbolic link traversal that honours exclusion patterns and skips cycles.
+:sparkles: `[filesystem]` Add `FS.WalkWithOptions` with `FollowSymlinks` for opt-in symbolic link traversal and `WithExclusionPattern` for excluding paths.

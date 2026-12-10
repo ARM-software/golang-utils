@@ -13,8 +13,36 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
-	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+// WalkOptions configures a filesystem walk. The zero value follows no symbolic
+// links and excludes no entries.
+type WalkOptions struct {
+	FollowSymlinks    bool
+	ExclusionPatterns []string
+}
+
+// WalkOption configures a call to [FS.WalkWithOptions].
+type WalkOption func(*WalkOptions)
+
+// FollowSymlinks enables following symbolic links at the root and within the
+// tree. The callback receives the link path and the target's file info.
+// Unresolvable targets and links back to an ancestor are skipped. Separate
+// links to the same target may both be visited.
+func FollowSymlinks() WalkOption {
+	return func(options *WalkOptions) {
+		options.FollowSymlinks = true
+	}
+}
+
+// WithExclusionPattern adds regular expressions for excluding the root or child
+// entry names. Matching uses the link path or entry name, not the target path.
+// Multiple calls add to the existing list of patterns.
+func WithExclusionPattern(patterns ...string) WalkOption {
+	return func(options *WalkOptions) {
+		options.ExclusionPatterns = append(options.ExclusionPatterns, patterns...)
+	}
+}
 
 // Walk visits root and its descendants on this filesystem. The callback receives
 // a path using this filesystem's separator and an [os.FileInfo], rather than
@@ -25,53 +53,46 @@ import (
 //
 // Walk reports symbolic links as entries without following them, including
 // when root is a link. In contrast, io/fs.WalkDir follows a linked root.
-// Use [WalkFollowingSymlinks] to opt in to following links.
+// Use [VFS.WalkWithOptions] with [FollowSymlinks] to opt in to following links.
 func (fs *VFS) Walk(root string, fn filepath.WalkFunc) error {
 	return fs.WalkWithContext(context.Background(), root, fn)
 }
 
 // WalkWithContext behaves like [VFS.Walk] and checks ctx before visiting each entry.
 func (fs *VFS) WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error {
-	return fs.WalkWithContextAndExclusionPatterns(ctx, root, fn)
+	return fs.WalkWithOptions(ctx, root, fn)
 }
 
 // WalkWithContextAndExclusionPatterns behaves like [VFS.WalkWithContext] and
 // skips the root or child entries that match the supplied regular expressions.
+func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error {
+	return fs.WalkWithOptions(ctx, root, fn, WithExclusionPattern(exclusionPatterns...))
+}
+
+// WalkWithOptions behaves like [VFS.WalkWithContext], with optional symbolic
+// link traversal and exclusions. Options are applied in the order supplied.
 // Returning [filepath.SkipDir] from fn prunes a directory or skips the remaining
 // entries in the containing directory when returned for a file. Unlike the
 // standard WalkDir functions, this method returns [filepath.SkipAll] as an error.
-func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error {
+func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...WalkOption) error {
 	if err := fs.checkWhetherUnderlyingResourceIsClosed(); err != nil {
 		return err
-	}
-	return walkWithExclusions(ctx, fs, root, fn, false, exclusionPatterns)
-}
-
-// WalkFollowingSymlinks walks files and directories using the same exclusion
-// patterns and filepath.SkipDir behaviour as WalkWithContextAndExclusionPatterns.
-// It also follows symbolic links at root and within the tree. For a link,
-// fn receives the link path and the target's file info. Exclusions match
-// the link path or entry name, not the target path.
-// Links whose targets cannot be resolved and directories already visited on
-// the current ancestry path are skipped. Separate links to the same directory
-// may both be visited.
-func WalkFollowingSymlinks(ctx context.Context, fs FS, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error {
-	return walkWithExclusions(ctx, fs, root, fn, true, exclusionPatterns)
-}
-
-func walkWithExclusions(ctx context.Context, fs FS, root string, fn filepath.WalkFunc, followSymlinks bool, patterns []string) error {
-	if reflection.IsNilInterface(fs) {
-		return commonerrors.UndefinedVariable("filesystem")
 	}
 	if fn == nil {
 		return commonerrors.UndefinedVariable("walk function")
 	}
+	var config WalkOptions
+	for _, option := range options {
+		if option != nil {
+			option(&config)
+		}
+	}
 	root = FilePathJoin(fs, root, string(fs.PathSeparator()))
-	exclusions, err := NewExclusionRegexList(fs.PathSeparator(), patterns...)
+	exclusions, err := NewExclusionRegexList(fs.PathSeparator(), config.ExclusionPatterns...)
 	if err != nil || IsPathExcluded(root, exclusions...) {
 		return err
 	}
-	walk := filesystemWalk{fs: fs, visit: fn, followSymlinks: followSymlinks, exclusions: exclusions}
+	walk := filesystemWalk{fs: fs, visit: fn, followSymlinks: config.FollowSymlinks, exclusions: exclusions}
 	return commonerrors.Ignore(ConvertFileSystemError(walk.walk(ctx, root, nil)), filepath.SkipDir)
 }
 
@@ -97,7 +118,7 @@ func (walk filesystemWalk) walk(ctx context.Context, path string, ancestors []os
 		}
 	}
 	if walk.followSymlinks && IsDirectory(info) {
-		if slices.ContainsFunc(ancestors, func(ancestor os.FileInfo) bool { return os.SameFile(ancestor, info) }) {
+		if slices.ContainsFunc(ancestors, func(ancestor os.FileInfo) bool { return SameFile(ancestor, info) }) {
 			return nil
 		}
 		ancestors = append(ancestors, info)

@@ -434,14 +434,13 @@ func DiscoverSkillFilesWithinRoot(ctx context.Context, fsys filesystem.FS, optio
 		}
 		return filepath.SkipDir
 	}
-	const exclusions = `(^|[/\\])(\.git|node_modules)([/\\]|$)`
-	var err error
-	if options.FollowSymlinks {
-		err = filesystem.WalkFollowingSymlinks(ctx, fsys, root, visit, exclusions)
-	} else {
-		err = fsys.WalkWithContextAndExclusionPatterns(ctx, root, visit, exclusions)
+	walkOptions := []filesystem.WalkOption{
+		filesystem.WithExclusionPattern(`(^|[/\\])(\.git|node_modules)([/\\]|$)`),
 	}
-	if err != nil {
+	if options.FollowSymlinks {
+		walkOptions = append(walkOptions, filesystem.FollowSymlinks())
+	}
+	if err := fsys.WalkWithOptions(ctx, root, visit, walkOptions...); err != nil {
 		return nil, err
 	}
 	return results.Sorted(), nil
