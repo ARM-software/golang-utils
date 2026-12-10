@@ -5,7 +5,6 @@ package skills
 
 import (
 	"context"
-	"errors"
 	"os"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
@@ -52,7 +51,7 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 	}
 	defer func() {
 		if unlockErr := unlock(); unlockErr != nil {
-			err = errors.Join(err, unlockErr)
+			err = commonerrors.Join(err, unlockErr)
 		}
 	}()
 	if err := validateSyncDestination(ctx, projectFS, project, destination); err != nil {
