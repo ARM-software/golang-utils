@@ -5,6 +5,7 @@ package filesystem
 
 import (
 	"context"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -23,6 +24,37 @@ import (
 // starts and before each callback invocation.
 func WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, err error)) error {
 	return GetGlobalFileSystem().WalkUp(ctx, start, fn)
+}
+
+// WalkUpFromPath looks up start as supplied in fs, then visits it and its
+// lexical ancestors without resolving symbolic links. A relative path is made
+// absolute only if both paths identify the same directory. Otherwise the walk
+// stays relative and ends at "." or its final lexical ancestor. The callback
+// can stop the walk or return an error.
+func WalkUpFromPath(ctx context.Context, fs FS, start string, fn func(dir string) (stop bool, err error)) error {
+	if fs == nil {
+		return commonerrors.UndefinedVariable("filesystem")
+	}
+	if fn == nil {
+		return commonerrors.UndefinedVariable("walk function")
+	}
+	if err := parallelisation.DetermineContextError(ctx); err != nil {
+		return err
+	}
+	start = FilePathClean(fs, start)
+	info, err := statWalkUpDirectory(fs, start)
+	if err != nil {
+		return err
+	}
+	if !FilePathIsAbs(fs, start) {
+		if cwd, err := fs.CurrentDirectory(); err == nil {
+			absolute := FilePathAbs(fs, start, cwd)
+			if absoluteInfo, err := fs.Stat(absolute); err == nil && os.SameFile(info, absoluteInfo) {
+				start = absolute
+			}
+		}
+	}
+	return walkUpLexically(ctx, fs, start, nil, fn)
 }
 
 // WalkUpWithExclusionPatterns traverses directories upwards from start to the
@@ -91,15 +123,22 @@ func (fs *VFS) WalkUpWithExclusionPatterns(ctx context.Context, start string, fn
 	if err != nil {
 		return err
 	}
-	startAbs := FilePathClean(fs, FilePathAbs(fs, start, currentDirectory))
-	startInfo, err := fs.Stat(startAbs)
-	if err != nil {
-		return ConvertFileSystemError(err)
-	}
-	if !startInfo.IsDir() {
-		return commonerrors.Newf(commonerrors.ErrInvalid, "path [%v] is not a directory", startAbs)
+	startAbs := FilePathAbs(fs, start, currentDirectory)
+	if _, err := statWalkUpDirectory(fs, startAbs); err != nil {
+		return err
 	}
 	return walkUpLexically(ctx, fs, startAbs, exclusionRegex, fn)
+}
+
+func statWalkUpDirectory(fs FS, start string) (os.FileInfo, error) {
+	info, err := fs.Stat(start)
+	if err != nil {
+		return nil, ConvertFileSystemError(err)
+	}
+	if !info.IsDir() {
+		return nil, commonerrors.Newf(commonerrors.ErrInvalid, "path [%v] is not a directory", start)
+	}
+	return info, nil
 }
 
 // FindUp searches for pattern from start upwards to the filesystem root.

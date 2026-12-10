@@ -78,15 +78,16 @@ func TestSyncSkillsUnlinksWithoutRemovingSource(t *testing.T) {
 }
 
 func TestSyncSkillsRejectsRelativeDiskSourceInsideDestination(t *testing.T) {
-	t.Chdir(t.TempDir())
 	registry := filesystem.NewStandardFileSystem()
 	projectFS := filesystem.NewStandardFileSystem()
-	root := filesystem.FilePathJoin(registry, "project", "mirror")
-	source := filesystem.FilePathJoin(registry, root, "nested")
+	project := t.TempDir()
+	workingDirectory := filesystem.FilePathJoin(registry, project, "mirror", "nested")
+	source := filesystem.FilePathJoin(registry, workingDirectory, "registry")
 	original := filesystem.FilePathJoin(registry, source, "demo", "SKILL.md")
 	writeSkillFile(t, original, "demo", "Source skill")
+	t.Chdir(workingDirectory)
 
-	err := SyncSkills(t.Context(), registry, source, projectFS, "project", WithCopy(), WithInstallDestinationRoot("mirror"))
+	err := SyncSkills(t.Context(), registry, "registry", projectFS, project, WithCopy(), WithInstallDestinationRoot("mirror"))
 	errortest.AssertError(t, err, commonerrors.ErrInvalid)
 	assert.True(t, registry.Exists(original))
 }
