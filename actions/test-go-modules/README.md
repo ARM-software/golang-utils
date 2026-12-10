@@ -22,17 +22,17 @@ Tests run with `-tags integration` by default. The `combined-coverage` output
 contains the overall statement-coverage percentage. A test failure causes the
 action to fail, but available JUnit and coverage artifacts are still uploaded.
 The JUnit artifact contains the original per-module reports, while the job
-summary lists failed test names with expandable diagnostic output and includes
-a compact module and coverage table. Long output is shortened in the summary;
-the complete output is available in the test step log.
+summary includes a compact module and coverage table. When Python 3 is available,
+it also lists failed test names with expandable diagnostic output. Long output is
+shortened in the summary; the complete output is available in the test step log.
+The optional failure summary does not affect verification status.
 The same artifact also stores EnricoMi's combined JSON report.
 Grant the job `checks: write` and `pull-requests: write` if you want
 same-repository pushes and pull requests to receive a GitHub check run and PR
 comment; fork pull requests still fall back to the job summary only.
 
 To run this action from another repository, check out that repository and
-provide Python 3, Go and [`gotestsum`](../setup-gotestsum/README.md). GitHub-hosted
-runners already provide Python:
+set up Go and [`gotestsum`](../setup-gotestsum/README.md):
 
 ```yaml
 - uses: actions/checkout@v7
