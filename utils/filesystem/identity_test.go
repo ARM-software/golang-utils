@@ -49,7 +49,7 @@ func TestFilesystemEqual(t *testing.T) {
 	backend := afero.NewMemMapFs()
 	memory := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
 	sharedMemory := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
-	assert.True(t, memory.Equal(memory))
+	assert.True(t, memory.Equal(memory)) //nolint:gocritic // Exercise equality with the same filesystem handle.
 	assert.True(t, memory.Equal(sharedMemory))
 	assert.False(t, memory.Equal(NewInMemoryFileSystem()))
 	assert.False(t, standard.Equal(memory))
