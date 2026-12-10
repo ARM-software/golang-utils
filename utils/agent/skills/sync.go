@@ -32,7 +32,7 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 		return err
 	}
 	config := WithInstallOptions(options...)
-	destination, err := syncDestination(projectFS, projectPath, config.destinationRoot())
+	destination, err := syncDestination(ctx, projectFS, projectPath, config.destinationRoot())
 	if err != nil {
 		return err
 	}
@@ -53,24 +53,31 @@ func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string
 	return installDiscoveredSkills(ctx, registry, projectFS, projectPath, matches, config)
 }
 
-func syncDestination(projectFS filesystem.FS, projectPath, destinationRoot string) (string, error) {
+func syncDestination(ctx context.Context, projectFS filesystem.FS, projectPath, destinationRoot string) (string, error) {
 	project := filesystem.FilePathClean(projectFS, projectPath)
 	root := filesystem.FilePathClean(projectFS, destinationRoot)
 	if root == "." || !filesystem.PathContains(".", filesystem.FilePathToPlatformPathSeparator(projectFS, root)) {
 		return "", commonerrors.Newf(commonerrors.ErrInvalid, "sync destination %q must be a subdirectory of project %q", destinationRoot, projectPath)
 	}
 	destination := filesystem.FilePathJoin(projectFS, project, root)
-	for current := destination; current != project; current = filesystem.FilePathDir(projectFS, current) {
+	err := filesystem.WalkUpLexically(ctx, projectFS, destination, func(current string) (bool, error) {
+		if current == project {
+			return true, nil
+		}
 		info, err := projectFS.Lstat(current)
 		if filesystem.IsPathNotExist(err) || commonerrors.Any(err, commonerrors.ErrNotFound) {
-			continue
+			return false, nil
 		}
 		if err != nil {
-			return "", err
+			return false, err
 		}
 		if !info.IsDir() || filesystem.IsSymLink(info) {
-			return "", commonerrors.Newf(commonerrors.ErrInvalid, "sync destination component %q is not a regular directory", current)
+			return false, commonerrors.Newf(commonerrors.ErrInvalid, "sync destination component %q is not a regular directory", current)
 		}
+		return false, nil
+	})
+	if err != nil {
+		return "", err
 	}
 	return destination, nil
 }

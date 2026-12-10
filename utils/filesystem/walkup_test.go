@@ -81,6 +81,19 @@ func TestWalkUpFromPath_RelativeVirtualPath(t *testing.T) {
 	assert.Equal(t, []string{start, "registry", "."}, visited)
 }
 
+func TestWalkUpLexicallyStopsAtProjectWithoutRequiringDirectories(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	parent := FilePathJoin(fs, "project", "internal")
+	start := FilePathJoin(fs, parent, "skills")
+	var visited []string
+	err := WalkUpLexically(t.Context(), fs, start, func(path string) (bool, error) {
+		visited = append(visited, path)
+		return path == "project", nil
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{start, parent, "project"}, visited)
+}
+
 func TestWalkUp_StopEarly(t *testing.T) {
 	for _, fsType := range FileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {

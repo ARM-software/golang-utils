@@ -26,6 +26,20 @@ func WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, e
 	return GetGlobalFileSystem().WalkUp(ctx, start, fn)
 }
 
+// WalkUpLexically visits start and its lexical ancestors in fs. Paths need not
+// exist; relative paths stay relative, and symbolic links are not resolved.
+// Returning true from fn stops before the next ancestor. A callback error or
+// context cancellation also stops the walk and is returned to the caller.
+func WalkUpLexically(ctx context.Context, fs FS, start string, fn func(path string) (stop bool, err error)) error {
+	if fs == nil {
+		return commonerrors.UndefinedVariable("filesystem")
+	}
+	if fn == nil {
+		return commonerrors.UndefinedVariable("walk function")
+	}
+	return walkUpLexically(ctx, fs, start, nil, fn)
+}
+
 // WalkUpFromPath looks up start as supplied in fs, then visits it and its
 // lexical ancestors without resolving symbolic links. A relative path is made
 // absolute only if both paths identify the same directory. Otherwise the walk
