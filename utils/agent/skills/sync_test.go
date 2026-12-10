@@ -17,9 +17,28 @@ import (
 func TestSyncSkillsReplacesOnlySkills(t *testing.T) {
 	t.Parallel()
 
-	registry := demoRegistry(t)
-	projectFS := filesystem.NewInMemoryFileSystem()
-	root := filesystem.FilePathJoin(projectFS, "project", "mirror")
+	for _, registryType := range filesystem.FileSystemTypes {
+		for _, projectType := range filesystem.FileSystemTypes {
+			t.Run(registryType.String()+"_to_"+projectType.String(), func(t *testing.T) {
+				registry, registryBase := newSyncTestFilesystem(t, registryType)
+				projectFS, projectBase := newSyncTestFilesystem(t, projectType)
+				registryRoot := filesystem.FilePathJoin(registry, registryBase, "registry")
+				project := filesystem.FilePathJoin(projectFS, projectBase, "project")
+				testSyncSkillsReplacesOnlySkills(t, registry, registryRoot, projectFS, project)
+			})
+		}
+	}
+}
+
+func testSyncSkillsReplacesOnlySkills(t *testing.T, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, project string) {
+	t.Helper()
+
+	const instructions = "---\nname: demo\ndescription: Demo skill\n---\nInstructions\n"
+	source := filesystem.FilePathJoin(registry, registryRoot, "demo")
+	writeFSFile(t, registry, filesystem.FilePathJoin(registry, source, "SKILL.md"), instructions)
+	writeFSFile(t, registry, filesystem.FilePathJoin(registry, source, "references", "guide.md"), "Supporting material")
+
+	root := filesystem.FilePathJoin(projectFS, project, "mirror")
 	for _, name := range []string{"demo", "stale"} {
 		writeFSFile(t, projectFS, filesystem.FilePathJoin(projectFS, root, name, "SKILL.md"), "old instructions")
 	}
@@ -28,53 +47,97 @@ func TestSyncSkillsReplacesOnlySkills(t *testing.T) {
 	writeFSFile(t, projectFS, filesystem.FilePathJoin(projectFS, root, ".keep"), "mirror marker")
 	options := []InstallOption{WithCopy(), WithInstallDestinationRoot("mirror")}
 
-	require.NoError(t, SyncSkills(t.Context(), registry, "registry", projectFS, "project", options...))
+	require.NoError(t, SyncSkills(t.Context(), registry, registryRoot, projectFS, project, options...))
 	content, err := projectFS.ReadFile(filesystem.FilePathJoin(projectFS, root, "demo", "SKILL.md"))
 	require.NoError(t, err)
-	assert.Contains(t, string(content), "description: demo skill")
+	assert.Equal(t, instructions, string(content))
+	resource, err := projectFS.ReadFile(filesystem.FilePathJoin(projectFS, root, "demo", "references", "guide.md"))
+	require.NoError(t, err)
+	assert.Equal(t, "Supporting material", string(resource))
 	assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, root, "demo", "obsolete.txt")))
 	assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, root, "stale")))
 
-	require.NoError(t, SyncSkills(t.Context(), registry, "registry", projectFS, "project",
+	require.NoError(t, SyncSkills(t.Context(), registry, registryRoot, projectFS, project,
 		append(options, WithParsingOptions(WithSkillMatching(func(SkillFrontMatter) bool { return false })))...))
 	assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, root, "demo")))
 	assert.True(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, root, "notes", "readme.md")))
 	assert.True(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, root, ".keep")))
+	assert.True(t, registry.Exists(filesystem.FilePathJoin(registry, source, "SKILL.md")))
 }
 
 func TestSyncSkillsRejectsSourceInsideDestination(t *testing.T) {
 	t.Parallel()
 
-	files := filesystem.NewInMemoryFileSystem()
-	root := filesystem.FilePathJoin(files, "project", "mirror")
-	original := filesystem.FilePathJoin(files, root, "demo", "SKILL.md")
-	writeFSFile(t, files, original, "---\nname: demo\ndescription: source skill\n---\nBody\n")
+	for _, fsType := range filesystem.FileSystemTypes {
+		t.Run(fsType.String(), func(t *testing.T) {
+			files, base := newSyncTestFilesystem(t, fsType)
+			project := filesystem.FilePathJoin(files, base, "project")
+			root := filesystem.FilePathJoin(files, project, "mirror")
+			original := filesystem.FilePathJoin(files, root, "demo", "SKILL.md")
+			writeFSFile(t, files, original, "---\nname: demo\ndescription: Source skill\n---\nBody\n")
 
-	err := SyncSkills(t.Context(), files, root, files, "project", WithCopy(), WithInstallDestinationRoot("mirror"))
-	errortest.AssertError(t, err, commonerrors.ErrInvalid)
-	assert.True(t, files.Exists(original))
+			err := SyncSkills(t.Context(), files, root, files, project, WithCopy(), WithInstallDestinationRoot("mirror"))
+			errortest.AssertError(t, err, commonerrors.ErrInvalid)
+			assert.True(t, files.Exists(original))
+		})
+	}
+}
+
+func newSyncTestFilesystem(t *testing.T, fsType filesystem.FilesystemType) (filesystem.FS, string) {
+	t.Helper()
+
+	switch fsType {
+	case filesystem.StandardFS:
+		return filesystem.NewStandardFileSystem(), t.TempDir()
+	case filesystem.OsBasePathFS:
+		files, err := filesystem.NewOsBasePathFs(t.TempDir())
+		require.NoError(t, err)
+		t.Cleanup(func() { require.NoError(t, files.Close()) })
+		return files, "."
+	default:
+		require.Equal(t, filesystem.InMemoryFS, fsType)
+		return filesystem.NewInMemoryFileSystem(), "."
+	}
 }
 
 func TestSyncSkillsUnlinksWithoutRemovingSource(t *testing.T) {
 	t.Parallel()
 
-	files := filesystem.NewStandardFileSystem()
-	registryRoot, project := t.TempDir(), t.TempDir()
-	original := filesystem.FilePathJoin(files, registryRoot, "demo", "SKILL.md")
-	writeSkillFile(t, original, "demo", "source skill")
-	link := filesystem.FilePathJoin(files, project, SkillsShProjectSkillsDir, "demo")
-	options := []InstallOption{WithRegistrySourceRoot(registryRoot), WithSoftInstall()}
-	require.NoError(t, SyncSkills(t.Context(), files, registryRoot, files, project, options...))
-	require.NoError(t, SyncSkills(t.Context(), files, registryRoot, files, project, options...))
-	assert.True(t, files.Exists(original))
-	info, err := files.Lstat(link)
-	require.NoError(t, err)
-	assert.True(t, filesystem.IsSymLink(info))
+	for _, fsType := range []filesystem.FilesystemType{filesystem.StandardFS, filesystem.OsBasePathFS} {
+		t.Run(fsType.String(), func(t *testing.T) {
+			host := filesystem.NewStandardFileSystem()
+			base := t.TempDir()
+			registryRoot := filesystem.FilePathJoin(host, base, "registry")
+			original := filesystem.FilePathJoin(host, registryRoot, "demo", "SKILL.md")
+			writeSkillFile(t, original, "demo", "Source skill")
 
-	require.NoError(t, files.RemoveWithContext(t.Context(), filesystem.FilePathDir(files, original)))
-	require.NoError(t, SyncSkills(t.Context(), files, registryRoot, files, project, options...))
-	_, err = files.Lstat(link)
-	assert.Error(t, err, "sync should remove the dangling link")
+			projectFS := host
+			project := filesystem.FilePathJoin(host, base, "project")
+			if fsType == filesystem.OsBasePathFS {
+				rooted, err := filesystem.NewOsBasePathFs(base)
+				require.NoError(t, err)
+				t.Cleanup(func() { require.NoError(t, rooted.Close()) })
+				projectFS, project = rooted, "project"
+			}
+			link := filesystem.FilePathJoin(projectFS, project, SkillsShProjectSkillsDir, "demo")
+			options := []InstallOption{WithRegistrySourceRoot(registryRoot), WithSoftInstall()}
+			err := SyncSkills(t.Context(), host, registryRoot, projectFS, project, options...)
+			if commonerrors.Any(err, commonerrors.ErrNotImplemented, commonerrors.ErrForbidden, commonerrors.ErrUnsupported) {
+				t.Skipf("symbolic links are unavailable: %v", err)
+			}
+			require.NoError(t, err)
+			require.NoError(t, SyncSkills(t.Context(), host, registryRoot, projectFS, project, options...))
+			assert.True(t, host.Exists(original))
+			info, err := projectFS.Lstat(link)
+			require.NoError(t, err)
+			assert.True(t, filesystem.IsSymLink(info))
+
+			require.NoError(t, host.RemoveWithContext(t.Context(), filesystem.FilePathDir(host, original)))
+			require.NoError(t, SyncSkills(t.Context(), host, registryRoot, projectFS, project, options...))
+			_, err = projectFS.Lstat(link)
+			errortest.AssertError(t, err, commonerrors.ErrNotFound)
+		})
+	}
 }
 
 func TestSyncSkillsRejectsRelativeDiskSourceInsideDestination(t *testing.T) {
