@@ -108,6 +108,59 @@ func TestDiscoverSkillsSkillNameFiltering(t *testing.T) {
 	assert.ElementsMatch(t, []string{filepath.Join(repoName, ".claude", "skills", betaSkillName, "SKILL.md")}, paths)
 }
 
+func TestDiscoverSkillFilesSymlinkPolicy(t *testing.T) {
+	t.Parallel()
+
+	fsys := filesystem.NewStandardFileSystem()
+	root, external := t.TempDir(), t.TempDir()
+	target := filesystem.FilePathJoin(fsys, external, "bundle", "SKILL.md")
+	writeSkillFile(t, target, "bundle", "External skill")
+	ordinary := filesystem.FilePathJoin(fsys, root, "ordinary", "SKILL.md")
+	writeSkillFile(t, ordinary, "ordinary", "Ordinary skill")
+	linkedDir := filesystem.FilePathJoin(fsys, root, "linked-dir")
+	linkedFile := filesystem.FilePathJoin(fsys, root, "linked-file", "SKILL.md")
+	require.NoError(t, fsys.MkDirAll(filesystem.FilePathDir(fsys, linkedFile), 0o755))
+	require.NoError(t, fsys.Symlink(filesystem.FilePathDir(fsys, target), linkedDir))
+	require.NoError(t, fsys.Symlink(target, linkedFile))
+	require.NoError(t, fsys.Symlink(root, filesystem.FilePathJoin(fsys, root, "loop")))
+	require.NoError(t, fsys.Symlink(filesystem.FilePathJoin(fsys, external, "missing"), filesystem.FilePathJoin(fsys, root, "dangling")))
+
+	discovered, err := DiscoverSkillFilesWithinRoot(t.Context(), fsys, FromRoot(root))
+	require.NoError(t, err)
+	assert.Equal(t, []string{ordinary}, discovered)
+
+	discovered, err = DiscoverSkillFilesWithinRoot(t.Context(), fsys, FromRoot(root), FollowSymlink())
+	require.NoError(t, err)
+	assert.Equal(t, []string{filesystem.FilePathJoin(fsys, linkedDir, "SKILL.md"), linkedFile, ordinary}, discovered)
+
+	discovered, err = DiscoverSkillFilesWithinRoot(t.Context(), fsys, FromRoot(root), FollowSymlink(), DoNotFollowSymlink())
+	require.NoError(t, err)
+	assert.Equal(t, []string{ordinary}, discovered)
+
+	discovered, err = DiscoverSkills(t.Context(), fsys, FromProject(linkedDir))
+	require.NoError(t, err)
+	assert.Empty(t, discovered)
+	discovered, err = DiscoverSkills(t.Context(), fsys, FromProject(linkedDir), FollowSymlink())
+	require.NoError(t, err)
+	assert.Equal(t, []string{filesystem.FilePathJoin(fsys, linkedDir, "SKILL.md")}, discovered)
+}
+
+func TestDiscoverProjectSkillsDoesNotImplicitlyFollowCandidateParents(t *testing.T) {
+	t.Parallel()
+
+	fsys := filesystem.NewStandardFileSystem()
+	root, external := t.TempDir(), t.TempDir()
+	writeSkillFile(t, filesystem.FilePathJoin(fsys, external, "skills", "remote", "SKILL.md"), "remote", "External skill")
+	require.NoError(t, fsys.Symlink(external, filesystem.FilePathJoin(fsys, root, ".agents")))
+
+	discovered, err := DiscoverSkills(t.Context(), fsys, FromProject(root))
+	require.NoError(t, err)
+	assert.Empty(t, discovered)
+	discovered, err = DiscoverSkills(t.Context(), fsys, FromProject(root), FollowSymlink())
+	require.NoError(t, err)
+	assert.Equal(t, []string{filesystem.FilePathJoin(fsys, root, ".agents", "skills", "remote", "SKILL.md")}, discovered)
+}
+
 func TestSkillClientNameFromRelativePath(t *testing.T) {
 	t.Parallel()
 
