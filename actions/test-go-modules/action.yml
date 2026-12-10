@@ -242,6 +242,18 @@ runs:
         name: "${{ inputs.artifact-prefix }}coverage"
         path: ${{ github.workspace }}/artifacts/coverage/*.out
         if-no-files-found: error
+    - name: Summarise failing tests
+      if: ${{ always() && steps.tests.outcome == 'failure' }}
+      continue-on-error: true
+      shell: bash
+      run: |
+        for python in python3 python; do
+          if "$python" -c 'import sys; sys.exit(sys.version_info.major != 3)' >/dev/null 2>&1; then
+            "$python" "$GITHUB_ACTION_PATH/summarise_failures.py" "$GITHUB_WORKSPACE/artifacts"
+            exit $?
+          fi
+        done
+        echo 'Python 3 is unavailable; skipping the optional test failure summary.'
     - name: Publish module summary
       if: ${{ always() }}
       shell: bash
