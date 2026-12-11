@@ -18,6 +18,11 @@ rendering, and installing Agent Skills bundles.
 - `SyncSkills(...)` replaces the skills in a destination with the selection from a registry
 - `RenderSkill(...)` renders skills with a custom template; `RenderSkillToXML(...)` writes an Agent Skills XML catalogue
 
+Discovery skips symbolic links by default. Pass `FollowSymlink()` to include
+linked skill directories and `SKILL.md` files. Results use the link paths;
+broken links and links back to an ancestor are skipped.
+`DoNotFollowSymlink()` restores the default when composing options.
+
 `InstallSkills` accepts the same discovery, parsing, and destination options as
 `InstallSkill`, without requiring skill names up front. For example, copy only
 the skills whose frontmatter sets `metadata.scope` to `tool`:
