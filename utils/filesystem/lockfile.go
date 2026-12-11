@@ -225,8 +225,9 @@ func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 	l.cancelStore.Cancel()
 	lockPath := l.lockPath()
 	filePath := l.heartBeatFile(lockPath)
+	staleAfter := staleHeartbeatPeriods * l.lockHeartBeatPeriod
 	// Backdate beyond the stale threshold without relying on retry delays.
-	newTime := time.Now().Add(-(staleHeartbeatPeriods + 1) * l.lockHeartBeatPeriod)
+	newTime := time.Now().Add(-staleAfter - l.lockHeartBeatPeriod)
 	err := retry.Do(
 		func() error {
 			if !l.fs.Exists(lockPath) {
@@ -240,7 +241,8 @@ func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 				return err
 			}
 			if !l.IsStale() {
-				return commonerrors.New(commonerrors.ErrConflict, "lock timestamp is still fresh")
+				return commonerrors.Newf(commonerrors.ErrConflict,
+					"lock still appears active after backdating %q past the %s stale threshold", timestampPath, staleAfter)
 			}
 			return nil
 		},
