@@ -37,7 +37,7 @@ func TestConvertFileSystemIOErrors(t *testing.T) {
 	} {
 		t.Run(test.input.Error(), func(t *testing.T) {
 			err := ConvertFileSystemError(test.input)
-			errortest.RequireError(t, err, test.want)
+			errortest.AssertError(t, err, test.want)
 			require.ErrorContains(t, err, test.input.Error())
 		})
 	}
