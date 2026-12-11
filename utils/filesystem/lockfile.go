@@ -19,6 +19,8 @@ import (
 
 const LockFilePrefix = "lockfile"
 
+const staleHeartbeatPeriods = 3
+
 // RemoteLockFile describes a distributed lock using only the file system.
 // The locking mechanism is performed using directories and the atomic function `mkdir`.
 // A major issue of distributed locks is the presence of stale locks due to many factors such as the loss of the holder of a lock for various reasons.
@@ -106,7 +108,7 @@ func isStale(filetime FileTimeInfo, beatPeriod time.Duration) bool {
 	}
 	// Allow for scheduler and filesystem timestamp jitter before treating an
 	// active lock as stale.
-	return time.Since(filetime.ModTime()).Milliseconds() > 3*beatPeriod.Milliseconds()
+	return time.Since(filetime.ModTime()) > staleHeartbeatPeriods*beatPeriod
 }
 
 func (l *RemoteLockFile) ReleaseIfStale(ctx context.Context) error {
@@ -201,47 +203,55 @@ func (l *RemoteLockFile) LockWithTimeout(ctx context.Context, timeout time.Durat
 // Unlock unlocks the lock
 func (l *RemoteLockFile) Unlock(ctx context.Context) error {
 	l.cancelStore.Cancel()
-	return retry.Do(
+	err := retry.Do(
 		func() error {
-			err := l.fs.Rm(l.lockPath())
-			if err != nil {
-				return commonerrors.Newf(err, "cannot unlock lock [%v]", l.id)
-			}
 			// Another caller can acquire the lock as soon as Rm succeeds.
-			return nil
+			return l.fs.Rm(l.lockPath())
 		},
 		retry.MaxJitter(25*time.Millisecond),
 		retry.DelayType(retry.RandomDelay),
 		retry.Attempts(10),
+		retry.LastErrorOnly(true),
 		retry.Context(ctx),
 	)
+	if err != nil {
+		return commonerrors.DescribeCircumstancef(err, "cannot unlock lock %q", l.id)
+	}
+	return nil
 }
 
 // MakeStale is mostly useful for testing purposes and tries to mock locks going stale.
 func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 	l.cancelStore.Cancel()
-	parallelisation.SleepWithContext(ctx, l.lockHeartBeatPeriod+time.Millisecond)
 	lockPath := l.lockPath()
 	filePath := l.heartBeatFile(lockPath)
-	newTime := time.Now().Add(-1 * (l.lockHeartBeatPeriod + time.Millisecond))
-	return retry.Do(
+	// Backdate beyond the stale threshold without relying on retry delays.
+	newTime := time.Now().Add(-(staleHeartbeatPeriods + 1) * l.lockHeartBeatPeriod)
+	err := retry.Do(
 		func() error {
 			if !l.fs.Exists(lockPath) {
 				return nil
 			}
+			timestampPath := lockPath
 			if l.fs.Exists(filePath) {
-				_ = l.fs.Chtimes(filePath, newTime, newTime)
-			} else {
-				_ = l.fs.Chtimes(lockPath, newTime, newTime)
+				timestampPath = filePath
+			}
+			if err := l.fs.Chtimes(timestampPath, newTime, newTime); err != nil {
+				return err
 			}
 			if !l.IsStale() {
-				return commonerrors.Newf(commonerrors.ErrConflict, "cannot make lock [%v] stale", l.id)
+				return commonerrors.New(commonerrors.ErrConflict, "lock timestamp is still fresh")
 			}
 			return nil
 		},
 		retry.MaxJitter(l.lockHeartBeatPeriod),
 		retry.DelayType(retry.RandomDelay),
 		retry.Attempts(10),
+		retry.LastErrorOnly(true),
 		retry.Context(ctx),
 	)
+	if err != nil {
+		return commonerrors.DescribeCircumstancef(err, "cannot make lock %q stale", l.id)
+	}
+	return nil
 }

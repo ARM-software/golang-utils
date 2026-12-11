@@ -44,6 +44,18 @@ type removeHookFs struct {
 	afterRemove func(string)
 }
 
+type denyLockUpdatesFs struct {
+	afero.Fs
+}
+
+func (*denyLockUpdatesFs) Chtimes(string, time.Time, time.Time) error {
+	return commonerrors.ErrForbidden
+}
+
+func (*denyLockUpdatesFs) Remove(string) error {
+	return commonerrors.ErrForbidden
+}
+
 func (fs *removeHookFs) Remove(path string) error {
 	if err := fs.Fs.Remove(path); err != nil {
 		return err
@@ -73,6 +85,39 @@ func TestUnlockPreservesNewLock(t *testing.T) {
 	}
 	require.NoError(t, first.Unlock(t.Context()))
 	assert.True(t, fs.Exists(lockPath))
+}
+
+func TestMakeStaleDoesNotWaitForHeartbeatPeriod(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	require.NoError(t, fs.MkDir("project"))
+	lock, ok := fs.NewRemoteLockFile("test", "project").(*RemoteLockFile)
+	require.True(t, ok)
+	lock.lockHeartBeatPeriod = time.Hour
+	require.NoError(t, lock.TryLock(t.Context()))
+	t.Cleanup(func() { require.NoError(t, lock.Unlock(context.Background())) })
+
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	require.NoError(t, lock.MakeStale(ctx))
+	assert.True(t, lock.IsStale())
+}
+
+func TestLockRetryFailuresReturnCommonErrors(t *testing.T) {
+	backend := &denyLockUpdatesFs{Fs: afero.NewMemMapFs()}
+	fs := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
+	require.NoError(t, fs.MkDir("project"))
+	lock := fs.NewRemoteLockFile("test", "project")
+	require.NoError(t, lock.TryLock(t.Context()))
+
+	err := lock.MakeStale(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrForbidden)
+	require.ErrorContains(t, err, `cannot make lock "test" stale`)
+	assert.NotContains(t, err.Error(), "All attempts fail")
+
+	err = lock.Unlock(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrForbidden)
+	require.ErrorContains(t, err, `cannot unlock lock "test"`)
+	assert.NotContains(t, err.Error(), "All attempts fail")
 }
 
 func TestLockStale(t *testing.T) {
@@ -118,7 +163,7 @@ func TestLockStale(t *testing.T) {
 		assert.False(t0, lock.IsStale())
 
 		err = lock.MakeStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		assert.True(t0, lock.IsStale())
 
@@ -177,7 +222,7 @@ func TestLockReleaseIfStale(t *testing.T) {
 		require.Nil(t0, err)
 
 		err = lock.MakeStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		assert.True(t0, lock.IsStale())
 
@@ -185,7 +230,7 @@ func TestLockReleaseIfStale(t *testing.T) {
 		require.NotNil(t0, err)
 
 		err = lock.ReleaseIfStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(lock, ctx)
 		require.Nil(t0, err)
