@@ -57,6 +57,7 @@ type DiscoveryOptions struct {
 	FullDepth             bool
 	RootOnly              bool
 	MaxDepth              *int
+	FollowSymlinks        bool
 }
 
 // Default initialises DiscoveryOptions with package defaults.
@@ -165,6 +166,24 @@ func WithDepth(depth int) DiscoveryOption {
 	return func(options *DiscoveryOptions) *DiscoveryOptions {
 		options = options.Default()
 		options.MaxDepth = &depth
+		return options
+	}
+}
+
+// FollowSymlink allows discovery to follow symbolic links to directories and skill files.
+func FollowSymlink() DiscoveryOption {
+	return func(options *DiscoveryOptions) *DiscoveryOptions {
+		options = options.Default()
+		options.FollowSymlinks = true
+		return options
+	}
+}
+
+// DoNotFollowSymlink skips symbolic links during discovery. This is the default.
+func DoNotFollowSymlink() DiscoveryOption {
+	return func(options *DiscoveryOptions) *DiscoveryOptions {
+		options = options.Default()
+		options.FollowSymlinks = false
 		return options
 	}
 }
@@ -278,6 +297,9 @@ func DiscoverProjectSkills(ctx context.Context, fsys filesystem.FS, option ...Di
 
 	options.Root = root
 	options.Scope = ProjectScope
+	if !options.FollowSymlinks && isDiscoverySymlink(fsys, root) {
+		return nil, nil
+	}
 
 	if options.RootOnly {
 		return DiscoverSkillFilesWithinRoot(ctx, fsys, withDiscoverRootAndDepth(options, root, defaultSkillDiscoveryDepth).AsList()...)
@@ -286,11 +308,13 @@ func DiscoverProjectSkills(ctx context.Context, fsys filesystem.FS, option ...Di
 	results := newDiscoveredSkillPaths(fsys)
 
 	projectRootSkill := filesystem.FilePathJoin(fsys, root, skillFileName)
-	if fsys.Exists(projectRootSkill) && discoveredSkillMatchesOptions(fsys, projectRootSkill, options) {
+	info, _ := fsys.Lstat(projectRootSkill)
+	if filesystem.IsRegularFile(discoveryEntryInfo(fsys, projectRootSkill, info, options.FollowSymlinks)) &&
+		discoveredSkillMatchesOptions(fsys, projectRootSkill, options) {
 		results.Add(projectRootSkill)
 	}
 
-	err = addDiscoveredSkillPathsFromRoots(ctx, fsys, results, options, projectCandidateRoots(ctx, fsys, root), defaultSkillDiscoveryDepth)
+	err = addDiscoveredSkillPathsFromRoots(ctx, fsys, results, options, projectCandidateRoots(ctx, fsys, root, options.FollowSymlinks), defaultSkillDiscoveryDepth)
 	if err != nil {
 		return nil, err
 	}
@@ -328,6 +352,9 @@ func DiscoverUserSkills(ctx context.Context, fsys filesystem.FS, option ...Disco
 	}
 	options.Root = root
 	options.Scope = UserScope
+	if !options.FollowSymlinks && isDiscoverySymlink(fsys, root) {
+		return nil, nil
+	}
 
 	if options.RootOnly {
 		return DiscoverSkillFilesWithinRoot(ctx, fsys, withDiscoverRootAndDepth(options, root, defaultSkillDiscoveryDepth).AsList()...)
@@ -353,7 +380,8 @@ func DiscoverUserSkills(ctx context.Context, fsys filesystem.FS, option ...Disco
 // skill files, stopping descent beneath directories that already contain a
 // SKILL.md file. When WithDiscoverySkillName or MatchingSkill is used,
 // directories containing a non-matching SKILL.md are pruned. A nil MaxDepth
-// disables depth limiting.
+// disables depth limiting. Symbolic links are skipped unless [FollowSymlink]
+// is supplied. Broken links and links that would repeat an ancestor are skipped.
 func DiscoverSkillFilesWithinRoot(ctx context.Context, fsys filesystem.FS, option ...DiscoveryOption) ([]string, error) {
 	options := WithDiscoveryOptions(option...)
 	if err := parallelisation.DetermineContextError(ctx); err != nil {
@@ -362,72 +390,104 @@ func DiscoverSkillFilesWithinRoot(ctx context.Context, fsys filesystem.FS, optio
 	if reflection.IsEmpty(strings.TrimSpace(options.Root)) {
 		return nil, commonerrors.UndefinedVariable("root")
 	}
+	if fsys == nil {
+		return nil, commonerrors.UndefinedVariable("filesystem")
+	}
 
 	root := cleanFSPath(fsys, options.Root)
-	if !fsys.Exists(root) {
+	if _, err := fsys.Lstat(root); err != nil {
 		return nil, nil
 	}
-	if err := validateRoot(fsys, root); err != nil {
-		return nil, nil
-	}
-
-	results := make([]string, 0)
-	err := fsys.WalkWithContextAndExclusionPatterns(ctx, root, func(path string, info os.FileInfo, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
+	results := newDiscoveredSkillPaths(fsys)
+	visit := func(path string, info os.FileInfo, err error) error {
+		if err != nil || !filesystem.IsDirectory(info) {
+			return err
 		}
-		if info == nil {
-			return nil
-		}
-
 		relativePath, err := filesystem.FilePathRel(fsys, root, path)
 		if err != nil {
 			return err
 		}
-		if info.IsDir() {
-			depth, err := skillDirectoryDepth(fsys, relativePath)
-			if err != nil {
-				return err
-			}
-			if discoverMaxDepth(options) >= 0 && depth > discoverMaxDepth(options) {
-				return filepath.SkipDir
-			}
-
-			entries, err := fsys.Lls(path)
-			if err != nil {
-				return err
-			}
-
-			skillEntry, ok := collection.FirstBy(entries, func(entry os.FileInfo) bool {
-				return !entry.IsDir() && isSkillFile(entry.Name())
-			})
-			if !ok {
-				return nil
-			}
-
-			skillPath := filesystem.FilePathJoin(fsys, path, skillEntry.Name())
-			if discoveredSkillMatchesOptions(fsys, skillPath, options) {
-				results = append(results, skillPath)
-			}
+		depth, err := skillDirectoryDepth(fsys, relativePath)
+		if err != nil {
+			return err
+		}
+		if limit := discoverMaxDepth(options); limit >= 0 && depth > limit {
 			return filepath.SkipDir
 		}
-		return nil
-	}, `(^|[/\\])\.git([/\\]|$)`, `(^|[/\\])node_modules([/\\]|$)`)
-	if err != nil {
+		entries, err := fsys.Lls(path)
+		if err != nil {
+			return err
+		}
+		skillEntry, found := collection.FirstBy(entries, func(child os.FileInfo) bool {
+			if !isSkillFile(child.Name()) {
+				return false
+			}
+			skillPath := filesystem.FilePathJoin(fsys, path, child.Name())
+			return filesystem.IsRegularFile(discoveryEntryInfo(fsys, skillPath, child, options.FollowSymlinks))
+		})
+		if !found {
+			return nil
+		}
+		skillPath := filesystem.FilePathJoin(fsys, path, skillEntry.Name())
+		if discoveredSkillMatchesOptions(fsys, skillPath, options) {
+			results.Add(skillPath)
+		}
+		return filepath.SkipDir
+	}
+	walkOptions := []filesystem.WalkOption{
+		filesystem.WithExclusionPattern(`(^|[/\\])(\.git|node_modules)([/\\]|$)`),
+	}
+	if options.FollowSymlinks {
+		walkOptions = append(walkOptions, filesystem.FollowSymlinks())
+	}
+	if err := fsys.WalkWithOptions(ctx, root, visit, walkOptions...); err != nil {
 		return nil, err
 	}
-	sort.Slice(results, func(i, j int) bool {
-		return filesystem.FilePathToSlash(fsys, results[i]) < filesystem.FilePathToSlash(fsys, results[j])
-	})
-	return results, nil
+	return results.Sorted(), nil
+}
+
+func discoveryEntryInfo(fsys filesystem.FS, path string, info os.FileInfo, followSymlinks bool) os.FileInfo {
+	if !filesystem.IsSymLink(info) {
+		return info
+	}
+	if !followSymlinks {
+		return nil
+	}
+	resolved, err := fsys.Stat(path)
+	if err != nil {
+		return nil
+	}
+	return resolved
+}
+
+func isDiscoverySymlink(fsys filesystem.FS, path string) bool {
+	if fsys == nil {
+		return false
+	}
+	info, _ := fsys.Lstat(path)
+	return filesystem.IsSymLink(info)
+}
+
+func crossesDiscoverySymlink(fsys filesystem.FS, root, path string) bool {
+	for path != root {
+		if isDiscoverySymlink(fsys, path) {
+			return true
+		}
+		parent := filesystem.FilePathDir(fsys, path)
+		if parent == path {
+			return false
+		}
+		path = parent
+	}
+	return false
 }
 
 // projectCandidateRoots combines standard, declared and client-specific skill roots.
-func projectCandidateRoots(ctx context.Context, fsys filesystem.FS, root string) []string {
+func projectCandidateRoots(ctx context.Context, fsys filesystem.FS, root string, followSymlinks bool) []string {
 	clientPaths := validSkillRelativePaths()
 	paths := make([]string, 0, len(StandardProjectSkillPaths)+len(clientPaths))
 	paths = append(paths, StandardProjectSkillPaths...)
-	paths = append(paths, readDeclaredSkillPaths(ctx, fsys, root)...)
+	paths = append(paths, readDeclaredSkillPaths(ctx, fsys, root, followSymlinks)...)
 	paths = append(paths, clientPaths...)
 	return discoverRootsFromRelativePaths(fsys, root, paths)
 }
@@ -455,6 +515,9 @@ func validatedDiscoverRoot(fsys filesystem.FS, options *DiscoveryOptions) (strin
 		return "", commonerrors.UndefinedVariable("options")
 	}
 	root := cleanFSPath(fsys, options.Root)
+	if !options.FollowSymlinks && isDiscoverySymlink(fsys, root) {
+		return root, nil
+	}
 	if err := validateRoot(fsys, root); err != nil {
 		return "", err
 	}
@@ -507,6 +570,9 @@ func addDiscoveredSkillPathsFromRoots(ctx context.Context, fsys filesystem.FS, r
 		return append(acc, withDiscoverRootAndDepth(options, root, depth))
 	})
 	for _, rootOptions := range discoverOptionsByRoot {
+		if !options.FollowSymlinks && crossesDiscoverySymlink(fsys, options.Root, rootOptions.Root) {
+			continue
+		}
 		found, err := DiscoverSkillFilesWithinRoot(ctx, fsys, rootOptions.AsList()...)
 		if err != nil {
 			return err
@@ -604,7 +670,7 @@ func discoveredSkillMatchesOptions(fsys filesystem.FS, location string, options 
 
 // readDeclaredSkillPaths reads compatibility declaration files beneath root and
 // returns the distinct skill paths they declare.
-func readDeclaredSkillPaths(ctx context.Context, fsys filesystem.FS, root string) []string {
+func readDeclaredSkillPaths(ctx context.Context, fsys filesystem.FS, root string, followSymlinks bool) []string {
 	declaredFiles := []string{
 		filesystem.FilePathJoin(fsys, root, ".claude-plugin", "plugin.json"),
 		filesystem.FilePathJoin(fsys, root, ".claude-plugin", "marketplace.json"),
@@ -612,6 +678,9 @@ func readDeclaredSkillPaths(ctx context.Context, fsys filesystem.FS, root string
 	}
 	seen := mapset.NewSet[string]()
 	return collection.Reduce(declaredFiles, make([]string, 0), func(paths []string, path string) []string {
+		if !followSymlinks && crossesDiscoverySymlink(fsys, root, path) {
+			return paths
+		}
 		if !fsys.Exists(path) {
 			return paths
 		}
