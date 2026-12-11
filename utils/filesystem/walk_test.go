@@ -75,6 +75,10 @@ func TestWalkWithOptionsStopsWhenFilesystemCloses(t *testing.T) {
 }
 
 func TestWalkWithOptionsLimits(t *testing.T) {
+	defaults := WithWalkOptions()
+	require.NotNil(t, defaults.Limits)
+	assert.False(t, defaults.Limits.Apply())
+
 	fs := NewInMemoryFileSystem()
 	const root = "root"
 	subdirectory := FilePathJoin(fs, root, "subdirectory")

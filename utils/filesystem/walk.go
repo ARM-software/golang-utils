@@ -27,9 +27,9 @@ type WalkOptions struct {
 // WalkOption configures a call to [FS.WalkWithOptions].
 type WalkOption func(*WalkOptions)
 
-// WithWalkOptions applies non-nil options in order to the default walk configuration.
+// WithWalkOptions applies non-nil options in order, starting with [NoLimits].
 func WithWalkOptions(options ...WalkOption) WalkOptions {
-	var config WalkOptions
+	config := WalkOptions{Limits: NoLimits()}
 	collection.ForEach(options, func(option WalkOption) {
 		if option != nil {
 			option(&config)
