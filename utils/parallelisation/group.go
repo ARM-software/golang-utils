@@ -269,24 +269,17 @@ type ExecutionGroup[T any] struct {
 
 // RegisterFunction registers functions to the group.
 func (s *ExecutionGroup[T]) RegisterFunction(function ...T) {
-	defer s.mu.Unlock()
-	s.mu.Lock()
-	wrapped := make([]wrappedElement[T], len(function))
-	for i := range function {
-		wrapped[i] = newWrapped(function[i], s.options.onlyOnce)
-	}
-	s.functions = append(s.functions, wrapped...)
+	s.RegisterFunctions(slices.Values(function))
 }
 
 // RegisterFunctions registers a sequence of functions to the group.
 func (s *ExecutionGroup[T]) RegisterFunctions(function iter.Seq[T]) {
 	defer s.mu.Unlock()
 	s.mu.Lock()
-	wrapped := make([]wrappedElement[T], 0, 10)
-	for f := range function {
-		wrapped = append(wrapped, newWrapped(f, s.options.onlyOnce))
-	}
-	s.functions = append(s.functions, wrapped...)
+	wrapped := collection.MapSequence(function, func(function T) wrappedElement[T] {
+		return newWrapped(function, s.options.onlyOnce)
+	})
+	s.functions = slices.AppendSeq(s.functions, wrapped)
 }
 
 func (s *ExecutionGroup[T]) Len() int {

@@ -15,8 +15,8 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.176.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.176.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.177.0
 )
 
 replace github.com/ARM-software/golang-utils/utils/commonerrors => ../commonerrors

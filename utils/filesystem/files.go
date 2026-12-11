@@ -22,6 +22,7 @@ import (
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/afero"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/platform"
@@ -126,98 +127,6 @@ func GetType() FilesystemType {
 func (fs *VFS) checkWhetherUnderlyingResourceIsClosed() error {
 	if fs.resourceInUse.IsClosed() {
 		return commonerrors.Newf(commonerrors.ErrCondition, "the resource this filesystem is based on [%v] has been closed", fs.resourceInUse.String())
-	}
-	return nil
-}
-
-// Walk walks  https://golang.org/pkg/path/filepath/#WalkDir
-func (fs *VFS) Walk(root string, fn filepath.WalkFunc) error {
-	return fs.WalkWithContext(context.Background(), root, fn)
-}
-
-func (fs *VFS) WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error {
-	return fs.WalkWithContextAndExclusionPatterns(ctx, root, fn)
-}
-
-func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) (err error) {
-	err = fs.checkWhetherUnderlyingResourceIsClosed()
-	if err != nil {
-		return
-	}
-	root = FilePathJoin(fs, root, string(fs.PathSeparator()))
-	exclusionRegex, err := NewExclusionRegexList(fs.PathSeparator(), exclusionPatterns...)
-	if err != nil {
-		return
-	}
-	if IsPathExcluded(root, exclusionRegex...) {
-		// In this case, the whole tree is excluded and so, we can stop here
-		return
-	}
-	info, err := fs.Lstat(root)
-	if err != nil {
-		err = fn(root, nil, err)
-	} else {
-		err = fs.walk(ctx, root, info, exclusionRegex, fn)
-	}
-	err = ConvertFileSystemError(err)
-	if commonerrors.Any(err, filepath.SkipDir) {
-		return nil
-	}
-
-	return err
-}
-
-// walks recursively descends path, calling fn.
-func (fs *VFS) walk(ctx context.Context, path string, info os.FileInfo, exclusions []*regexp.Regexp, fn filepath.WalkFunc) (err error) {
-	err = fs.checkWhetherUnderlyingResourceIsClosed()
-	if err != nil {
-		return
-	}
-	err = parallelisation.DetermineContextError(ctx)
-	if err != nil {
-		return
-	}
-	err = fn(path, info, nil)
-	if err != nil || !info.IsDir() {
-		if commonerrors.Any(err, filepath.SkipDir) && info.IsDir() {
-			err = nil
-		}
-		return
-	}
-	items, err := fs.Ls(path)
-	if err != nil {
-		err = fn(path, info, err)
-		if err != nil {
-			return
-		}
-	}
-	cleansedList, err := ExcludeFiles(items, exclusions)
-	if err != nil {
-		err = fn(path, info, err)
-		if err != nil {
-			return
-		}
-	}
-	for i := range cleansedList {
-		itemName := cleansedList[i]
-		subErr := parallelisation.DetermineContextError(ctx)
-		if subErr != nil {
-			return subErr
-		}
-		filename := FilePathJoin(fs, path, itemName)
-		fileInfo, subErr := fs.Lstat(filename)
-		if subErr != nil {
-			if err := fn(filename, fileInfo, subErr); err != nil && err != filepath.SkipDir {
-				return err
-			}
-		} else {
-			subErr = fs.walk(ctx, filename, fileInfo, exclusions, fn)
-			if subErr != nil {
-				if !fileInfo.IsDir() || subErr != filepath.SkipDir {
-					return subErr
-				}
-			}
-		}
 	}
 	return nil
 }
@@ -429,7 +338,7 @@ func (fs *VFS) WriteFileWithContext(ctx context.Context, filename string, data [
 		return
 	}
 	if int(n) < len(data) {
-		err = io.ErrShortWrite
+		err = ConvertFileSystemError(io.ErrShortWrite)
 	}
 	return
 }
@@ -616,14 +525,9 @@ func (fs *VFS) CleanDirWithContextAndExclusionPatterns(ctx context.Context, dir 
 	if err != nil {
 		return
 	}
-	for i := range files {
-		subErr := fs.removeFileWithContext(ctx, dir, files[i])
-		if subErr != nil {
-			err = subErr
-			return
-		}
-	}
-	return
+	return collection.EachSlice(files, func(file string) error {
+		return fs.removeFileWithContext(ctx, dir, file)
+	})
 }
 
 func (fs *VFS) removeFileWithContext(ctx context.Context, dir, f string) (err error) {
@@ -724,6 +628,17 @@ func (fs *VFS) RemoveWithContextAndExclusionPatterns(ctx context.Context, dir st
 	}
 	if dir == "" {
 		return
+	}
+	// A symlink is removed as an entry, even when its target no longer exists.
+	// Never stat the target and recursively clean it as a directory.
+	if stat, ok := fs.vfs.(IStater); ok {
+		info, _, statErr := stat.LstatIfPossible(dir)
+		if statErr == nil && IsSymLink(info) {
+			if IsPathExcludedFromPatterns(dir, fs.PathSeparator(), exclusionPatterns...) {
+				return nil
+			}
+			return ConvertFileSystemError(fs.vfs.Remove(dir))
+		}
 	}
 	if !fs.Exists(dir) {
 		return
@@ -1367,14 +1282,11 @@ func (fs *VFS) ConvertToRelativePath(rootPath string, paths ...string) ([]string
 		return nil, err
 	}
 	basepath := fs.ConvertFilePath(rootPath)
-	converted := make([]string, 0, len(paths))
-	for i := range paths {
-		path := paths[i]
-		relPath, err := FilePathRel(fs, basepath, fs.ConvertFilePath(path))
-		if err != nil {
-			return nil, err
-		}
-		converted = append(converted, relPath)
+	converted, err := collection.MapWithError(paths, func(path string) (string, error) {
+		return FilePathRel(fs, basepath, fs.ConvertFilePath(path))
+	})
+	if err != nil {
+		return nil, err
 	}
 	return converted, nil
 }
@@ -1449,12 +1361,11 @@ func (fs *VFS) moveFolder(ctx context.Context, src string, dest string) (err err
 			}
 			return err
 		}
-		for i := range files {
-			f := files[i]
-			err = fs.MoveWithContext(ctx, FilePathJoin(fs, src, f), FilePathJoin(fs, dest, f))
-			if err != nil {
-				return err
-			}
+		err = collection.EachSlice(files, func(file string) error {
+			return fs.MoveWithContext(ctx, FilePathJoin(fs, src, file), FilePathJoin(fs, dest, file))
+		})
+		if err != nil {
+			return err
 		}
 	}
 	err = fs.RemoveWithContext(ctx, src)
@@ -1599,7 +1510,7 @@ func MoveBetweenFS(ctx context.Context, srcFs FS, src string, destFs FS, dest st
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	err = CopyBetweenFS(ctx, srcFs, src, destFs, dest)
@@ -1637,7 +1548,7 @@ func CopyBetweenFSWithExclusionRegexes(ctx context.Context, srcFs FS, src string
 	if err != nil {
 		return
 	}
-	if srcFs == destFs && src == dest {
+	if src == dest && srcFs.Equal(destFs) {
 		return
 	}
 	if !srcFs.Exists(src) {
@@ -1708,13 +1619,10 @@ func copyFolderBetweenFSWithExclusionRegexes(ctx context.Context, srcFs FS, src 
 		if err != nil {
 			return err
 		}
-		for i := range files {
-			srcPath := FilePathJoin(srcFs, src, files[i])
-			err = CopyBetweenFSWithExclusionRegexes(ctx, srcFs, srcPath, destFs, dest, exclusionSrcFsRegexes, exclusionDestFsRegexes)
-			if err != nil {
-				return err
-			}
-		}
+		return collection.EachSlice(files, func(file string) error {
+			srcPath := FilePathJoin(srcFs, src, file)
+			return CopyBetweenFSWithExclusionRegexes(ctx, srcFs, srcPath, destFs, dest, exclusionSrcFsRegexes, exclusionDestFsRegexes)
+		})
 	}
 	return
 }

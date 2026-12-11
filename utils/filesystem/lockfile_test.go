@@ -8,6 +8,7 @@ import (
 	"math/rand"
 	"os"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -39,6 +40,93 @@ func (fs *cancellingMkdirFs) Mkdir(name string, perm os.FileMode) error {
 	return err
 }
 
+type removeHookFs struct {
+	afero.Fs
+	afterRemove func(string)
+}
+
+type denyLockUpdatesFs struct {
+	afero.Fs
+	removeErr error
+}
+
+func (*denyLockUpdatesFs) Chtimes(string, time.Time, time.Time) error {
+	return commonerrors.ErrForbidden
+}
+
+func (fs *denyLockUpdatesFs) Remove(string) error {
+	return fs.removeErr
+}
+
+func (fs *removeHookFs) Remove(path string) error {
+	if err := fs.Fs.Remove(path); err != nil {
+		return err
+	}
+	if fs.afterRemove != nil {
+		fs.afterRemove(path)
+	}
+	return nil
+}
+
+func TestUnlockPreservesNewLock(t *testing.T) {
+	backend := &removeHookFs{Fs: NewExtendedOsFs()}
+	fs := NewVirtualFileSystem(backend, StandardFS, IdentityPathConverterFunc)
+	parent := t.TempDir()
+	first := fs.NewRemoteLockFile("test", parent)
+	second := fs.NewRemoteLockFile("test", parent)
+	lockPath := FilePathJoin(fs, parent, LockFilePrefix+"-test")
+	require.NoError(t, first.TryLock(t.Context()))
+
+	// Reacquire the lock before the first owner returns from Unlock.
+	backend.afterRemove = func(path string) {
+		if path == lockPath {
+			backend.afterRemove = nil
+			require.NoError(t, second.TryLock(t.Context()))
+			t.Cleanup(func() { require.NoError(t, second.Unlock(context.Background())) })
+		}
+	}
+	require.NoError(t, first.Unlock(t.Context()))
+	assert.True(t, fs.Exists(lockPath))
+}
+
+func TestMakeStaleDoesNotWaitForHeartbeatPeriod(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	require.NoError(t, fs.MkDir("project"))
+	lock, ok := fs.NewRemoteLockFile("test", "project").(*RemoteLockFile)
+	require.True(t, ok)
+	lock.lockHeartBeatPeriod = time.Hour
+	require.NoError(t, lock.TryLock(t.Context()))
+	t.Cleanup(func() { require.NoError(t, lock.Unlock(context.Background())) })
+
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	require.NoError(t, lock.MakeStale(ctx))
+	assert.True(t, lock.IsStale())
+}
+
+func TestLockRetryFailuresReturnCommonErrors(t *testing.T) {
+	backend := &denyLockUpdatesFs{Fs: afero.NewMemMapFs(), removeErr: commonerrors.ErrForbidden}
+	fs := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
+	require.NoError(t, fs.MkDir("project"))
+	lock := fs.NewRemoteLockFile("test", "project")
+	require.NoError(t, lock.TryLock(t.Context()))
+
+	err := lock.MakeStale(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrForbidden)
+	require.ErrorContains(t, err, `cannot make lock "test" stale`)
+	assert.NotContains(t, err.Error(), "All attempts fail")
+
+	err = lock.Unlock(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrForbidden)
+	require.ErrorContains(t, err, `cannot unlock lock "test"`)
+	assert.NotContains(t, err.Error(), "All attempts fail")
+
+	backend.removeErr = syscall.EIO
+	err = lock.Unlock(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrLocked)
+	require.ErrorContains(t, err, syscall.EIO.Error())
+}
+
 func TestLockStale(t *testing.T) {
 	lockFuncs := []struct {
 		LockFunc func(l ILock, ctx context.Context) error
@@ -59,17 +147,17 @@ func TestLockStale(t *testing.T) {
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context) error) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 
 		lock := fs.NewRemoteLockFile("lock", dirToLock)
 		defer func() { _ = lock.Unlock(ctx) }()
 
 		err = lock.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(lock, ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		assert.False(t0, lock.IsStale())
 
@@ -82,15 +170,15 @@ func TestLockStale(t *testing.T) {
 		assert.False(t0, lock.IsStale())
 
 		err = lock.MakeStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		assert.True(t0, lock.IsStale())
 
 		err = lock.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = fs.Rm(dirToLock)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
@@ -128,20 +216,20 @@ func TestLockReleaseIfStale(t *testing.T) {
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context) error) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 
 		lock := fs.NewRemoteLockFile("lock", dirToLock)
 		defer func() { _ = lock.Unlock(ctx) }()
 
 		err = lock.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(lock, ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = lock.MakeStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		assert.True(t0, lock.IsStale())
 
@@ -149,16 +237,16 @@ func TestLockReleaseIfStale(t *testing.T) {
 		require.NotNil(t0, err)
 
 		err = lock.ReleaseIfStale(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(lock, ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = lock.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = fs.Rm(dirToLock)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
@@ -199,7 +287,7 @@ func TestLockSimpleSequential(t *testing.T) { // Several lock/unlock sequences p
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context) error, expectedError error) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 		id := "lock"
 		Lock := fs.NewRemoteLockFile(id, dirToLock)
@@ -207,21 +295,21 @@ func TestLockSimpleSequential(t *testing.T) { // Several lock/unlock sequences p
 
 		for c := 0; c < 20; c++ {
 			err = Lock.Unlock(ctx)
-			require.Nil(t0, err)
+			require.NoError(t0, err)
 
 			err = LockFunc(Lock, ctx)
 			// FIXME it was noticed that there could be some race conditions happening in the in-memory file system when dealing with concurrency
 			// see https://github.com/spf13/afero/issues/298
 			if fs.GetType() != InMemoryFS {
-				require.Nil(t0, err)
+				require.NoError(t0, err)
 			}
 
 			err = Lock.Unlock(ctx)
-			require.Nil(t0, err)
+			require.NoError(t0, err)
 		}
 
 		err = fs.Rm(dirToLock)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
@@ -270,7 +358,7 @@ func TestLockSequential(t *testing.T) {
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context) error, expectedError error) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 		id := "lock"
 		Lock1 := fs.NewRemoteLockFile(id, dirToLock)
@@ -279,27 +367,27 @@ func TestLockSequential(t *testing.T) {
 		defer func() { _ = Lock2.Unlock(ctx) }()
 
 		err = Lock1.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		err = Lock2.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(Lock1, ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(Lock2, ctx)
 		require.ErrorIs(t0, err, expectedError)
 
 		err = Lock1.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = LockFunc(Lock2, ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = Lock2.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		err = fs.Rm(dirToLock)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
@@ -357,7 +445,7 @@ func TestLockConcurrentSafeguard(t *testing.T) {
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context) error, expectedError error) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 		id := "lock"
 		Lock1 := fs.NewRemoteLockFile(id, dirToLock)
@@ -366,9 +454,9 @@ func TestLockConcurrentSafeguard(t *testing.T) {
 		defer func() { _ = Lock2.Unlock(ctx) }()
 
 		err = Lock1.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		err = Lock2.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		c1 := make(chan error)
 		c2 := make(chan error)
@@ -438,7 +526,7 @@ func TestLockWithConcurrentAccess(t *testing.T) {
 	}
 	test := func(t0 *testing.T, ctx context.Context, fs FS, LockFunc func(l ILock, ctx context.Context, t *testing.T)) {
 		dirToLock, err := fs.TempDirInTempDir(fmt.Sprintf("test-lock-dir-%v", faker.DomainName()))
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		defer func() { _ = fs.Rm(dirToLock) }()
 
 		Lock1 := fs.NewRemoteLockFile("lock", dirToLock)
@@ -447,9 +535,9 @@ func TestLockWithConcurrentAccess(t *testing.T) {
 		defer func() { _ = Lock2.Unlock(ctx) }()
 
 		err = Lock1.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 		err = Lock2.Unlock(ctx)
-		require.Nil(t0, err)
+		require.NoError(t0, err)
 
 		lockedCount := atomic.NewInt64(0)
 
@@ -465,7 +553,7 @@ func TestLockWithConcurrentAccess(t *testing.T) {
 
 			// Unlock so other lock can successfully lock
 			err = l.Unlock(ctx)
-			require.Nil(t0, err)
+			require.NoError(t0, err)
 
 			waitGroup.Done()
 		}

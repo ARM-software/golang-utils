@@ -30,7 +30,7 @@ func TestIsUnixFile(t *testing.T) {
 			tmpDir := t.TempDir()
 
 			t.Run("normal file", func(t *testing.T) {
-				filePath := filepath.Join(tmpDir, faker.Word())
+				filePath := filepath.Join(tmpDir, "file-"+faker.Word())
 				err := fs.Touch(filePath)
 				require.NoError(t, err)
 				b, err := fs.IsFile(filePath)
@@ -47,8 +47,7 @@ func TestIsUnixFile(t *testing.T) {
 				require.NoError(t, err)
 				assert.True(t, b)
 
-				fifoPath := filepath.Join(tmpDir, faker.Word())
-				require.NoError(t, err)
+				fifoPath := filepath.Join(tmpDir, "fifo-"+faker.Word())
 				defer func() { _ = fs.Rm(fifoPath) }()
 				err = unix.Mkfifo(fifoPath, 0666)
 				require.NoError(t, err)
@@ -58,8 +57,7 @@ func TestIsUnixFile(t *testing.T) {
 				err = fs.Rm(fifoPath)
 				require.NoError(t, err)
 
-				socketPath := filepath.Join(tmpDir, faker.Word())
-				require.NoError(t, err)
+				socketPath := filepath.Join(tmpDir, "socket")
 				defer func() { _ = fs.Rm(socketPath) }()
 				l, err := net.Listen("unix", socketPath)
 				require.NoError(t, err)
