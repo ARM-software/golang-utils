@@ -55,7 +55,8 @@ SPDX-License-Identifier: Apache-2.0
 SPDX-License-Identifier: Apache-2.0
 <h3 id="pkg-index">Index</h3>
 <ul>
-  <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#Chmod">func Chmod(name string, mode os.FileMode) error</a></li>
+  <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#AcquireMemoryLock">func AcquireMemoryLock(ctx context.Context, fs FS, path string) (release func(), err error)</a></li>
+  <li><a href="#Chmod">func Chmod(name string, mode os.FileMode) error</a></li>
   <li><a href="#CleanDir">func CleanDir(dir string) (err error)</a></li>
   <li><a href="#ConvertFileSystemError">func ConvertFileSystemError(err error) error</a></li>
   <li><a href="#ConvertToIOFilesystem">func ConvertToIOFilesystem(filesystem FS) (fs.FS, error)</a></li>
@@ -72,7 +73,7 @@ SPDX-License-Identifier: Apache-2.0
   <li><a href="#EndsWithPathSeparator">func EndsWithPathSeparator(fs FS, filePath string) bool</a></li>
   <li><a href="#EvalSymlinks">func EvalSymlinks(fs FS, pathWithSymlinks string) (populatedPath string, err error)</a></li>
   <li><a href="#ExcludeAll">func ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error)</a></li>
-  <li><a href="#ExcludeFiles">func ExcludeFiles(files []string, regexes []*regexp.Regexp) (cleansedList []string, err error)</a></li>
+  <li><a href="#ExcludeFiles">func ExcludeFiles(files []string, regexes []*regexp.Regexp) ([]string, error)</a></li>
   <li><a href="#Exists">func Exists(path string) bool</a></li>
   <li><a href="#FilePathAbs">func FilePathAbs(fs FS, fp, currentDirectory string) string</a></li>
   <li><a href="#FilePathBase">func FilePathBase(fs FS, fp string) string</a></li>
@@ -142,6 +143,7 @@ SPDX-License-Identifier: Apache-2.0
   <li><a href="#ReadFileWithLimits">func ReadFileWithLimits(filename string, limits ILimits) ([]byte, error)</a></li>
   <li><a href="#RemoveWithPrivileges">func RemoveWithPrivileges(ctx context.Context, dir string) error</a></li>
   <li><a href="#Rm">func Rm(dir string) error</a></li>
+  <li><a href="#SameFile">func SameFile(first, second any) bool</a></li>
   <li><a href="#Stat">func Stat(name string) (os.FileInfo, error)</a></li>
   <li><a href="#SubDirectories">func SubDirectories(directory string) ([]string, error)</a></li>
   <li><a href="#TempDir">func TempDir(dir string, prefix string) (name string, err error)</a></li>
@@ -152,6 +154,8 @@ SPDX-License-Identifier: Apache-2.0
   <li><a href="#Unzip">func Unzip(source, destination string) ([]string, error)</a></li>
   <li><a href="#UnzipWithContextAndLimits">func UnzipWithContextAndLimits(ctx context.Context, source string, destination string, limits ILimits) ([]string, error)</a></li>
   <li><a href="#WalkUp">func WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, err error)) error</a></li>
+  <li><a href="#WalkUpFromPath">func WalkUpFromPath(ctx context.Context, fs FS, start string, ...) error</a></li>
+  <li><a href="#WalkUpLexically">func WalkUpLexically(ctx context.Context, fs FS, start string, ...) error</a></li>
   <li><a href="#WalkUpWithExclusionPatterns">func WalkUpWithExclusionPatterns(ctx context.Context, start string, fn func(dir string) (stop bool, err error), ...) error</a></li>
   <li><a href="#WriteFile">func WriteFile(filename string, data []byte, perm os.FileMode) error</a></li>
   <li><a href="#Zip">func Zip(source string, destination string) error</a></li>
@@ -173,9 +177,12 @@ SPDX-License-Identifier: Apache-2.0
       <ul>
           <li><a href="#ConvertFromIOFilesystem">func ConvertFromIOFilesystem(filesystem fs.FS) (FS, error)</a></li>
           <li><a href="#GetGlobalFileSystem">func GetGlobalFileSystem() FS</a></li>
+          <li><a href="#NewBasePathFs">func NewBasePathFs(source FS, basePath string) (FS, error)</a></li>
           <li><a href="#NewEmbedFileSystem">func NewEmbedFileSystem(fs *embed.FS) (FS, error)</a></li>
           <li><a href="#NewFs">func NewFs(fsType FilesystemType) FS</a></li>
           <li><a href="#NewInMemoryFileSystem">func NewInMemoryFileSystem() FS</a></li>
+          <li><a href="#NewReadOnlyFs">func NewReadOnlyFs(source FS) (FS, error)</a></li>
+          <li><a href="#NewRegexpFs">func NewRegexpFs(source FS, pattern *regexp.Regexp) (FS, error)</a></li>
           <li><a href="#NewStandardFileSystem">func NewStandardFileSystem() FS</a></li>
           <li><a href="#NewTestFilesystem">func NewTestFilesystem(t *testing.T, pathSeparator rune) FS</a></li>
           <li><a href="#NewTestFs">func NewTestFs(t *testing.T, fsType FilesystemType) FS</a></li>
@@ -337,6 +344,7 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#VFS.CreateFile">func (fs *VFS) CreateFile(name string) (File, error)</a></li>
           <li><a href="#VFS.CurrentDirectory">func (fs *VFS) CurrentDirectory() (string, error)</a></li>
           <li><a href="#VFS.DiskUsage">func (fs *VFS) DiskUsage(name string) (usage DiskUsage, err error)</a></li>
+          <li><a href="#VFS.Equal">func (fs *VFS) Equal(other FS) bool</a></li>
           <li><a href="#VFS.ExcludeAll">func (fs *VFS) ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error)</a></li>
           <li><a href="#VFS.Exists">func (fs *VFS) Exists(path string) bool</a></li>
           <li><a href="#VFS.FetchFileOwner">func (fs *VFS) FetchFileOwner(name string) (owner *user.User, err error)</a></li>
@@ -410,7 +418,8 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#VFS.WalkUp">func (fs *VFS) WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, err error)) error</a></li>
           <li><a href="#VFS.WalkUpWithExclusionPatterns">func (fs *VFS) WalkUpWithExclusionPatterns(ctx context.Context, start string, fn func(dir string) (stop bool, err error), ...) error</a></li>
           <li><a href="#VFS.WalkWithContext">func (fs *VFS) WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error</a></li>
-          <li><a href="#VFS.WalkWithContextAndExclusionPatterns">func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, ...) (err error)</a></li>
+          <li><a href="#VFS.WalkWithContextAndExclusionPatterns">func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, ...) error</a></li>
+          <li><a href="#VFS.WalkWithOptions">func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...WalkOption) error</a></li>
           <li><a href="#VFS.WriteFile">func (fs *VFS) WriteFile(filename string, data []byte, perm os.FileMode) error</a></li>
           <li><a href="#VFS.WriteFileWithContext">func (fs *VFS) WriteFileWithContext(ctx context.Context, filename string, data []byte, perm os.FileMode) (err error)</a></li>
           <li><a href="#VFS.WriteToFile">func (fs *VFS) WriteToFile(ctx context.Context, filename string, reader io.Reader, perm os.FileMode) (written int64, err error)</a></li>
@@ -418,6 +427,20 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#VFS.ZipWithContext">func (fs *VFS) ZipWithContext(ctx context.Context, source, destination string) (err error)</a></li>
           <li><a href="#VFS.ZipWithContextAndLimits">func (fs *VFS) ZipWithContextAndLimits(ctx context.Context, source, destination string, limits ILimits) error</a></li>
           <li><a href="#VFS.ZipWithContextAndLimitsAndExclusionPatterns">func (fs *VFS) ZipWithContextAndLimitsAndExclusionPatterns(ctx context.Context, source string, destination string, limits ILimits, ...) (err error)</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#WalkOption">type WalkOption</a>
+      <ul>
+          <li><a href="#FollowSymlinks">func FollowSymlinks() WalkOption</a></li>
+          <li><a href="#WithExclusionPattern">func WithExclusionPattern(patterns ...string) WalkOption</a></li>
+          <li><a href="#WithLimits">func WithLimits(limits ILimits) WalkOption</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#WalkOptions">type WalkOptions</a>
+      <ul>
+          <li><a href="#WithWalkOptions">func WithWalkOptions(options ...WalkOption) WalkOptions</a></li>
           </ul>
       </li>
   </ul><h3 id="pkg-constants">Constants</h3>
@@ -450,12 +473,26 @@ SPDX-License-Identifier: Apache-2.0
 </span><span class="p">)</span></pre>
   
   
-  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span class="p">(</span><span class="w">
-</span><span class="w">	</span><span id="FileSystemTypes"><span class="nx">FileSystemTypes</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">{</span><a href="#StandardFS"><span class="nx">StandardFS</span></a><span class="p">,</span><span class="w"> </span><a href="#InMemoryFS"><span class="nx">InMemoryFS</span></a><span class="p">,</span><span class="w"> </span><a href="#OsBasePathFS"><span class="nx">OsBasePathFS</span></a><span class="p">}</span><span class="w">
-</span><span class="p">)</span></pre>
-  <h3 id="pkg-functions">Functions</h3>
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="FileSystemTypes"><span class="nx">FileSystemTypes</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">{</span><a href="#StandardFS"><span class="nx">StandardFS</span></a><span class="p">,</span><span class="w"> </span><a href="#InMemoryFS"><span class="nx">InMemoryFS</span></a><span class="p">,</span><span class="w"> </span><a href="#OsBasePathFS"><span class="nx">OsBasePathFS</span></a><span class="p">,</span><span class="w"> </span><a href="#BasePathFS"><span class="nx">BasePathFS</span></a><span class="p">,</span><span class="w"> </span><a href="#ReadOnlyFS"><span class="nx">ReadOnlyFS</span></a><span class="p">,</span><span class="w"> </span><a href="#RegexpFS"><span class="nx">RegexpFS</span></a><span class="p">}</span></pre>
+  <p>FileSystemTypes lists the general-purpose backends and Afero views supported by <a href="#NewTestFs">NewTestFs</a>.
+
   
-  <h4 id="Chmod">func Chmod</h4>
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="GeneralPurposeTestFileSystemTypes"><span class="nx">GeneralPurposeTestFileSystemTypes</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">{</span><a href="#StandardFS"><span class="nx">StandardFS</span></a><span class="p">,</span><span class="w"> </span><a href="#InMemoryFS"><span class="nx">InMemoryFS</span></a><span class="p">,</span><span class="w"> </span><a href="#OsBasePathFS"><span class="nx">OsBasePathFS</span></a><span class="p">}</span></pre>
+  <p>GeneralPurposeTestFileSystemTypes lists the backends used by tests that
+require the usual writable filesystem operations, without view-specific restrictions.
+<h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="AcquireMemoryLock">func AcquireMemoryLock</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">AcquireMemoryLock</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">release</span><span class="w"> </span><span class="kd">func</span><span class="p">(),</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>AcquireMemoryLock acquires an in-process lock for a path in fs. Equal
+filesystems and identical cleaned paths share a lock. The path does not need
+to exist. Relative paths stay relative and symbolic links are not resolved.
+<p>The call waits until the lock is available or ctx is cancelled. Once the
+lock is acquired, the caller must call the returned release function, even
+if ctx is later cancelled. Repeated calls to release are safe. Use
+<a href="#NewRemoteLockFile">NewRemoteLockFile</a> if separate processes need to coordinate.
+<h4 id="Chmod">func Chmod</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Chmod</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileMode"><span class="nx">FileMode</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
   <p>Chmod changes the file mode of a filesystem item.
@@ -465,7 +502,8 @@ SPDX-License-Identifier: Apache-2.0
   <h4 id="ConvertFileSystemError">func ConvertFileSystemError</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ConvertFileSystemError</span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
-  <p>ConvertFileSystemError converts file system error into common errors
+  <p>ConvertFileSystemError converts filesystem and I/O errors into common errors.
+It leaves io.EOF unchanged because readers use it to signal normal completion.
 <h4 id="ConvertToIOFilesystem">func ConvertToIOFilesystem</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ConvertToIOFilesystem</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/io/fs"><span class="nx">fs</span></a><span class="p">.</span><a href="https://pkg.go.dev/io/fs#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
@@ -519,7 +557,7 @@ SPDX-License-Identifier: Apache-2.0
   <p>ExcludeAll excludes files
 <h4 id="ExcludeFiles">func ExcludeFiles</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ExcludeFiles</span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">regexes</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><a href="https://pkg.go.dev/regexp"><span class="nx">regexp</span></a><span class="p">.</span><a href="https://pkg.go.dev/regexp#Regexp"><span class="nx">Regexp</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">cleansedList</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ExcludeFiles</span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">regexes</span><span class="w"> </span><span class="p">[]</span><span class="o">*</span><a href="https://pkg.go.dev/regexp"><span class="nx">regexp</span></a><span class="p">.</span><a href="https://pkg.go.dev/regexp#Regexp"><span class="nx">Regexp</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h4 id="Exists">func Exists</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Exists</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
@@ -725,7 +763,7 @@ You can find the children with patterns such as: **/child*, grandparent/**/child
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewExclusionRegexList</span><span class="p">(</span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><span class="o">*</span><a href="https://pkg.go.dev/regexp"><span class="nx">regexp</span></a><span class="p">.</span><a href="https://pkg.go.dev/regexp#Regexp"><span class="nx">Regexp</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h4 id="NewExtendedOsFs">func NewExtendedOsFs</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewExtendedOsFs</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#Fs"><span class="nx">Fs</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewExtendedOsFs</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a></pre>
   <h4 id="NewOSPathExistRule">func NewOSPathExistRule</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathExistRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
@@ -810,7 +848,13 @@ lexical path analysis only.
 <h4 id="Rm">func Rm</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Rm</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
-  <h4 id="Stat">func Stat</h4>
+  <h4 id="SameFile">func SameFile</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">SameFile</span><span class="p">(</span><span class="nx">first</span><span class="p">,</span><span class="w"> </span><span class="nx">second</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>SameFile reports whether two os.FileInfo values or open Files identify the
+same file. Arguments can be mixed. It compares native file identities or
+in-memory file records. It returns false if either identity is unavailable.
+<h4 id="Stat">func Stat</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Stat</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileInfo"><span class="nx">FileInfo</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h4 id="SubDirectories">func SubDirectories</h4>
@@ -851,6 +895,21 @@ its ancestors, and finally the root exactly once. If fn returns stop=true,
 traversal stops without error. If fn returns an error, traversal stops and
 that error is returned. Context cancellation is checked before traversal
 starts and before each callback invocation.
+<h4 id="WalkUpFromPath">func WalkUpFromPath</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WalkUpFromPath</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">stop</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">))</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>WalkUpFromPath looks up start as supplied in fs, then visits it and its
+lexical ancestors without resolving symbolic links. A relative path is made
+absolute only if both paths identify the same directory. Otherwise the walk
+stays relative and ends at &quot;.&quot; or its final lexical ancestor. The callback
+can stop the walk or return an error.
+<h4 id="WalkUpLexically">func WalkUpLexically</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WalkUpLexically</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">stop</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">))</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>WalkUpLexically visits start and its lexical ancestors in fs. Paths need not
+exist; relative paths stay relative, and symbolic links are not resolved.
+Returning true from fn stops before the next ancestor. A callback error or
+context cancellation also stops the walk and is returned to the caller.
 <h4 id="WalkUpWithExclusionPatterns">func WalkUpWithExclusionPatterns</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WalkUpWithExclusionPatterns</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">stop</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">),</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
@@ -886,7 +945,7 @@ traversal starts and before each non-excluded callback invocation.
     <h4 id="ExtendedOsFs">type ExtendedOsFs</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ExtendedOsFs</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">	</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#OsFs"><span class="nx">OsFs</span></a><span class="w">
+</span><span class="w">	</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#OsFs"><span class="nx">OsFs</span></a><span class="w">
 </span><span class="p">}</span></pre>
     <p>ExtendedOsFs extends afero.OsFs and is a Fs implementation that uses functions provided by the os package.
 <h5 id="ExtendedOsFs.ChownIfPossible">func (*ExtendedOsFs) ChownIfPossible</h5>
@@ -927,6 +986,10 @@ traversal starts and before each non-excluded callback invocation.
 </span><span class="w">	</span><span id="FS.StatTimes"><span class="nf">StatTimes</span></span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FileTimeInfo"><span class="nx">FileTimeInfo</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// GetType returns the type of the file system.</span><span class="w">
 </span><span class="w">	</span><span id="FS.GetType"><span class="nf">GetType</span></span><span class="p">()</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="w">
+</span><span class="w">	</span><span class="c1">// Equal reports whether another filesystem refers to the same namespace.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Rooted filesystems must share a root; independent in-memory filesystems</span><span class="w">
+</span><span class="w">	</span><span class="c1">// remain distinct even when their contents match.</span><span class="w">
+</span><span class="w">	</span><span id="FS.Equal"><span class="nf">Equal</span></span><span class="p">(</span><span class="nx">other</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="w">	</span><span class="c1">// CleanDir removes all the files in a directory (equivalent rm -rf .../*)</span><span class="w">
 </span><span class="w">	</span><span id="FS.CleanDir"><span class="nf">CleanDir</span></span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// CleanDirWithContext removes all the files in a directory (equivalent rm -rf .../*)</span><span class="w">
@@ -961,15 +1024,32 @@ traversal starts and before each non-excluded callback invocation.
 </span><span class="w">	</span><span id="FS.Glob"><span class="nf">Glob</span></span><span class="p">(</span><span class="nx">pattern</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// FindAll finds all the files with extensions</span><span class="w">
 </span><span class="w">	</span><span id="FS.FindAll"><span class="nf">FindAll</span></span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="c1">// Walk walks  the file tree rooted at root, calling fn for each file or</span><span class="w">
-</span><span class="w">	</span><span class="c1">// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Walk visits root and its descendants on this filesystem without following</span><span class="w">
+</span><span class="w">	</span><span class="c1">// symbolic links. See [FS.WalkWithOptions] for differences from the standard</span><span class="w">
+</span><span class="w">	</span><span class="c1">// library walkers.</span><span class="w">
 </span><span class="w">	</span><span id="FS.Walk"><span class="nf">Walk</span></span><span class="p">(</span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
-</span><span class="w">	</span><span class="c1">// WalkWithContext walks  the file tree rooted at root, calling fn for each file or</span><span class="w">
-</span><span class="w">	</span><span class="c1">// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir</span><span class="w">
+</span><span class="w">	</span><span class="c1">// WalkWithContext behaves like Walk and checks ctx before visiting each entry.</span><span class="w">
 </span><span class="w">	</span><span id="FS.WalkWithContext"><span class="nf">WalkWithContext</span></span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
-</span><span class="w">	</span><span class="c1">// WalkWithContextAndExclusionPatterns walks through the file tree rooted at root, calling fn for each file or</span><span class="w">
-</span><span class="w">	</span><span class="c1">// directory in the tree as long as they do not match an exclusion pattern.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// WalkWithContextAndExclusionPatterns behaves like WalkWithContext and skips</span><span class="w">
+</span><span class="w">	</span><span class="c1">// entries matching an exclusion pattern.</span><span class="w">
 </span><span class="w">	</span><span id="FS.WalkWithContextAndExclusionPatterns"><span class="nf">WalkWithContextAndExclusionPatterns</span></span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
+</span><span class="w">	</span><span class="c1">// WalkWithOptions visits root and its descendants on this filesystem and</span><span class="w">
+</span><span class="w">	</span><span class="c1">// checks ctx before visiting each entry. [WithExclusionPattern] prunes</span><span class="w">
+</span><span class="w">	</span><span class="c1">// matching entries, and [FollowSymlinks] opts in to following symbolic links.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// [WithLimits] controls depth, file count and recursion.</span><span class="w">
+</span><span class="w">	</span><span class="c1">//
+</span><span class="c1">	// Unlike [filepath.WalkDir], it is not limited to the host filesystem.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// It uses [FS.PathSeparator] rather than the slash separator</span><span class="w">
+</span><span class="w">	</span><span class="c1">// required by [io/fs.WalkDir]. Both standard walkers provide [io/fs.DirEntry]</span><span class="w">
+</span><span class="w">	</span><span class="c1">// and visit in lexical order; WalkWithOptions provides [os.FileInfo] and</span><span class="w">
+</span><span class="w">	</span><span class="c1">// visits in filesystem listing order.</span><span class="w">
+</span><span class="w">	</span><span class="c1">//
+</span><span class="c1">	// By default it visits symbolic links without following them, including a</span><span class="w">
+</span><span class="w">	</span><span class="c1">// linked root, which io/fs.WalkDir follows. [filepath.SkipDir] prunes a</span><span class="w">
+</span><span class="w">	</span><span class="c1">// directory or, for a file, skips the remaining entries in its containing</span><span class="w">
+</span><span class="w">	</span><span class="c1">// directory. [filepath.SkipAll] is returned as an error rather than</span><span class="w">
+</span><span class="w">	</span><span class="c1">// stopping the walk successfully.</span><span class="w">
+</span><span class="w">	</span><span id="FS.WalkWithOptions"><span class="nf">WalkWithOptions</span></span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#WalkOption"><span class="nx">WalkOption</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
 </span><span class="w">	</span><span class="c1">// WalkUp walks from start to the filesystem root, visiting start before its ancestors.</span><span class="w">
 </span><span class="w">	</span><span class="c1">// The traversal is lexical and does not resolve symbolic links.</span><span class="w">
 </span><span class="w">	</span><span id="FS.WalkUp"><span class="nf">WalkUp</span></span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">stop</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">))</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
@@ -1148,7 +1228,14 @@ An exclusion pattern correspond to a regex string following the syntax defined i
 <h5 id="GetGlobalFileSystem">func GetGlobalFileSystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">GetGlobalFileSystem</span><span class="p">()</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
-  <h5 id="NewEmbedFileSystem">func NewEmbedFileSystem</h5>
+  <h5 id="NewBasePathFs">func NewBasePathFs</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewBasePathFs</span><span class="p">(</span><span class="nx">source</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">basePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewBasePathFs returns a view rooted at basePath on an existing VFS.
+Pass paths relative to the new root. The restriction is lexical; use
+<a href="#NewOsBasePathFs">NewOsBasePathFs</a> when OS symlinks must also stay within the root.
+The view shares the source&apos;s lifetime.
+<h5 id="NewEmbedFileSystem">func NewEmbedFileSystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewEmbedFileSystem</span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/embed"><span class="nx">embed</span></a><span class="p">.</span><a href="https://pkg.go.dev/embed#FS"><span class="nx">FS</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h5 id="NewFs">func NewFs</h5>
@@ -1157,7 +1244,18 @@ An exclusion pattern correspond to a regex string following the syntax defined i
   <h5 id="NewInMemoryFileSystem">func NewInMemoryFileSystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewInMemoryFileSystem</span><span class="p">()</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
-  <h5 id="NewStandardFileSystem">func NewStandardFileSystem</h5>
+  <h5 id="NewReadOnlyFs">func NewReadOnlyFs</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewReadOnlyFs</span><span class="p">(</span><span class="nx">source</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewReadOnlyFs returns a read-only view of an existing VFS.
+The view shares the source&apos;s lifetime.
+<h5 id="NewRegexpFs">func NewRegexpFs</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewRegexpFs</span><span class="p">(</span><span class="nx">source</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pattern</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/regexp"><span class="nx">regexp</span></a><span class="p">.</span><a href="https://pkg.go.dev/regexp#Regexp"><span class="nx">Regexp</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewRegexpFs returns a view of an existing VFS that filters files by basename.
+Directories remain visible so callers can traverse the tree.
+The view shares the source&apos;s lifetime.
+<h5 id="NewStandardFileSystem">func NewStandardFileSystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewStandardFileSystem</span><span class="p">()</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewTestFilesystem">func NewTestFilesystem</h5>
@@ -1166,22 +1264,25 @@ An exclusion pattern correspond to a regex string following the syntax defined i
   <h5 id="NewTestFs">func NewTestFs</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFs</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
-  <h5 id="NewTestOSFilesystem">func NewTestOSFilesystem</h5>
+  <p>NewTestFs returns a test filesystem of the requested type. Afero views use
+an in-memory source; the read-only view starts empty, and the regexp view
+matches all file names. Use the view constructors for custom fixtures.
+<h5 id="NewTestOSFilesystem">func NewTestOSFilesystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestOSFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewVirtualFileSystem">func NewVirtualFileSystem</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewVirtualFileSystem</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewVirtualFileSystem</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <p>NewVirtualFileSystem returns a virtual filesystem similarly to NewCloseableVirtualFileSystem
 <h5 id="NewVirtualFileSystemWithPathSeparator">func NewVirtualFileSystemWithPathSeparator</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewVirtualFileSystemWithPathSeparator</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewVirtualFileSystemWithPathSeparator</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <p>NewVirtualFileSystemWithPathSeparator returns a virtual filesystem similarly to NewCloseableVirtualFileSystem.
 This constructor also gives the possibility to set the path separator when it is different from the platform.PathSeparator
 <h4 id="File">type File</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">File</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">	</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#File"><span class="nx">File</span></a><span class="w">
+</span><span class="w">	</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#File"><span class="nx">File</span></a><span class="w">
 </span><span class="w">	</span><span id="File.Fd"><span class="nf">Fd</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#uintptr"><span class="kt">uintptr</span></a><span class="w">
 </span><span class="p">}</span></pre>
     <h5 id="CreateFile">func CreateFile</h5>
@@ -1228,6 +1329,9 @@ This constructor also gives the possibility to set the path separator when it is
 </span><span class="w">	</span><span id="TarFS"><span class="nx">TarFS</span></span><span class="w">
 </span><span class="w">	</span><span id="OsBasePathFS"><span class="nx">OsBasePathFS</span></span><span class="w">
 </span><span class="w">	</span><span id="PermissionDeniedFS"><span class="nx">PermissionDeniedFS</span></span><span class="w">
+</span><span class="w">	</span><span id="BasePathFS"><span class="nx">BasePathFS</span></span><span class="w">
+</span><span class="w">	</span><span id="ReadOnlyFS"><span class="nx">ReadOnlyFS</span></span><span class="w">
+</span><span class="w">	</span><span id="RegexpFS"><span class="nx">RegexpFS</span></span><span class="w">
 </span><span class="p">)</span></pre>
   <h5 id="FilesystemTypeString">func FilesystemTypeString</h5>
   
@@ -1289,12 +1393,12 @@ filesystems saying so.
     <p>ICloseableFS is a filesystem which utilises resources which must be closed when it is no longer used, such as open files. The close method is invoked to release resources that the object is holding.
 <h5 id="NewCloseableVirtualFileSystem">func NewCloseableVirtualFileSystem</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewCloseableVirtualFileSystem</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUse</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Closer"><span class="nx">Closer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUseDescription</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewCloseableVirtualFileSystem</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUse</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Closer"><span class="nx">Closer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUseDescription</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a></pre>
   <p>NewCloseableVirtualFileSystem returns a virtual filesystem which requires closing after use.
 It is a wrapper over afero.FS virtual filesystem and tends to define common filesystem utilities as the ones available in posix.
 <h5 id="NewCloseableVirtualFileSystemWithPathSeparator">func NewCloseableVirtualFileSystemWithPathSeparator</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewCloseableVirtualFileSystemWithPathSeparator</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.15.0#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUse</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Closer"><span class="nx">Closer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUseDescription</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewCloseableVirtualFileSystemWithPathSeparator</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUse</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Closer"><span class="nx">Closer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">resourceInUseDescription</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#ICloseableFS"><span class="nx">ICloseableFS</span></a></pre>
   <p>NewCloseableVirtualFileSystemWithPathSeparator returns a virtual filesystem which requires closing after use.
 It is a wrapper over afero.FS virtual filesystem and tends to define common filesystem utilities as the ones available in posix.
 This constructor also gives the possibility to set the path separator when it is different from the platform.PathSeparator
@@ -1633,7 +1737,11 @@ descendants.
   <h5 id="VFS.DiskUsage">func (*VFS) DiskUsage</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">DiskUsage</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">usage</span><span class="w"> </span><a href="#DiskUsage"><span class="nx">DiskUsage</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h5 id="VFS.ExcludeAll">func (*VFS) ExcludeAll</h5>
+  <h5 id="VFS.Equal">func (*VFS) Equal</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Equal</span><span class="p">(</span><span class="nx">other</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>Equal reports whether both filesystems refer to the same namespace.
+<h5 id="VFS.ExcludeAll">func (*VFS) ExcludeAll</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">ExcludeAll</span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h5 id="VFS.Exists">func (*VFS) Exists</h5>
@@ -1853,7 +1961,15 @@ errors are propagated as-is.
   <h5 id="VFS.Walk">func (*VFS) Walk</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Walk</span><span class="p">(</span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
-  <p>Walk walks  <a href="https://golang.org/pkg/path/filepath/#WalkDir">https://golang.org/pkg/path/filepath/#WalkDir</a>
+  <p>Walk visits root and its descendants on this filesystem. The callback receives
+a path using this filesystem&apos;s separator and an <a href="https://pkg.go.dev/os#FileInfo">os.FileInfo</a>, rather than
+the directory entry used by <a href="https://pkg.go.dev/path/filepath#WalkDir">filepath.WalkDir</a> and <a href="https://pkg.go.dev/io/fs#WalkDir">io/fs.WalkDir</a>.
+filepath.WalkDir uses the host filesystem, while io/fs.WalkDir uses paths
+separated by slashes. Both visit entries in lexical order; Walk uses the
+filesystem&apos;s listing order.
+<p>Walk reports symbolic links as entries without following them, including
+when root is a link. In contrast, io/fs.WalkDir follows a linked root.
+Use <a href="#VFS.WalkWithOptions">VFS.WalkWithOptions</a> with <a href="#FollowSymlinks">FollowSymlinks</a> to opt in to following links.
 <h5 id="VFS.WalkUp">func (*VFS) WalkUp</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WalkUp</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">stop</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">))</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
@@ -1877,10 +1993,21 @@ traversal starts and before each non-excluded callback invocation.
 <h5 id="VFS.WalkWithContext">func (*VFS) WalkWithContext</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WalkWithContext</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
-  <h5 id="VFS.WalkWithContextAndExclusionPatterns">func (*VFS) WalkWithContextAndExclusionPatterns</h5>
+  <p>WalkWithContext behaves like <a href="#VFS.Walk">VFS.Walk</a> and checks ctx before visiting each entry.
+<h5 id="VFS.WalkWithContextAndExclusionPatterns">func (*VFS) WalkWithContextAndExclusionPatterns</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WalkWithContextAndExclusionPatterns</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h5 id="VFS.WriteFile">func (*VFS) WriteFile</h5>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WalkWithContextAndExclusionPatterns</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>WalkWithContextAndExclusionPatterns behaves like <a href="#VFS.WalkWithContext">VFS.WalkWithContext</a> and
+skips the root or child entries that match the supplied regular expressions.
+<h5 id="VFS.WalkWithOptions">func (*VFS) WalkWithOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WalkWithOptions</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fn</span><span class="w"> </span><a href="https://pkg.go.dev/path/filepath"><span class="nx">filepath</span></a><span class="p">.</span><a href="https://pkg.go.dev/path/filepath#WalkFunc"><span class="nx">WalkFunc</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#WalkOption"><span class="nx">WalkOption</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>WalkWithOptions behaves like <a href="#VFS.WalkWithContext">VFS.WalkWithContext</a>, with optional symbolic
+link traversal, exclusions and limits. Options are applied in the order supplied.
+Returning <a href="https://pkg.go.dev/path/filepath#SkipDir">filepath.SkipDir</a> from fn prunes a directory or skips the remaining
+entries in the containing directory when returned for a file. Unlike the
+standard WalkDir functions, this method returns <a href="https://pkg.go.dev/path/filepath#SkipAll">filepath.SkipAll</a> as an error.
+<h5 id="VFS.WriteFile">func (*VFS) WriteFile</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">WriteFile</span><span class="p">(</span><span class="nx">filename</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><span class="nx">perm</span><span class="w"> </span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileMode"><span class="nx">FileMode</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
   <h5 id="VFS.WriteFileWithContext">func (*VFS) WriteFileWithContext</h5>
@@ -1901,7 +2028,47 @@ traversal starts and before each non-excluded callback invocation.
   <h5 id="VFS.ZipWithContextAndLimitsAndExclusionPatterns">func (*VFS) ZipWithContextAndLimitsAndExclusionPatterns</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">ZipWithContextAndLimitsAndExclusionPatterns</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">destination</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">limits</span><span class="w"> </span><a href="#ILimits"><span class="nx">ILimits</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h3 id="pkg-directories">Directories</h3>
+  <h4 id="WalkOption">type WalkOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">WalkOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="#WalkOptions"><span class="nx">WalkOptions</span></a><span class="p">)</span></pre>
+    <p>WalkOption configures a call to <a href="#FS.WalkWithOptions">FS.WalkWithOptions</a>.
+<h5 id="FollowSymlinks">func FollowSymlinks</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FollowSymlinks</span><span class="p">()</span><span class="w"> </span><a href="#WalkOption"><span class="nx">WalkOption</span></a></pre>
+  <p>FollowSymlinks enables following symbolic links at the root and within the
+tree. The callback receives the link path and the target&apos;s file info.
+Unresolvable targets and links back to an ancestor are skipped. Separate
+links to the same target may both be visited.
+<h5 id="WithExclusionPattern">func WithExclusionPattern</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithExclusionPattern</span><span class="p">(</span><span class="nx">patterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#WalkOption"><span class="nx">WalkOption</span></a></pre>
+  <p>WithExclusionPattern adds regular expressions for excluding the root or child
+entry names. Matching uses the link path or entry name, not the target path.
+Multiple calls add to the existing list of patterns.
+<h5 id="WithLimits">func WithLimits</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithLimits</span><span class="p">(</span><span class="nx">limits</span><span class="w"> </span><a href="#ILimits"><span class="nx">ILimits</span></a><span class="p">)</span><span class="w"> </span><a href="#WalkOption"><span class="nx">WalkOption</span></a></pre>
+  <p>WithLimits sets optional depth, file count and recursion limits. Nil limits
+or limits whose Apply method returns false leave the walk unrestricted.
+The root is at depth zero. Entries at the maximum depth are visited, but
+their children are not. A negative depth allows unlimited descent;
+disabling recursion caps descent at the root&apos;s immediate children.
+The walk returns <a href="../commonerrors#ErrTooLarge">commonerrors.ErrTooLarge</a> before visiting a non-directory
+entry that would exceed the file count. Size limits do not apply to walks.
+<h4 id="WalkOptions">type WalkOptions</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">WalkOptions</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="WalkOptions.FollowSymlinks"><span class="nx">FollowSymlinks</span></span><span class="w">    </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="WalkOptions.ExclusionPatterns"><span class="nx">ExclusionPatterns</span></span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="WalkOptions.Limits"><span class="nx">Limits</span></span><span class="w">            </span><a href="#ILimits"><span class="nx">ILimits</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>WalkOptions configures a filesystem walk. The zero value does not follow
+symbolic links and applies no exclusions or limits.
+<h5 id="WithWalkOptions">func WithWalkOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithWalkOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#WalkOption"><span class="nx">WalkOption</span></a><span class="p">)</span><span class="w"> </span><a href="#WalkOptions"><span class="nx">WalkOptions</span></a></pre>
+  <p>WithWalkOptions applies non-nil options in order, starting with <a href="#NoLimits">NoLimits</a>.
+<h3 id="pkg-directories">Directories</h3>
 
 <table>
   <tbody>

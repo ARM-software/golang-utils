@@ -40,9 +40,12 @@ scanning, rendering, and installing Agent Skills bundles.
   <li><a href="#RenderSkillToXML">func RenderSkillToXML(ctx context.Context, wr io.Writer, skills ...Skill) error</a></li>
   <li><a href="#ScanScopeStrings">func ScanScopeStrings() []string</a></li>
   <li><a href="#SkillClientNameFromRelativePath">func SkillClientNameFromRelativePath(relativePath string) string</a></li>
+  <li><a href="#SyncSkills">func SyncSkills(ctx context.Context, registry filesystem.FS, registryRoot string, ...) (err error)</a></li>
   <li>
       <a href="#DiscoveryOption">type DiscoveryOption</a>
       <ul>
+          <li><a href="#DoNotFollowSymlink">func DoNotFollowSymlink() DiscoveryOption</a></li>
+          <li><a href="#FollowSymlink">func FollowSymlink() DiscoveryOption</a></li>
           <li><a href="#FromProject">func FromProject(path string) DiscoveryOption</a></li>
           <li><a href="#FromRoot">func FromRoot(path string) DiscoveryOption</a></li>
           <li><a href="#FromUser">func FromUser() DiscoveryOption</a></li>
@@ -290,7 +293,8 @@ provided repository or workspace root using the locations described at
 skill files, stopping descent beneath directories that already contain a
 SKILL.md file. When WithDiscoverySkillName or MatchingSkill is used,
 directories containing a non-matching SKILL.md are pruned. A nil MaxDepth
-disables depth limiting.
+disables depth limiting. Symbolic links are skipped unless <a href="#FollowSymlink">FollowSymlink</a>
+is supplied. Broken links and links that would repeat an ancestor are skipped.
 <h4 id="DiscoverSkills">func DiscoverSkills</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DiscoverSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">option</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
@@ -343,12 +347,28 @@ catalogue.
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">SkillClientNameFromRelativePath</span><span class="p">(</span><span class="nx">relativePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
   <p>SkillClientNameFromRelativePath derives the client name from a relative skill
 path by taking the top-level directory and removing any leading dot prefix.
+<h4 id="SyncSkills">func SyncSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">SyncSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registry</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registryRoot</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectFS</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectPath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#InstallOption"><span class="nx">InstallOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>SyncSkills discovers and validates the selected registry skills, removes the
+existing skill directories and links under the destination, and installs the
+selection. Other entries, such as a .keep file, are preserved. An empty
+selection removes existing skills. Use a destination managed by the caller:
+a removal or installation failure can leave it partially synchronised.
 <h3 id="pkg-types">Types</h3>
   
   <h4 id="DiscoveryOption">type DiscoveryOption</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">DiscoveryOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
     <p>DiscoveryOption configures DiscoveryOptions.
+<h5 id="DoNotFollowSymlink">func DoNotFollowSymlink</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DoNotFollowSymlink</span><span class="p">()</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>DoNotFollowSymlink skips symbolic links during discovery. This is the default.
+<h5 id="FollowSymlink">func FollowSymlink</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FollowSymlink</span><span class="p">()</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>FollowSymlink allows discovery to follow symbolic links to directories and skill files.
 <h5 id="FromProject">func FromProject</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FromProject</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
@@ -391,6 +411,7 @@ limiting.
 </span><span class="w">	</span><span id="DiscoveryOptions.FullDepth"><span class="nx">FullDepth</span></span><span class="w">             </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="w">	</span><span id="DiscoveryOptions.RootOnly"><span class="nx">RootOnly</span></span><span class="w">              </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="w">	</span><span id="DiscoveryOptions.MaxDepth"><span class="nx">MaxDepth</span></span><span class="w">              </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.FollowSymlinks"><span class="nx">FollowSymlinks</span></span><span class="w">        </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="p">}</span></pre>
     <p>DiscoveryOptions controls how skill files are discovered.
 <h5 id="DefaultDiscoveryOptions">func DefaultDiscoveryOptions</h5>

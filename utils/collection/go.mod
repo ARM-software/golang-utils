@@ -19,14 +19,14 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.177.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.177.0
-	github.com/ARM-software/golang-utils/utils/field v1.177.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.177.0
-	github.com/ARM-software/golang-utils/utils/ptr v1.177.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.177.0
-	github.com/ARM-software/golang-utils/utils/safecast v1.177.0
-	github.com/ARM-software/golang-utils/utils/value v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
+	github.com/ARM-software/golang-utils/utils/field v1.178.0
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.0
+	github.com/ARM-software/golang-utils/utils/ptr v1.178.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.178.0
+	github.com/ARM-software/golang-utils/utils/safecast v1.178.0
+	github.com/ARM-software/golang-utils/utils/value v1.178.0
 	github.com/dmarkham/enumer v1.6.3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect

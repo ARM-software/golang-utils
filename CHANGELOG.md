@@ -14,6 +14,36 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.178.0 (2026-12-11)
+
+## Features
+
+- Add composable filesystem views for working within a base directory, exposing a read-only filesystem, or filtering files by basename. (#202612111631)
+- :sparkles: `[agent]` Add `SyncSkills` to refresh a managed Agent Skills directory from a filtered registry, using a destination-scoped lock. (#20261210141131482401500)
+- :sparkles: `[agent]` Add opt-in symbolic link traversal for Agent Skills discovery; symbolic links are skipped by default. (#20261210142406195199200)
+- :sparkles: `[filesystem]` Add `WalkUpFromPath` to visit a path and its lexical ancestors in the supplied filesystem, and `WalkUpLexically` to walk ancestors without requiring the paths to exist. (#20261210143634290676400)
+- :sparkles: `[filesystem]` Add `SameFile` to compare file information or open files, and `FS.Equal` to compare filesystem namespaces, including their roots. (#20261210144114155668500)
+- :sparkles: `[actions]` Show failed Go tests and their diagnostics directly in the GitHub Actions job summary. (#20261210153231133809600)
+- :sparkles: `[filesystem]` Add `AcquireMemoryLock`, a context-aware lock scoped to a filesystem and path within one Go process. Unrelated paths and filesystems can be locked independently, without creating lock files. (#20261210165452480757500)
+- :sparkles: `[filesystem]` Add `FS.WalkWithOptions` with options to follow symbolic links, exclude paths, and limit depth, file count and recursion. (#20261210174042347752700)
+
+## Bugfixes
+
+- Dependency upgrade: net-0.63.0 (#20261126111631460016248)
+- Dependency upgrade: codeql-action-4.39.5 (#20261130112212937782218)
+- Dependency upgrade: crypto-0.60.0 (#20261210104203555952579)
+- :bug: `[filesystem]` Remove live and dangling symbolic links without following them or deleting their targets. (#20261210143634914882600)
+- :bug: `[filesystem]` Stop the lock heartbeat before unlocking and preserve locks acquired by other callers immediately after release. (#20261210164514668210900)
+- :bug: `[filesystem]` Make lock staleness deterministic and return contextual common errors when lock retries fail. (#20261211095414549709000)
+- :bug: `[filesystem]` Map short writes, short buffers and readers that make no progress to common errors. (#20261211100148800416400)
+- Dependency upgrade: timberjack-1.4.11 (#20261211142759708520604)
+- Dependency upgrade: afero-1.16.1 (#20261211143454875847891)
+
+## Misc
+
+- #202612111333, #202612111517, #20261210150857158711000, #20261210151519500820240
+
+
 # 1.177.0 (2026-12-10)
 
 ## Features

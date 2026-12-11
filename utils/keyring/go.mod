@@ -3,19 +3,19 @@ module github.com/ARM-software/golang-utils/utils/keyring
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/serialisation v1.177.0
+	github.com/ARM-software/golang-utils/utils/serialisation v1.178.0
 	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
 	github.com/zalando/go-keyring v0.2.8
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.177.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.177.0 // indirect
-	github.com/ARM-software/golang-utils/utils/maps v1.177.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.177.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.177.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/maps v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.178.0 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
@@ -29,13 +29,13 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.177.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.177.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.177.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.178.0
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
 
