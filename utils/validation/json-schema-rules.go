@@ -20,6 +20,7 @@ import (
 	"math"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
@@ -749,10 +750,10 @@ func PropertyNames(rule validation.Rule) validation.Rule {
 		if err != nil || isNil {
 			return err
 		}
-		for _, key := range objectPropertyNamesFromAccessor(props) {
-			if rule.Validate(key) != nil {
-				return errPropertyNames
-			}
+		if slices.ContainsFunc(objectPropertyNamesFromAccessor(props), func(key string) bool {
+			return rule.Validate(key) != nil
+		}) {
+			return errPropertyNames
 		}
 		return nil
 	})

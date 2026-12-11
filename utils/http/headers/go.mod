@@ -7,15 +7,15 @@ tool go.uber.org/mock/mockgen
 replace github.com/ARM-software/golang-utils/utils => ../../
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.175.1
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.1
-	github.com/ARM-software/golang-utils/utils/encoding v1.175.1
-	github.com/ARM-software/golang-utils/utils/field v1.175.1
-	github.com/ARM-software/golang-utils/utils/hashing v1.175.1
-	github.com/ARM-software/golang-utils/utils/http/schemes v1.175.1
-	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
-	github.com/ARM-software/golang-utils/utils/value v1.175.1
+	github.com/ARM-software/golang-utils/utils/collection v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.177.0
+	github.com/ARM-software/golang-utils/utils/encoding v1.177.0
+	github.com/ARM-software/golang-utils/utils/field v1.177.0
+	github.com/ARM-software/golang-utils/utils/hashing v1.177.0
+	github.com/ARM-software/golang-utils/utils/http/schemes v1.177.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.177.0
+	github.com/ARM-software/golang-utils/utils/value v1.177.0
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-faker/faker/v4 v4.12.1
 	github.com/go-http-utils/headers v0.0.0-20181008091004-fed159eddc2a
@@ -23,11 +23,11 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/safeio v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/strings v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safeio v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/strings v1.177.0 // indirect
 	github.com/OneOfOne/xxhash v1.2.8 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/dolmen-go/contextio v1.0.0 // indirect
@@ -41,7 +41,7 @@ require (
 	go.uber.org/atomic v1.12.0 // indirect
 	go.uber.org/mock v0.6.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

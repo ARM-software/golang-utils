@@ -125,11 +125,11 @@ func terminateGracefully(ctx context.Context, pid int, gracePeriod time.Duration
 		return
 	}
 
-	for _, interrupt := range interrupts {
-		err = InterruptProcess(ctx, pid, interrupt)
-		if err != nil {
-			return
-		}
+	err = collection.EachSlice(interrupts, func(interrupt InterruptType) error {
+		return InterruptProcess(ctx, pid, interrupt)
+	})
+	if err != nil {
+		return
 	}
 
 	return parallelisation.RunActionWithParallelCheck(ctx,

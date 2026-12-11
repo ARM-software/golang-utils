@@ -6,6 +6,7 @@ package skills
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,6 +75,64 @@ func TestInstallSkillWithDiscoveryAndParsingOptions(t *testing.T) {
 		WithParsingOptions(WithSkillMatching(func(SkillFrontMatter) bool { return false })),
 	)
 	errortest.AssertError(t, err, commonerrors.ErrNotFound)
+}
+
+func TestInstallSkillsWithDiscoveryAndParsingOptions(t *testing.T) {
+	t.Parallel()
+
+	registry := filesystem.NewInMemoryFileSystem()
+	for _, name := range []string{"first", "second"} {
+		directory := filesystem.FilePathJoin(registry, "registry", "skills", name)
+		writeFSFile(t, registry, filesystem.FilePathJoin(registry, directory, "SKILL.md"),
+			fmt.Sprintf("---\nname: %s\ndescription: Tool skill\nmetadata:\n  scope: tool\n---\nBody\n", name))
+		writeFSFile(t, registry, filesystem.FilePathJoin(registry, directory, "references", "notes.md"), name)
+	}
+	writeFSFile(t, registry, filesystem.FilePathJoin(registry, "registry", "skills", "repo-only", "SKILL.md"),
+		"---\nname: repo-only\ndescription: Repository skill\nmetadata:\n  scope: repo\n---\nBody\n")
+	writeFSFile(t, registry, filesystem.FilePathJoin(registry, "registry", "skills", "excluded", "SKILL.md"), "Missing frontmatter\n")
+
+	projectFS := filesystem.NewInMemoryFileSystem()
+	err := InstallSkills(t.Context(), registry, "unused", projectFS, "project",
+		WithCopy(),
+		WithInstallDestinationRoot("installed"),
+		WithInstallDiscoveryOptions(FromRoot("registry"), MatchingSkill(func(name string) bool { return name != "excluded" })),
+		WithParsingOptions(WithSkillMatching(func(frontmatter SkillFrontMatter) bool { return frontmatter.Metadata["scope"] == "tool" })),
+	)
+	require.NoError(t, err)
+	for _, name := range []string{"first", "second"} {
+		destination := filesystem.FilePathJoin(projectFS, "project", "installed", name)
+		assert.True(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, destination, "SKILL.md")))
+		content, err := projectFS.ReadFile(filesystem.FilePathJoin(projectFS, destination, "references", "notes.md"))
+		require.NoError(t, err)
+		assert.Equal(t, name, string(content))
+	}
+	assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, "project", "installed", "repo-only")))
+	assert.False(t, projectFS.Exists(filesystem.FilePathJoin(projectFS, "project", "installed", "excluded")))
+}
+
+func TestInstallSkillsNoMatches(t *testing.T) {
+	t.Parallel()
+
+	projectFS := filesystem.NewInMemoryFileSystem()
+	err := InstallSkills(t.Context(), demoRegistry(t), "registry", projectFS, "project",
+		WithCopy(), WithParsingOptions(WithSkillMatching(func(SkillFrontMatter) bool { return false })))
+	require.NoError(t, err)
+	assert.False(t, projectFS.Exists("project"))
+}
+
+func TestInstallSkillsRejectsAmbiguousSelectionBeforeWriting(t *testing.T) {
+	t.Parallel()
+
+	registry := demoRegistry(t)
+	for _, group := range []string{"group-a", "group-b"} {
+		writeFSFile(t, registry, filesystem.FilePathJoin(registry, "registry", group, "duplicate", "SKILL.md"),
+			"---\nname: duplicate\ndescription: Duplicate skill\n---\nBody\n")
+	}
+	projectFS := filesystem.NewInMemoryFileSystem()
+	err := InstallSkills(t.Context(), registry, "registry", projectFS, "project", WithCopy())
+	errortest.AssertError(t, err, commonerrors.ErrConflict)
+	assert.ErrorContains(t, err, `skill "duplicate" is ambiguous`)
+	assert.False(t, projectFS.Exists("project"))
 }
 
 func TestInstallSkillSymlink(t *testing.T) {

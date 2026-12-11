@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="doc2go">
+    <link href="../../../../../../_/css/main.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../../../_/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../../../_/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../../../../_/icons/favicon-16x16.png">
+    <link rel="shortcut icon" href="../../../../../../_/icons/favicon.ico"><title>skills</title>
+</head>
+  <body>
+    <nav><a href="../../../../../../guides/index.html">Task guides</a> · 
+        <a href="../../../../..">github.com</a>/<a href="../../../..">ARM-software</a>/<a href="../../..">golang-utils</a>/<a href="../..">utils</a>/<a href="..">agent</a>/skills<span class="navbar-right">
+          <a href="../../../../../..">Root</a> | <a href="#pkg-index">Index</a></span>
+      </nav>
+    <main>
+<h2 id="pkg-overview">package skills</h2>
+
+<pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/agent/skills&#34;</span></pre>
+<p>Package skills provides reusable helpers for discovering, validating,
+scanning, rendering, and installing Agent Skills bundles.
+<h3 id="pkg-index">Index</h3>
+<ul>
+  <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#CompareSkills">func CompareSkills(a, b Skill) int</a></li>
+  <li><a href="#DefaultFrontmatterSchema">func DefaultFrontmatterSchema() (*validationjsonschema.Schema, error)</a></li>
+  <li><a href="#DiscoverProjectSkills">func DiscoverProjectSkills(ctx context.Context, fsys filesystem.FS, option ...DiscoveryOption) ([]string, error)</a></li>
+  <li><a href="#DiscoverSkillFilesWithinRoot">func DiscoverSkillFilesWithinRoot(ctx context.Context, fsys filesystem.FS, option ...DiscoveryOption) ([]string, error)</a></li>
+  <li><a href="#DiscoverSkills">func DiscoverSkills(ctx context.Context, fsys filesystem.FS, option ...DiscoveryOption) ([]string, error)</a></li>
+  <li><a href="#DiscoverUserSkills">func DiscoverUserSkills(ctx context.Context, fsys filesystem.FS, option ...DiscoveryOption) ([]string, error)</a></li>
+  <li><a href="#InstallMethodStrings">func InstallMethodStrings() []string</a></li>
+  <li><a href="#InstallSkill">func InstallSkill(ctx context.Context, registry filesystem.FS, registryRoot string, ...) error</a></li>
+  <li><a href="#InstallSkills">func InstallSkills(ctx context.Context, registry filesystem.FS, registryRoot string, ...) error</a></li>
+  <li><a href="#RenderSkill">func RenderSkill(ctx context.Context, tmpl interface{ ... }, wr io.Writer, skills ...Skill) error</a></li>
+  <li><a href="#RenderSkillToXML">func RenderSkillToXML(ctx context.Context, wr io.Writer, skills ...Skill) error</a></li>
+  <li><a href="#ScanScopeStrings">func ScanScopeStrings() []string</a></li>
+  <li><a href="#SkillClientNameFromRelativePath">func SkillClientNameFromRelativePath(relativePath string) string</a></li>
+  <li>
+      <a href="#DiscoveryOption">type DiscoveryOption</a>
+      <ul>
+          <li><a href="#FromProject">func FromProject(path string) DiscoveryOption</a></li>
+          <li><a href="#FromRoot">func FromRoot(path string) DiscoveryOption</a></li>
+          <li><a href="#FromUser">func FromUser() DiscoveryOption</a></li>
+          <li><a href="#MatchingSkill">func MatchingSkill(matchFunc collection.MatchingFunction[string]) DiscoveryOption</a></li>
+          <li><a href="#WithDepth">func WithDepth(depth int) DiscoveryOption</a></li>
+          <li><a href="#WithDiscoverySkillName">func WithDiscoverySkillName(name string) DiscoveryOption</a></li>
+          <li><a href="#WithUserRoot">func WithUserRoot(path string) DiscoveryOption</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#DiscoveryOptions">type DiscoveryOptions</a>
+      <ul>
+          <li><a href="#DefaultDiscoveryOptions">func DefaultDiscoveryOptions() *DiscoveryOptions</a></li>
+          <li><a href="#WithDiscoveryOptions">func WithDiscoveryOptions(options ...DiscoveryOption) *DiscoveryOptions</a></li>
+          <li><a href="#DiscoveryOptions.Apply">func (o *DiscoveryOptions) Apply(opt DiscoveryOption) *DiscoveryOptions</a></li>
+          <li><a href="#DiscoveryOptions.AsList">func (o *DiscoveryOptions) AsList() []DiscoveryOption</a></li>
+          <li><a href="#DiscoveryOptions.Default">func (o *DiscoveryOptions) Default() *DiscoveryOptions</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#InstallMethod">type InstallMethod</a>
+      <ul>
+          <li><a href="#InstallMethodString">func InstallMethodString(s string) (InstallMethod, error)</a></li>
+          <li><a href="#InstallMethodValues">func InstallMethodValues() []InstallMethod</a></li>
+          <li><a href="#InstallMethod.IsAInstallMethod">func (i InstallMethod) IsAInstallMethod() bool</a></li>
+          <li><a href="#InstallMethod.MarshalJSON">func (i InstallMethod) MarshalJSON() ([]byte, error)</a></li>
+          <li><a href="#InstallMethod.MarshalText">func (i InstallMethod) MarshalText() ([]byte, error)</a></li>
+          <li><a href="#InstallMethod.MarshalYAML">func (i InstallMethod) MarshalYAML() (interface{}, error)</a></li>
+          <li><a href="#InstallMethod.String">func (i InstallMethod) String() string</a></li>
+          <li><a href="#InstallMethod.UnmarshalJSON">func (i *InstallMethod) UnmarshalJSON(data []byte) error</a></li>
+          <li><a href="#InstallMethod.UnmarshalText">func (i *InstallMethod) UnmarshalText(text []byte) error</a></li>
+          <li><a href="#InstallMethod.UnmarshalYAML">func (i *InstallMethod) UnmarshalYAML(unmarshal func(interface{}) error) error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#InstallOption">type InstallOption</a>
+      <ul>
+          <li><a href="#WithCopy">func WithCopy() InstallOption</a></li>
+          <li><a href="#WithInstallDestinationRoot">func WithInstallDestinationRoot(path string) InstallOption</a></li>
+          <li><a href="#WithInstallDiscoveryOptions">func WithInstallDiscoveryOptions(options ...DiscoveryOption) InstallOption</a></li>
+          <li><a href="#WithInstallMethod">func WithInstallMethod(method string) InstallOption</a></li>
+          <li><a href="#WithInstallSchema">func WithInstallSchema(schema *validationjsonschema.Schema) InstallOption</a></li>
+          <li><a href="#WithParsingOptions">func WithParsingOptions(options ...ParseSkillOption) InstallOption</a></li>
+          <li><a href="#WithRegistrySourceRoot">func WithRegistrySourceRoot(path string) InstallOption</a></li>
+          <li><a href="#WithSoftInstall">func WithSoftInstall() InstallOption</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#InstallOptions">type InstallOptions</a>
+      <ul>
+          <li><a href="#WithInstallOptions">func WithInstallOptions(options ...InstallOption) *InstallOptions</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#ParseSkillOption">type ParseSkillOption</a>
+      <ul>
+          <li><a href="#KeepContent">func KeepContent() ParseSkillOption</a></li>
+          <li><a href="#WithFrontmatterSchema">func WithFrontmatterSchema(schema *validationjsonschema.Schema) ParseSkillOption</a></li>
+          <li><a href="#WithParseDiscoveryOptions">func WithParseDiscoveryOptions(options ...DiscoveryOption) ParseSkillOption</a></li>
+          <li><a href="#WithSkillMatching">func WithSkillMatching(matchFunc collection.MatchingFunction[SkillFrontMatter]) ParseSkillOption</a></li>
+          <li><a href="#WithSkillName">func WithSkillName(name string) ParseSkillOption</a></li>
+          <li><a href="#WithSkillNameMatching">func WithSkillNameMatching(matchFunc collection.MatchingFunction[string]) ParseSkillOption</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#ParseSkillOptions">type ParseSkillOptions</a>
+      <ul>
+          <li><a href="#DefaultParseSkillOptions">func DefaultParseSkillOptions() *ParseSkillOptions</a></li>
+          <li><a href="#WithParseSkillOptions">func WithParseSkillOptions(options ...ParseSkillOption) *ParseSkillOptions</a></li>
+          <li><a href="#ParseSkillOptions.Apply">func (o *ParseSkillOptions) Apply(opt ParseSkillOption) *ParseSkillOptions</a></li>
+          <li><a href="#ParseSkillOptions.AsList">func (o *ParseSkillOptions) AsList() []ParseSkillOption</a></li>
+          <li><a href="#ParseSkillOptions.Default">func (o *ParseSkillOptions) Default() *ParseSkillOptions</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#ScanScope">type ScanScope</a>
+      <ul>
+          <li><a href="#ScanScopeString">func ScanScopeString(s string) (ScanScope, error)</a></li>
+          <li><a href="#ScanScopeValues">func ScanScopeValues() []ScanScope</a></li>
+          <li><a href="#ScanScope.IsAScanScope">func (i ScanScope) IsAScanScope() bool</a></li>
+          <li><a href="#ScanScope.MarshalJSON">func (i ScanScope) MarshalJSON() ([]byte, error)</a></li>
+          <li><a href="#ScanScope.MarshalText">func (i ScanScope) MarshalText() ([]byte, error)</a></li>
+          <li><a href="#ScanScope.MarshalYAML">func (i ScanScope) MarshalYAML() (interface{}, error)</a></li>
+          <li><a href="#ScanScope.String">func (i ScanScope) String() string</a></li>
+          <li><a href="#ScanScope.UnmarshalJSON">func (i *ScanScope) UnmarshalJSON(data []byte) error</a></li>
+          <li><a href="#ScanScope.UnmarshalText">func (i *ScanScope) UnmarshalText(text []byte) error</a></li>
+          <li><a href="#ScanScope.UnmarshalYAML">func (i *ScanScope) UnmarshalYAML(unmarshal func(interface{}) error) error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#Skill">type Skill</a>
+      <ul>
+          <li><a href="#ParseSkillFile">func ParseSkillFile(ctx context.Context, fsys filesystem.FS, path string, ...) (*Skill, error)</a></li>
+          <li><a href="#ParseSkillFiles">func ParseSkillFiles(ctx context.Context, fsys filesystem.FS, paths []string, ...) ([]Skill, error)</a></li>
+          <li><a href="#ParseSkills">func ParseSkills(ctx context.Context, fsys filesystem.FS, root string, ...) ([]Skill, error)</a></li>
+          <li><a href="#ScanSkills">func ScanSkills(ctx context.Context, fsys filesystem.FS, discoveryOptions []DiscoveryOption, ...) ([]Skill, error)</a></li>
+          <li><a href="#Skill.Compare">func (skill *Skill) Compare(other *Skill) int</a></li>
+          <li><a href="#Skill.Equal">func (skill *Skill) Equal(other *Skill) bool</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#SkillFrontMatter">type SkillFrontMatter</a>
+      </li>
+  <li>
+      <a href="#SkillFrontmatter">type SkillFrontmatter</a>
+      <ul>
+          <li><a href="#SkillFrontmatter.Validate">func (s *SkillFrontmatter) Validate() error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#SkillFrontmatterHooks">type SkillFrontmatterHooks</a>
+      <ul>
+          <li><a href="#SkillFrontmatterHooks.Validate">func (h SkillFrontmatterHooks) Validate() error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#SkillFrontmatterMetadata">type SkillFrontmatterMetadata</a>
+      <ul>
+          <li><a href="#SkillFrontmatterMetadata.Validate">func (m SkillFrontmatterMetadata) Validate() error</a></li>
+          </ul>
+      </li>
+  </ul><h3 id="pkg-constants">Constants</h3>
+  
+  
+  
+  <pre class="chroma"><span class="kd">const</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span><span class="w">	</span><span class="c1">// SkillsShProjectSkillsDir is the shared skills directory relative to a project.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// See the Agent Skills client guide:</span><span class="w">
+</span><span class="w">	</span><span class="c1">// https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</span><span class="w">
+</span><span class="w">	</span><span id="SkillsShProjectSkillsDir"><span class="nx">SkillsShProjectSkillsDir</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&#34;.agents/skills&#34;</span><span class="w">
+</span><span class="w">	</span><span class="c1">// SkillsShUserSkillsDir is the shared skills directory relative to a user&#39;s home.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// See the Agent Skills client guide:</span><span class="w">
+</span><span class="w">	</span><span class="c1">// https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</span><span class="w">
+</span><span class="w">	</span><span id="SkillsShUserSkillsDir"><span class="nx">SkillsShUserSkillsDir</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&#34;.agents/skills&#34;</span><span class="w">
+</span><span class="w">	</span><span class="c1">// SkillsShUserConfigSkillsDir is the user-level skills directory that</span><span class="w">
+</span><span class="w">	</span><span class="c1">// skills.sh lists for Amp, Replit and Universal:</span><span class="w">
+</span><span class="w">	</span><span class="c1">// https://github.com/vercel-labs/skills/blob/main/docs/agents.md</span><span class="w">
+</span><span class="w">	</span><span id="SkillsShUserConfigSkillsDir"><span class="nx">SkillsShUserConfigSkillsDir</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&#34;.config/agents/skills&#34;</span><span class="w">
+</span><span class="p">)</span></pre>
+  <h3 id="pkg-variables">Variables</h3>
+  
+  
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="AdditionalSkillRelativePaths"><span class="nx">AdditionalSkillRelativePaths</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;.agents/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;.posit/assistant/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;.tabnine/agent/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="p">}</span></pre>
+  <p>AdditionalSkillRelativePaths lists supported skill roots that do not follow
+the simple `.&lt;client&gt;/skills` convention but are documented by
+<a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</a>
+and the skill.sh compatibility locations from <a href="https://github.com/skill-sh/skills">https://github.com/skill-sh/skills</a>.
+
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="StandardProjectSkillPaths"><span class="nx">StandardProjectSkillPaths</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;skills/.curated&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;skills/.experimental&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;skills/.system&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;agent/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;data/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;.agents/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;.openhands/skills&#34;</span><span class="p">,</span><span class="w">
+</span><span class="p">}</span></pre>
+  <p>StandardProjectSkillPaths lists additional project-level roots called out by
+<a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</a>
+and the skill.sh compatibility list from <a href="https://github.com/skill-sh/skills">https://github.com/skill-sh/skills</a>,
+beyond the generic `.&lt;client&gt;/skills` convention.
+
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="ValidSkillClientNames"><span class="nx">ValidSkillClientNames</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;adal&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;aider-desk&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;agents&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;augment&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;autohand&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;bob&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;claude&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;codeartsdoer&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;codebuddy&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;codemaker&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;codestudio&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;commandcode&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;continue&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;cortex&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;crush&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;devin&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;forge&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;goose&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;grok&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;hermes&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;iflow&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;inferencesh&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;jazz&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;junie&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;kimchi&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;kiro&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;kode&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;lingma&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;mcpjam&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;minimax&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;moxby&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;mux&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;neovate&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;ona&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;openhands&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;pochi&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;qoder&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;qwen&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;reasonix&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;roo&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;rovodev&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;terramind&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;tinycloud&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;trae&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;vibe&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;windsurf&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;zcode&#34;</span><span class="p">,</span><span class="w">
+</span><span class="w">	</span><span class="s">&#34;zencoder&#34;</span><span class="p">,</span><span class="w">
+</span><span class="p">}</span></pre>
+  <p>ValidSkillClientNames lists client names that follow the Agent Skills
+convention `.&lt;client&gt;/skills` from
+<a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</a>
+and the skill.sh compatibility locations from <a href="https://github.com/skill-sh/skills">https://github.com/skill-sh/skills</a>.
+<h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="CompareSkills">func CompareSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">CompareSkills</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a></pre>
+  <p>CompareSkills orders skills by name and uses location to break ties.
+<h4 id="DefaultFrontmatterSchema">func DefaultFrontmatterSchema</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DefaultFrontmatterSchema</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="../../validation/jsonschema"><span class="nx">validationjsonschema</span></a><span class="p">.</span><a href="../../validation/jsonschema#Schema"><span class="nx">Schema</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>DefaultFrontmatterSchema returns the embedded default Agent Skills frontmatter YAML schema.
+<h4 id="DiscoverProjectSkills">func DiscoverProjectSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DiscoverProjectSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">option</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>DiscoverProjectSkills discovers skills from project-oriented roots under the
+provided repository or workspace root using the locations described at
+<a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</a>.
+<h4 id="DiscoverSkillFilesWithinRoot">func DiscoverSkillFilesWithinRoot</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DiscoverSkillFilesWithinRoot</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">option</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>DiscoverSkillFilesWithinRoot walks a root directory and returns discovered
+skill files, stopping descent beneath directories that already contain a
+SKILL.md file. When WithDiscoverySkillName or MatchingSkill is used,
+directories containing a non-matching SKILL.md are pruned. A nil MaxDepth
+disables depth limiting.
+<h4 id="DiscoverSkills">func DiscoverSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DiscoverSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">option</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>DiscoverSkills discovers skill files according to option and dispatches to
+project or user discovery based on scope.
+<h4 id="DiscoverUserSkills">func DiscoverUserSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DiscoverUserSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">option</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>DiscoverUserSkills discovers skills from user-oriented roots under the
+provided home or user configuration root using the locations described at
+<a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">https://agentskills.io/client-implementation/adding-skills-support#where-to-scan</a>.
+<h4 id="InstallMethodStrings">func InstallMethodStrings</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">InstallMethodStrings</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>InstallMethodStrings returns a slice of all String values of the enum
+<h4 id="InstallSkill">func InstallSkill</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">InstallSkill</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registry</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registryRoot</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectFS</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectPath</span><span class="p">,</span><span class="w"> </span><span class="nx">skillName</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#InstallOption"><span class="nx">InstallOption</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>InstallSkill discovers and validates registry skills, then installs the only
+skill with skillName. It copies the entire skill directory when requested,
+or links it from the host filesystem in symlink mode.
+<h4 id="InstallSkills">func InstallSkills</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">InstallSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registry</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">registryRoot</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectFS</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">projectPath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#InstallOption"><span class="nx">InstallOption</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>InstallSkills discovers and validates the registry once, then installs all
+skills selected by the discovery and parsing options. No matches is a no-op.
+Duplicate selected names are rejected before installation starts. Installation
+stops at the first error; skills already installed are left in place.
+<h4 id="RenderSkill">func RenderSkill</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">RenderSkill</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">tmpl</span><span class="w"> </span><span class="kd">interface</span><span class="p">{</span><span class="w"> </span><span id="Execute"><span class="nf">Execute</span></span><span class="p">(</span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Writer"><span class="nx">Writer</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nx">wr</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Writer"><span class="nx">Writer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">skills</span><span class="w"> </span><span class="o">...</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>RenderSkill executes tmpl with a []Skill sorted by name and then location.
+It accepts both text and HTML templates and leaves escaping to the template.
+The order of the input skills is unchanged.
+<h4 id="RenderSkillToXML">func RenderSkillToXML</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">RenderSkillToXML</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">wr</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Writer"><span class="nx">Writer</span></a><span class="p">,</span><span class="w"> </span><span class="nx">skills</span><span class="w"> </span><span class="o">...</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>RenderSkillToXML writes an &lt;available_skills&gt; prompt catalogue to wr. Each
+entry contains the XML-escaped name, description, and SKILL.md location.
+Entries are sorted by name and then location; an empty input writes an empty
+catalogue.
+<p>See the <a href="https://agentskills.io/client-implementation/adding-skills-support#building-the-skill-catalog">Agent Skills catalogue guidance</a> and the similar catalogues generated by
+<a href="https://github.com/numman-ali/openskills/blob/main/src/utils/agents-md.ts">OpenSkills sync</a> for AGENTS.md and <a href="https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/src/core/skills.ts">Pi</a> for its system prompt.
+<h4 id="ScanScopeStrings">func ScanScopeStrings</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ScanScopeStrings</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>ScanScopeStrings returns a slice of all String values of the enum
+<h4 id="SkillClientNameFromRelativePath">func SkillClientNameFromRelativePath</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">SkillClientNameFromRelativePath</span><span class="p">(</span><span class="nx">relativePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>SkillClientNameFromRelativePath derives the client name from a relative skill
+path by taking the top-level directory and removing any leading dot prefix.
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="DiscoveryOption">type DiscoveryOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">DiscoveryOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
+    <p>DiscoveryOption configures DiscoveryOptions.
+<h5 id="FromProject">func FromProject</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FromProject</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>FromProject sets project-scope discovery rooted at path.
+<h5 id="FromRoot">func FromRoot</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FromRoot</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>FromRoot sets the root used for discovery.
+<h5 id="FromUser">func FromUser</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FromUser</span><span class="p">()</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>FromUser configures discovery to search user-level skill locations under the
+current user&apos;s home directory. Use <a href="#FromRoot">FromRoot</a> or <a href="#WithUserRoot">WithUserRoot</a> to override it.
+<h5 id="MatchingSkill">func MatchingSkill</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">MatchingSkill</span><span class="p">(</span><span class="nx">matchFunc</span><span class="w"> </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">])</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>MatchingSkill sets a predicate used to accept or reject discovered skill
+directory names.
+<h5 id="WithDepth">func WithDepth</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithDepth</span><span class="p">(</span><span class="nx">depth</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>WithDepth sets the maximum discovery depth. A negative value disables depth
+limiting.
+<h5 id="WithDiscoverySkillName">func WithDiscoverySkillName</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithDiscoverySkillName</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>WithDiscoverySkillName restricts discovery to a case-insensitive directory name match.
+<h5 id="WithUserRoot">func WithUserRoot</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithUserRoot</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>WithUserRoot overrides the home directory used for user-level skill
+<h4 id="DiscoveryOptions">type DiscoveryOptions</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">DiscoveryOptions</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.Root"><span class="nx">Root</span></span><span class="w">                  </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.UserRoot"><span class="nx">UserRoot</span></span><span class="w">              </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.Scope"><span class="nx">Scope</span></span><span class="w">                 </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.SkillName"><span class="nx">SkillName</span></span><span class="w">             </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.SkillNameMatchingFunc"><span class="nx">SkillNameMatchingFunc</span></span><span class="w"> </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">]</span><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.FullDepth"><span class="nx">FullDepth</span></span><span class="w">             </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.RootOnly"><span class="nx">RootOnly</span></span><span class="w">              </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="DiscoveryOptions.MaxDepth"><span class="nx">MaxDepth</span></span><span class="w">              </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>DiscoveryOptions controls how skill files are discovered.
+<h5 id="DefaultDiscoveryOptions">func DefaultDiscoveryOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DefaultDiscoveryOptions</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
+  <p>DefaultDiscoveryOptions returns default discovery options.
+<h5 id="WithDiscoveryOptions">func WithDiscoveryOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithDiscoveryOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
+  <p>WithDiscoveryOptions applies options and returns the resulting DiscoveryOptions.
+<h5 id="DiscoveryOptions.Apply">func (*DiscoveryOptions) Apply</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Apply</span><span class="p">(</span><span class="nx">opt</span><span class="w"> </span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
+  <p>Apply applies opt to o and returns the resulting DiscoveryOptions.
+<h5 id="DiscoveryOptions.AsList">func (*DiscoveryOptions) AsList</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">AsList</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a></pre>
+  <p>AsList converts o into a single DiscoveryOption.
+<h5 id="DiscoveryOptions.Default">func (*DiscoveryOptions) Default</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Default</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><a href="#DiscoveryOptions"><span class="nx">DiscoveryOptions</span></a></pre>
+  <p>Default initialises DiscoveryOptions with package defaults.
+<h4 id="InstallMethod">type InstallMethod</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">InstallMethod</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#uint8"><span class="kt">uint8</span></a></pre>
+    <p>InstallMethod selects how a skill is placed in the project.
+
+  
+  <pre class="chroma"><span class="kd">const</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span><span class="w">	</span><span class="c1">// SymlinkInstall links the project entry to a skill directory on the host.</span><span class="w">
+</span><span class="w">	</span><span id="SymlinkInstall"><span class="nx">SymlinkInstall</span></span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#iota"><span class="kc">iota</span></a><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="c1">// symlink</span><span class="w">
+</span><span class="w">	</span><span class="c1">// CopyInstall copies the skill directory into the project.</span><span class="w">
+</span><span class="w">	</span><span id="CopyInstall"><span class="nx">CopyInstall</span></span><span class="w"> </span><span class="c1">// copy</span><span class="w">
+</span><span class="p">)</span></pre>
+  <h5 id="InstallMethodString">func InstallMethodString</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">InstallMethodString</span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>InstallMethodString retrieves an enum value from the enum constants string name.
+Throws an error if the param is not part of the enum.
+<h5 id="InstallMethodValues">func InstallMethodValues</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">InstallMethodValues</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a></pre>
+  <p>InstallMethodValues returns all values of the enum
+<h5 id="InstallMethod.IsAInstallMethod">func (InstallMethod) IsAInstallMethod</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">IsAInstallMethod</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>IsAInstallMethod returns &quot;true&quot; if the value is listed in the enum definition. &quot;false&quot; otherwise
+<h5 id="InstallMethod.MarshalJSON">func (InstallMethod) MarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalJSON</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalJSON implements the json.Marshaler interface for InstallMethod
+<h5 id="InstallMethod.MarshalText">func (InstallMethod) MarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalText</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalText implements the encoding.TextMarshaler interface for InstallMethod
+<h5 id="InstallMethod.MarshalYAML">func (InstallMethod) MarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalYAML</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="kd">interface</span><span class="p">{},</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalYAML implements a YAML Marshaler for InstallMethod
+<h5 id="InstallMethod.String">func (InstallMethod) String</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">String</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <h5 id="InstallMethod.UnmarshalJSON">func (*InstallMethod) UnmarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalJSON</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalJSON implements the json.Unmarshaler interface for InstallMethod
+<h5 id="InstallMethod.UnmarshalText">func (*InstallMethod) UnmarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalText</span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalText implements the encoding.TextUnmarshaler interface for InstallMethod
+<h5 id="InstallMethod.UnmarshalYAML">func (*InstallMethod) UnmarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalYAML</span><span class="p">(</span><span class="nx">unmarshal</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="kd">interface</span><span class="p">{})</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalYAML implements a YAML Unmarshaler for InstallMethod
+<h4 id="InstallOption">type InstallOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">InstallOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="#InstallOptions"><span class="nx">InstallOptions</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#InstallOptions"><span class="nx">InstallOptions</span></a></pre>
+    <p>InstallOption configures an installation.
+<h5 id="WithCopy">func WithCopy</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithCopy</span><span class="p">()</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithCopy copies the skill directory into the project.
+<h5 id="WithInstallDestinationRoot">func WithInstallDestinationRoot</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithInstallDestinationRoot</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithInstallDestinationRoot sets the skills directory relative to the project.
+<h5 id="WithInstallDiscoveryOptions">func WithInstallDiscoveryOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithInstallDiscoveryOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithInstallDiscoveryOptions adds options for discovering registry files.
+These options are applied after the registry root and any discovery options
+supplied through <a href="#WithParsingOptions">WithParsingOptions</a>.
+<h5 id="WithInstallMethod">func WithInstallMethod</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithInstallMethod</span><span class="p">(</span><span class="nx">method</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithInstallMethod selects &quot;copy&quot; or &quot;symlink&quot; by name, ignoring case and
+surrounding whitespace. Unrecognised names select copy mode.
+<h5 id="WithInstallSchema">func WithInstallSchema</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithInstallSchema</span><span class="p">(</span><span class="nx">schema</span><span class="w"> </span><span class="o">*</span><a href="../../validation/jsonschema"><span class="nx">validationjsonschema</span></a><span class="p">.</span><a href="../../validation/jsonschema#Schema"><span class="nx">Schema</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithInstallSchema sets the default schema used to parse the registry.
+A schema supplied through <a href="#WithParsingOptions">WithParsingOptions</a> takes precedence.
+<h5 id="WithParsingOptions">func WithParsingOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithParsingOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithParsingOptions adds parsing options for the registry. Name and
+frontmatter predicates filter eligible skills after registry validation.
+Use <a href="#WithParseDiscoveryOptions">WithParseDiscoveryOptions</a> to attach discovery options to this group.
+<h5 id="WithRegistrySourceRoot">func WithRegistrySourceRoot</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithRegistrySourceRoot</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithRegistrySourceRoot sets the host directory used to resolve relative
+registry paths for symlink installs.
+<h5 id="WithSoftInstall">func WithSoftInstall</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSoftInstall</span><span class="p">()</span><span class="w"> </span><a href="#InstallOption"><span class="nx">InstallOption</span></a></pre>
+  <p>WithSoftInstall links to the skill directory instead of copying it.
+<h4 id="InstallOptions">type InstallOptions</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">InstallOptions</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.Schema"><span class="nx">Schema</span></span><span class="w">             </span><span class="o">*</span><a href="../../validation/jsonschema"><span class="nx">validationjsonschema</span></a><span class="p">.</span><a href="../../validation/jsonschema#Schema"><span class="nx">Schema</span></a><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.DestinationRoot"><span class="nx">DestinationRoot</span></span><span class="w">    </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.RegistrySourceRoot"><span class="nx">RegistrySourceRoot</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.Copy"><span class="nx">Copy</span></span><span class="w">               </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span class="c1">// Method overrides Copy when set.</span><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.Method"><span class="nx">Method</span></span><span class="w">           </span><a href="#InstallMethod"><span class="nx">InstallMethod</span></a><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.DiscoveryOptions"><span class="nx">DiscoveryOptions</span></span><span class="w"> </span><span class="p">[]</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="w">
+</span><span class="w">	</span><span id="InstallOptions.ParsingOptions"><span class="nx">ParsingOptions</span></span><span class="w">   </span><span class="p">[]</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>InstallOptions controls registry validation and how a skill is installed.
+<h5 id="WithInstallOptions">func WithInstallOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithInstallOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#InstallOption"><span class="nx">InstallOption</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#InstallOptions"><span class="nx">InstallOptions</span></a></pre>
+  <p>WithInstallOptions applies options in order. By default, installation creates
+a symlink under the project&apos;s .agents/skills directory.
+<h4 id="ParseSkillOption">type ParseSkillOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ParseSkillOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a></pre>
+    <p>ParseSkillOption changes the configuration used to parse skill files.
+<h5 id="KeepContent">func KeepContent</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">KeepContent</span><span class="p">()</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>KeepContent retains the Markdown body in each parsed skill.
+<h5 id="WithFrontmatterSchema">func WithFrontmatterSchema</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithFrontmatterSchema</span><span class="p">(</span><span class="nx">schema</span><span class="w"> </span><span class="o">*</span><a href="../../validation/jsonschema"><span class="nx">validationjsonschema</span></a><span class="p">.</span><a href="../../validation/jsonschema#Schema"><span class="nx">Schema</span></a><span class="p">)</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>WithFrontmatterSchema replaces the default schema used to validate frontmatter.
+<h5 id="WithParseDiscoveryOptions">func WithParseDiscoveryOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithParseDiscoveryOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">)</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>WithParseDiscoveryOptions configures discovery for <a href="#ParseSkills">ParseSkills</a> and for
+callers that use parsing options to discover files. It has no effect when
+parsing explicit file paths.
+<h5 id="WithSkillMatching">func WithSkillMatching</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSkillMatching</span><span class="p">(</span><span class="nx">matchFunc</span><span class="w"> </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="#SkillFrontMatter"><span class="nx">SkillFrontMatter</span></a><span class="p">])</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>WithSkillMatching supplies a predicate for the decoded skill frontmatter.
+<h5 id="WithSkillName">func WithSkillName</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSkillName</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>WithSkillName matches the skill directory name case-insensitively.
+<h5 id="WithSkillNameMatching">func WithSkillNameMatching</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSkillNameMatching</span><span class="p">(</span><span class="nx">matchFunc</span><span class="w"> </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">])</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>WithSkillNameMatching supplies a custom predicate for the skill directory name.
+<h4 id="ParseSkillOptions">type ParseSkillOptions</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ParseSkillOptions</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.Schema"><span class="nx">Schema</span></span><span class="w">                </span><span class="o">*</span><a href="../../validation/jsonschema"><span class="nx">validationjsonschema</span></a><span class="p">.</span><a href="../../validation/jsonschema#Schema"><span class="nx">Schema</span></a><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.KeepContent"><span class="nx">KeepContent</span></span><span class="w">           </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.SkillName"><span class="nx">SkillName</span></span><span class="w">             </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.SkillNameMatchingFunc"><span class="nx">SkillNameMatchingFunc</span></span><span class="w"> </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">]</span><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.SkillMatchingFunc"><span class="nx">SkillMatchingFunc</span></span><span class="w">     </span><a href="../../collection"><span class="nx">collection</span></a><span class="p">.</span><a href="../../collection#MatchingFunction"><span class="nx">MatchingFunction</span></a><span class="p">[</span><a href="#SkillFrontMatter"><span class="nx">SkillFrontMatter</span></a><span class="p">]</span><span class="w">
+</span><span class="w">	</span><span id="ParseSkillOptions.DiscoveryOptions"><span class="nx">DiscoveryOptions</span></span><span class="w">      </span><span class="p">[]</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>ParseSkillOptions controls frontmatter validation, filtering and body retention.
+<h5 id="DefaultParseSkillOptions">func DefaultParseSkillOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">DefaultParseSkillOptions</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a></pre>
+  <p>DefaultParseSkillOptions returns options with the embedded frontmatter schema.
+<h5 id="WithParseSkillOptions">func WithParseSkillOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithParseSkillOptions</span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a></pre>
+  <p>WithParseSkillOptions applies the supplied options in order.
+<h5 id="ParseSkillOptions.Apply">func (*ParseSkillOptions) Apply</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Apply</span><span class="p">(</span><span class="nx">opt</span><span class="w"> </span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a></pre>
+  <p>Apply applies opt and fills in any missing defaults.
+<h5 id="ParseSkillOptions.AsList">func (*ParseSkillOptions) AsList</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">AsList</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a></pre>
+  <p>AsList returns an option that replaces the current configuration with o.
+<h5 id="ParseSkillOptions.Default">func (*ParseSkillOptions) Default</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">o</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Default</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><a href="#ParseSkillOptions"><span class="nx">ParseSkillOptions</span></a></pre>
+  <p>Default initialises missing options and supplies the embedded schema if needed.
+<h4 id="ScanScope">type ScanScope</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ScanScope</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#uint8"><span class="kt">uint8</span></a></pre>
+    <p>ScanScope identifies where skill discovery looks for files.
+
+  
+  <pre class="chroma"><span class="kd">const</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span><span class="w">	</span><span class="c1">// ProjectScope searches paths relative to a project.</span><span class="w">
+</span><span class="w">	</span><span id="ProjectScope"><span class="nx">ProjectScope</span></span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#iota"><span class="kc">iota</span></a><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="c1">// project</span><span class="w">
+</span><span class="w">	</span><span class="c1">// UserScope searches paths relative to a user&#39;s home or configuration directory.</span><span class="w">
+</span><span class="w">	</span><span id="UserScope"><span class="nx">UserScope</span></span><span class="w"> </span><span class="c1">// user</span><span class="w">
+</span><span class="p">)</span></pre>
+  <h5 id="ScanScopeString">func ScanScopeString</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ScanScopeString</span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>ScanScopeString retrieves an enum value from the enum constants string name.
+Throws an error if the param is not part of the enum.
+<h5 id="ScanScopeValues">func ScanScopeValues</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ScanScopeValues</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="#ScanScope"><span class="nx">ScanScope</span></a></pre>
+  <p>ScanScopeValues returns all values of the enum
+<h5 id="ScanScope.IsAScanScope">func (ScanScope) IsAScanScope</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">IsAScanScope</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>IsAScanScope returns &quot;true&quot; if the value is listed in the enum definition. &quot;false&quot; otherwise
+<h5 id="ScanScope.MarshalJSON">func (ScanScope) MarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalJSON</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalJSON implements the json.Marshaler interface for ScanScope
+<h5 id="ScanScope.MarshalText">func (ScanScope) MarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalText</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalText implements the encoding.TextMarshaler interface for ScanScope
+<h5 id="ScanScope.MarshalYAML">func (ScanScope) MarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalYAML</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="kd">interface</span><span class="p">{},</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalYAML implements a YAML Marshaler for ScanScope
+<h5 id="ScanScope.String">func (ScanScope) String</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">String</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <h5 id="ScanScope.UnmarshalJSON">func (*ScanScope) UnmarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalJSON</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalJSON implements the json.Unmarshaler interface for ScanScope
+<h5 id="ScanScope.UnmarshalText">func (*ScanScope) UnmarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalText</span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalText implements the encoding.TextUnmarshaler interface for ScanScope
+<h5 id="ScanScope.UnmarshalYAML">func (*ScanScope) UnmarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#ScanScope"><span class="nx">ScanScope</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalYAML</span><span class="p">(</span><span class="nx">unmarshal</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="kd">interface</span><span class="p">{})</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalYAML implements a YAML Unmarshaler for ScanScope
+<h4 id="Skill">type Skill</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Skill</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="Skill.Name"><span class="nx">Name</span></span><span class="w">        </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="Skill.Description"><span class="nx">Description</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="Skill.Directory"><span class="nx">Directory</span></span><span class="w">   </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="Skill.Location"><span class="nx">Location</span></span><span class="w">    </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="Skill.Frontmatter"><span class="nx">Frontmatter</span></span><span class="w"> </span><a href="#SkillFrontMatter"><span class="nx">SkillFrontMatter</span></a><span class="w">
+</span><span class="w">	</span><span id="Skill.Content"><span class="nx">Content</span></span><span class="w">     </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Skill is a parsed SKILL.md file. Content is populated when <a href="#KeepContent">KeepContent</a> is
+supplied and the file has a body.
+<h5 id="ParseSkillFile">func ParseSkillFile</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ParseSkillFile</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>ParseSkillFile validates and parses one skill file.
+See <a href="https://agentskills.io/client-implementation/adding-skills-support#step-2-parse-skillmd-files">https://agentskills.io/client-implementation/adding-skills-support#step-2-parse-skillmd-files</a>
+<h5 id="ParseSkillFiles">func ParseSkillFiles</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ParseSkillFiles</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">paths</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>ParseSkillFiles validates and parses the given paths, skipping files that
+cannot be parsed. It returns any context error alongside the parsed skills.
+<h5 id="ParseSkills">func ParseSkills</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ParseSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">root</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>ParseSkills discovers and parses all skill files beneath root, ignoring files
+that fail to parse.
+<h5 id="ScanSkills">func ScanSkills</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">ScanSkills</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsys</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">discoveryOptions</span><span class="w"> </span><span class="p">[]</span><a href="#DiscoveryOption"><span class="nx">DiscoveryOption</span></a><span class="p">,</span><span class="w"> </span><span class="nx">parsingOptions</span><span class="w"> </span><span class="o">...</span><a href="#ParseSkillOption"><span class="nx">ParseSkillOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>ScanSkills loads project skills first, then user skills. The roots default
+to the current directory and the user&apos;s home directory. Use <a href="#FromProject">FromProject</a>
+and <a href="#WithUserRoot">WithUserRoot</a> to override them. Discovery filters and parsing options
+apply to both scopes.
+<p>Skills with the same frontmatter name are resolved in favour of the project.
+Within a scope, the first successfully parsed skill in discovery order wins.
+Shadowed skills are skipped.
+<p>Files that fail to parse are skipped. Discovery and context errors are
+returned to the caller. Use <a href="#KeepContent">KeepContent</a> to include each skill&apos;s body.
+<p>See the Agent Skills client guide for <a href="https://agentskills.io/client-implementation/adding-skills-support#where-to-scan">where to scan</a>,
+<a href="https://agentskills.io/client-implementation/adding-skills-support#handling-name-collisions">handling name collisions</a>, and <a href="https://agentskills.io/client-implementation/adding-skills-support#step-2-parse-skillmd-files">how to parse skill files</a>.
+<h5 id="Skill.Compare">func (*Skill) Compare</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">skill</span><span class="w"> </span><span class="o">*</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Compare</span><span class="p">(</span><span class="nx">other</span><span class="w"> </span><span class="o">*</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a></pre>
+  <p>Compare orders skills by name and then location. A nil skill sorts before a
+non-nil skill.
+<h5 id="Skill.Equal">func (*Skill) Equal</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">skill</span><span class="w"> </span><span class="o">*</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Equal</span><span class="p">(</span><span class="nx">other</span><span class="w"> </span><span class="o">*</span><a href="#Skill"><span class="nx">Skill</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>Equal reports whether two skills have the same name and location, or are both nil.
+<h4 id="SkillFrontMatter">type SkillFrontMatter</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">SkillFrontMatter</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="#SkillFrontmatter"><span class="nx">SkillFrontmatter</span></a></pre>
+    <p>SkillFrontMatter is the schema-generated Agent Skills frontmatter.
+<h4 id="SkillFrontmatter">type SkillFrontmatter</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">SkillFrontmatter</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// AllowedTools corresponds to the JSON schema field &#34;allowed-tools&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.AllowedTools"><span class="nx">AllowedTools</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;allowed-tools,omitempty,omitzero&#34; yaml:&#34;allowed-tools,omitempty&#34; mapstructure:&#34;allowed-tools,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// ArgumentHint corresponds to the JSON schema field &#34;argument-hint&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.ArgumentHint"><span class="nx">ArgumentHint</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;argument-hint,omitempty,omitzero&#34; yaml:&#34;argument-hint,omitempty&#34; mapstructure:&#34;argument-hint,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Arguments corresponds to the JSON schema field &#34;arguments&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Arguments"><span class="nx">Arguments</span></span><span class="w"> </span><span class="kd">interface</span><span class="p">{}</span><span class="w"> </span><span class="s">`json:&#34;arguments,omitempty,omitzero&#34; yaml:&#34;arguments,omitempty&#34; mapstructure:&#34;arguments,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Compatibility corresponds to the JSON schema field &#34;compatibility&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Compatibility"><span class="nx">Compatibility</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;compatibility,omitempty,omitzero&#34; yaml:&#34;compatibility,omitempty&#34; mapstructure:&#34;compatibility,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Description corresponds to the JSON schema field &#34;description&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Description"><span class="nx">Description</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;description&#34; yaml:&#34;description&#34; mapstructure:&#34;description&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// DisableModelInvocation corresponds to the JSON schema field</span><span class="w">
+</span><span class="w">	</span><span class="c1">// &#34;disable-model-invocation&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.DisableModelInvocation"><span class="nx">DisableModelInvocation</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w"> </span><span class="s">`json:&#34;disable-model-invocation,omitempty,omitzero&#34; yaml:&#34;disable-model-invocation,omitempty&#34; mapstructure:&#34;disable-model-invocation,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// DisallowedTools corresponds to the JSON schema field &#34;disallowed-tools&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.DisallowedTools"><span class="nx">DisallowedTools</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;disallowed-tools,omitempty,omitzero&#34; yaml:&#34;disallowed-tools,omitempty&#34; mapstructure:&#34;disallowed-tools,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Hooks corresponds to the JSON schema field &#34;hooks&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Hooks"><span class="nx">Hooks</span></span><span class="w"> </span><a href="#SkillFrontmatterHooks"><span class="nx">SkillFrontmatterHooks</span></a><span class="w"> </span><span class="s">`json:&#34;hooks,omitempty,omitzero&#34; yaml:&#34;hooks,omitempty&#34; mapstructure:&#34;hooks,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Insert corresponds to the JSON schema field &#34;insert&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Insert"><span class="nx">Insert</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;insert,omitempty,omitzero&#34; yaml:&#34;insert,omitempty&#34; mapstructure:&#34;insert,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// License corresponds to the JSON schema field &#34;license&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.License"><span class="nx">License</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;license,omitempty,omitzero&#34; yaml:&#34;license,omitempty&#34; mapstructure:&#34;license,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Metadata corresponds to the JSON schema field &#34;metadata&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Metadata"><span class="nx">Metadata</span></span><span class="w"> </span><a href="#SkillFrontmatterMetadata"><span class="nx">SkillFrontmatterMetadata</span></a><span class="w"> </span><span class="s">`json:&#34;metadata,omitempty,omitzero&#34; yaml:&#34;metadata,omitempty&#34; mapstructure:&#34;metadata,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Name corresponds to the JSON schema field &#34;name&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Name"><span class="nx">Name</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;name&#34; yaml:&#34;name&#34; mapstructure:&#34;name&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Paths corresponds to the JSON schema field &#34;paths&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Paths"><span class="nx">Paths</span></span><span class="w"> </span><span class="kd">interface</span><span class="p">{}</span><span class="w"> </span><span class="s">`json:&#34;paths,omitempty,omitzero&#34; yaml:&#34;paths,omitempty&#34; mapstructure:&#34;paths,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Tags corresponds to the JSON schema field &#34;tags&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.Tags"><span class="nx">Tags</span></span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;tags,omitempty,omitzero&#34; yaml:&#34;tags,omitempty&#34; mapstructure:&#34;tags,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// UserInvocable corresponds to the JSON schema field &#34;user-invocable&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.UserInvocable"><span class="nx">UserInvocable</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w"> </span><span class="s">`json:&#34;user-invocable,omitempty,omitzero&#34; yaml:&#34;user-invocable,omitempty&#34; mapstructure:&#34;user-invocable,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span class="c1">// WhenToUse corresponds to the JSON schema field &#34;when_to_use&#34;.</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.WhenToUse"><span class="nx">WhenToUse</span></span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="s">`json:&#34;when_to_use,omitempty,omitzero&#34; yaml:&#34;when_to_use,omitempty&#34; mapstructure:&#34;when_to_use,omitempty&#34;`</span><span class="w">
+</span><span class="w">
+</span><span class="w">	</span><span id="SkillFrontmatter.AdditionalProperties"><span class="nx">AdditionalProperties</span></span><span class="w"> </span><span class="kd">interface</span><span class="p">{}</span><span class="w"> </span><span class="s">`mapstructure:&#34;,remain&#34;`</span><span class="w">
+</span><span class="p">}</span></pre>
+    <h5 id="SkillFrontmatter.Validate">func (*SkillFrontmatter) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><a href="#SkillFrontmatter"><span class="nx">SkillFrontmatter</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate validates the generated skill frontmatter model against the embedded
+schema&apos;s runtime rules.
+<h4 id="SkillFrontmatterHooks">type SkillFrontmatterHooks</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">SkillFrontmatterHooks</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">]</span><span class="kd">interface</span><span class="p">{}</span></pre>
+    <h5 id="SkillFrontmatterHooks.Validate">func (SkillFrontmatterHooks) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">h</span><span class="w"> </span><a href="#SkillFrontmatterHooks"><span class="nx">SkillFrontmatterHooks</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate validates the generated hooks helper type.
+<h4 id="SkillFrontmatterMetadata">type SkillFrontmatterMetadata</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">SkillFrontmatterMetadata</span><span class="w"> </span><span class="kd">map</span><span class="p">[</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+    <h5 id="SkillFrontmatterMetadata.Validate">func (SkillFrontmatterMetadata) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">m</span><span class="w"> </span><a href="#SkillFrontmatterMetadata"><span class="nx">SkillFrontmatterMetadata</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate validates the generated metadata helper type.
+</main>
+    <hr>
+    <footer>
+      <small id="generated-by-footer">
+        Generated with <a href="https://abhinav.github.io/doc2go/">doc2go</a>
+      </small>
+    </footer>
+    <script src="../../../../../../_/js/permalink.js"></script></body>
+</html>

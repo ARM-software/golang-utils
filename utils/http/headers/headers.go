@@ -5,6 +5,7 @@ package headers
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"strings"
 
@@ -260,16 +261,12 @@ func (hs Headers) RemoveHeader(key string) {
 }
 
 func (hs Headers) RemoveHeaders(key ...string) {
-	for i := range key {
-		hs.RemoveHeader(key[i])
-	}
+	collection.ForEach(key, hs.RemoveHeader)
 }
 
 func (hs Headers) Clone() *Headers {
 	clone := make(Headers, len(hs))
-	for k, v := range hs {
-		clone[k] = v
-	}
+	maps.Copy(clone, hs)
 	return &clone
 }
 

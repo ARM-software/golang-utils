@@ -8,7 +8,8 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"sync"
+
+	"github.com/sasha-s/go-deadlock"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
@@ -122,6 +123,53 @@ func WithInstallMethod(method string) InstallOption {
 // or links it from the host filesystem in symlink mode.
 func InstallSkill(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath, skillName string, options ...InstallOption) error {
 	config := WithInstallOptions(options...)
+	if err := validateInstallRequest(ctx, registry, projectFS, projectPath); err != nil {
+		return err
+	}
+	skillName = strings.TrimSpace(skillName)
+	if !skillNamePattern.MatchString(skillName) {
+		return commonerrors.Newf(commonerrors.ErrInvalid, "skill name %q is invalid", skillName)
+	}
+
+	matches, _, err := discoverInstallSkills(ctx, registry, registryRoot, config, func(name string) bool {
+		return name == skillName
+	})
+	if err != nil {
+		return err
+	}
+	skill, found := collection.First(matches)
+	if !found {
+		return commonerrors.Newf(commonerrors.ErrNotFound, "skill %q not found under %q", skillName, registryRoot)
+	}
+	return installDiscoveredSkill(ctx, registry, projectFS, projectPath, skill, config)
+}
+
+// InstallSkills discovers and validates the registry once, then installs all
+// skills selected by the discovery and parsing options. No matches is a no-op.
+// Duplicate selected names are rejected before installation starts. Installation
+// stops at the first error; skills already installed are left in place.
+func InstallSkills(ctx context.Context, registry filesystem.FS, registryRoot string, projectFS filesystem.FS, projectPath string, options ...InstallOption) error {
+	config := WithInstallOptions(options...)
+	if err := validateInstallRequest(ctx, registry, projectFS, projectPath); err != nil {
+		return err
+	}
+	matches, _, err := discoverInstallSkills(ctx, registry, registryRoot, config, nil)
+	if err != nil {
+		return err
+	}
+	return installDiscoveredSkills(ctx, registry, projectFS, projectPath, matches, config)
+}
+
+func installDiscoveredSkills(ctx context.Context, registry, projectFS filesystem.FS, projectPath string, matches []*Skill, config *InstallOptions) error {
+	return collection.EachSlice(matches, func(skill *Skill) error {
+		if err := installDiscoveredSkill(ctx, registry, projectFS, projectPath, skill, config); err != nil {
+			return commonerrors.DescribeCircumstancef(err, "failed to install skill %q", skill.Name)
+		}
+		return nil
+	})
+}
+
+func validateInstallRequest(ctx context.Context, registry, projectFS filesystem.FS, projectPath string) error {
 	if err := parallelisation.DetermineContextError(ctx); err != nil {
 		return err
 	}
@@ -134,27 +182,20 @@ func InstallSkill(ctx context.Context, registry filesystem.FS, registryRoot stri
 	if reflection.IsEmpty(projectPath) {
 		return commonerrors.UndefinedVariable("project path")
 	}
-	skillName = strings.TrimSpace(skillName)
-	if !skillNamePattern.MatchString(skillName) {
-		return commonerrors.Newf(commonerrors.ErrInvalid, "skill name %q is invalid", skillName)
-	}
+	return nil
+}
 
-	skill, err := findInstallSkill(ctx, registry, registryRoot, skillName, config)
-	if err != nil {
+func installDiscoveredSkill(ctx context.Context, registry, projectFS filesystem.FS, projectPath string, skill *Skill, config *InstallOptions) error {
+	if err := parallelisation.DetermineContextError(ctx); err != nil {
 		return err
 	}
-
-	destinationRoot := strings.TrimSpace(config.DestinationRoot)
-	if reflection.IsEmpty(destinationRoot) {
-		destinationRoot = SkillsShProjectSkillsDir
-	}
-	destination := filesystem.FilePathJoin(projectFS, projectPath, destinationRoot, skill.Name)
+	destination := filesystem.FilePathJoin(projectFS, projectPath, config.destinationRoot(), skill.Name)
 	projectBase := filesystem.FilePathToPlatformPathSeparator(projectFS, filesystem.FilePathClean(projectFS, projectPath))
 	target := filesystem.FilePathToPlatformPathSeparator(projectFS, destination)
 	if target == projectBase || !filesystem.PathContains(projectBase, target) {
 		return commonerrors.Newf(commonerrors.ErrInvalid, "destination %q escapes project %q", destination, projectPath)
 	}
-	if err = checkInstallDestination(projectFS, destination); err != nil {
+	if err := checkInstallDestination(projectFS, destination); err != nil {
 		return err
 	}
 
@@ -175,14 +216,23 @@ func InstallSkill(ctx context.Context, registry filesystem.FS, registryRoot stri
 	}
 }
 
-// findInstallSkill validates discovered registry entries and selects the unique
-// entry with the requested name that satisfies the parsing options.
-func findInstallSkill(ctx context.Context, registry filesystem.FS, registryRoot, skillName string, config *InstallOptions) (*Skill, error) {
+func (config *InstallOptions) destinationRoot() string {
+	root := strings.TrimSpace(config.DestinationRoot)
+	if reflection.IsEmpty(root) {
+		return SkillsShProjectSkillsDir
+	}
+	return root
+}
+
+// discoverInstallSkills validates discovered registry entries and selects those
+// that satisfy the parsing options and optional requested-name predicate.
+func discoverInstallSkills(ctx context.Context, registry filesystem.FS, registryRoot string, config *InstallOptions, matchesName func(string) bool) ([]*Skill, string, error) {
 	parsing := WithParseSkillOptions(append([]ParseSkillOption{WithFrontmatterSchema(config.Schema)}, config.ParsingOptions...)...)
 	discoveryOptions := slices.Concat([]DiscoveryOption{FromProject(registryRoot)}, parsing.DiscoveryOptions, config.DiscoveryOptions)
-	paths, err := DiscoverSkills(ctx, registry, discoveryOptions...)
+	discovery := WithDiscoveryOptions(discoveryOptions...)
+	paths, err := DiscoverSkills(ctx, registry, discovery.AsList()...)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	parseOptions := []ParseSkillOption{WithFrontmatterSchema(parsing.Schema), KeepContent()}
@@ -196,26 +246,30 @@ func findInstallSkill(ctx context.Context, registry filesystem.FS, registryRoot,
 			skill.Name != filesystem.FilePathBase(registry, skill.Directory) || reflection.IsEmpty(skill.Content) {
 			return commonerrors.Newf(commonerrors.ErrInvalid, "registry contains invalid skills under %q", registryRoot)
 		}
-		if skill.Name == skillName && parsing.matchesDirectory(skill.Name) && parsing.matchesFrontmatter(skill.Frontmatter) {
+		if (matchesName == nil || matchesName(skill.Name)) && parsing.matchesDirectory(skill.Name) && parsing.matchesFrontmatter(skill.Frontmatter) {
 			skill.Content = nil
 			matches = append(matches, skill)
 		}
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	skill, found := collection.First(matches)
-	if !found {
-		return nil, commonerrors.Newf(commonerrors.ErrNotFound, "skill %q not found under %q", skillName, registryRoot)
-	}
-	if len(matches) > 1 {
-		locations := collection.Map(matches, func(skill *Skill) string {
+	byName := collection.GroupBy(matches, func(skill *Skill) string {
+		return skill.Name
+	})
+	// Check in discovery order so the first conflict is reported consistently.
+	for _, skill := range matches {
+		duplicates := byName[skill.Name]
+		if len(duplicates) < 2 {
+			continue
+		}
+		locations := collection.Map(duplicates, func(skill *Skill) string {
 			return skill.Location
 		})
-		return nil, commonerrors.Newf(commonerrors.ErrConflict, "skill %q is ambiguous: %s", skillName, strings.Join(locations, ", "))
+		return nil, "", commonerrors.Newf(commonerrors.ErrConflict, "skill %q is ambiguous: %s", skill.Name, strings.Join(locations, ", "))
 	}
-	return skill, nil
+	return matches, discovery.Root, nil
 }
 
 // checkInstallDestination also rejects existing dangling symlinks.
@@ -230,8 +284,9 @@ func checkInstallDestination(fsys filesystem.FS, destination string) error {
 	return err
 }
 
-// installPublishMu serialises publication within this process.
-var installPublishMu sync.Mutex
+// installPublishMu serialises publication within a single Go process and helps
+// diagnose locking errors. It is not a file lock.
+var installPublishMu deadlock.Mutex
 
 // publishInstalledSkill checks the destination and publishes while holding the
 // same lock, so concurrent installs cannot replace one another's work.
@@ -266,8 +321,8 @@ func copyInstalledSkill(ctx context.Context, registry filesystem.FS, source stri
 		if !info.IsDir() && !info.Mode().IsRegular() {
 			return commonerrors.Newf(commonerrors.ErrUnsupported, "unsupported source entry %q", path)
 		}
-		if info.IsDir() && (os.SameFile(info, parentInfo) ||
-			(registry == projectFS && filesystem.FilePathClean(registry, path) == parent)) {
+		if info.IsDir() && (filesystem.SameFile(info, parentInfo) ||
+			(filesystem.FilePathClean(registry, path) == parent && registry.Equal(projectFS))) {
 			return commonerrors.Newf(commonerrors.ErrInvalid, "destination %q is inside the source skill", destination)
 		}
 		return nil

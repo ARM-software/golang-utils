@@ -5,27 +5,27 @@ go 1.26.0
 replace github.com/ARM-software/golang-utils/utils => ../../../
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.175.1
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.175.1
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.175.1
-	github.com/ARM-software/golang-utils/utils/reflection v1.175.1
-	github.com/ARM-software/golang-utils/utils/serialisation v1.175.1
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.177.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.177.0
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.177.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.177.0
+	github.com/ARM-software/golang-utils/utils/serialisation v1.177.0
 	github.com/stretchr/testify v1.12.1
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/config v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/encoding v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/keyring v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/maps v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/safeio v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/validation v1.175.1 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.175.1 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/config v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/keyring v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/maps v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safeio v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/validation v1.177.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.177.0 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
