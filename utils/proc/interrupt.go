@@ -171,6 +171,11 @@ func TerminateGracefullyWithSpecificInterrupts(ctx context.Context, pid int, gra
 // This stops the subprocess tree but does not replace cmd.Wait(). Callers that started the command must still call
 // cmd.Wait() to reap the process and release starter-owned handles. This is especially important on Windows, where a
 // terminated process can remain observable until outstanding handles are closed.
+//
+// On Linux and macOS, commands configured with Setpgid and a zero Pgid own a process group whose ID is their PID.
+// Cancellation signals that group directly, even after Wait reaps the leader, while the original group survives.
+// Descendants that leave the group are outside this guarantee. Do not cancel a stale command after its group disappears:
+// process group IDs can be recycled.
 func CancelExecCommand(cmd *exec.Cmd) (err error) {
 	if cmd == nil {
 		err = commonerrors.UndefinedVariable("command")
@@ -178,6 +183,12 @@ func CancelExecCommand(cmd *exec.Cmd) (err error) {
 	}
 	if cmd.Process == nil {
 		return
+	}
+	if cmd.Process.Pid <= 0 {
+		return commonerrors.New(commonerrors.ErrInvalid, "command must have a positive process ID")
+	}
+	if handled, groupErr := cancelOwnedProcessGroup(cmd); handled {
+		return groupErr
 	}
 	err = TerminateGracefully(context.Background(), cmd.Process.Pid, SubprocessTerminationGracePeriod)
 	err = commonerrors.Ignore(err, os.ErrProcessDone)
