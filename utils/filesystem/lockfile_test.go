@@ -5,6 +5,7 @@ package filesystem
 import (
 	"context"
 	"fmt"
+	"io"
 	"math/rand"
 	"os"
 	"sync"
@@ -46,14 +47,15 @@ type removeHookFs struct {
 
 type denyLockUpdatesFs struct {
 	afero.Fs
+	removeErr error
 }
 
 func (*denyLockUpdatesFs) Chtimes(string, time.Time, time.Time) error {
 	return commonerrors.ErrForbidden
 }
 
-func (*denyLockUpdatesFs) Remove(string) error {
-	return commonerrors.ErrForbidden
+func (fs *denyLockUpdatesFs) Remove(string) error {
+	return fs.removeErr
 }
 
 func (fs *removeHookFs) Remove(path string) error {
@@ -103,7 +105,7 @@ func TestMakeStaleDoesNotWaitForHeartbeatPeriod(t *testing.T) {
 }
 
 func TestLockRetryFailuresReturnCommonErrors(t *testing.T) {
-	backend := &denyLockUpdatesFs{Fs: afero.NewMemMapFs()}
+	backend := &denyLockUpdatesFs{Fs: afero.NewMemMapFs(), removeErr: commonerrors.ErrForbidden}
 	fs := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
 	require.NoError(t, fs.MkDir("project"))
 	lock := fs.NewRemoteLockFile("test", "project")
@@ -118,6 +120,11 @@ func TestLockRetryFailuresReturnCommonErrors(t *testing.T) {
 	errortest.RequireError(t, err, commonerrors.ErrForbidden)
 	require.ErrorContains(t, err, `cannot unlock lock "test"`)
 	assert.NotContains(t, err.Error(), "All attempts fail")
+
+	backend.removeErr = io.ErrShortWrite
+	err = lock.Unlock(t.Context())
+	errortest.RequireError(t, err, commonerrors.ErrLocked)
+	require.ErrorContains(t, err, io.ErrShortWrite.Error())
 }
 
 func TestLockStale(t *testing.T) {

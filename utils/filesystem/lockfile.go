@@ -215,7 +215,7 @@ func (l *RemoteLockFile) Unlock(ctx context.Context) error {
 		retry.Context(ctx),
 	)
 	if err != nil {
-		return commonerrors.DescribeCircumstancef(err, "cannot unlock lock %q", l.id)
+		return commonerrors.WrapIfNotCommonErrorf(commonerrors.ErrLocked, err, "cannot unlock lock %q", l.id)
 	}
 	return nil
 }
