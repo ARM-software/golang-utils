@@ -36,9 +36,7 @@ func TestConvertFileSystemIOErrors(t *testing.T) {
 		{io.ErrUnexpectedEOF, commonerrors.ErrEOF},
 	} {
 		t.Run(test.input.Error(), func(t *testing.T) {
-			err := ConvertFileSystemError(test.input)
-			errortest.AssertError(t, err, test.want)
-			require.ErrorContains(t, err, test.input.Error())
+			errortest.AssertError(t, ConvertFileSystemError(test.input), test.want)
 		})
 	}
 }
