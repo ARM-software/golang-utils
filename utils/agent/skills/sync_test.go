@@ -19,8 +19,8 @@ import (
 func TestSyncSkillsReplacesOnlySkills(t *testing.T) {
 	t.Parallel()
 
-	for _, registryType := range filesystem.FileSystemTypes {
-		for _, projectType := range filesystem.FileSystemTypes {
+	for _, registryType := range filesystem.GeneralPurposeTestFileSystemTypes {
+		for _, projectType := range filesystem.GeneralPurposeTestFileSystemTypes {
 			t.Run(registryType.String()+"_to_"+projectType.String(), func(t *testing.T) {
 				registry, registryBase := newSyncTestFilesystem(t, registryType)
 				projectFS, projectBase := newSyncTestFilesystem(t, projectType)
@@ -85,7 +85,7 @@ func TestSyncSkillsDoesNotLockDuringDiscovery(t *testing.T) {
 func TestSyncSkillsLocksOnlyTheDestinationFilesystem(t *testing.T) {
 	t.Parallel()
 
-	for _, fsType := range filesystem.FileSystemTypes {
+	for _, fsType := range filesystem.GeneralPurposeTestFileSystemTypes {
 		t.Run(fsType.String(), func(t *testing.T) {
 			registry := demoRegistry(t)
 			projectFS, base := newSyncTestFilesystem(t, fsType)
@@ -153,7 +153,7 @@ func testSyncSkillsReplacesOnlySkills(t *testing.T, registry filesystem.FS, regi
 func TestSyncSkillsRejectsSourceInsideDestination(t *testing.T) {
 	t.Parallel()
 
-	for _, fsType := range filesystem.FileSystemTypes {
+	for _, fsType := range filesystem.GeneralPurposeTestFileSystemTypes {
 		t.Run(fsType.String(), func(t *testing.T) {
 			files, base := newSyncTestFilesystem(t, fsType)
 			project := filesystem.FilePathJoin(files, base, "project")

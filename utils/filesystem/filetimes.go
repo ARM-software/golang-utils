@@ -7,6 +7,7 @@ import (
 	"time"
 
 	fileTimes "github.com/djherbis/times"
+	"github.com/spf13/afero/mem"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 )
@@ -16,7 +17,11 @@ func DetermineFileTimes(info os.FileInfo) (times FileTimeInfo, err error) {
 		err = commonerrors.New(commonerrors.ErrUndefined, "no file information defined")
 		return
 	}
-	if info.Sys() == nil {
+	// FIXME: Afero's in-memory Stat_t provides ownership metadata but no timestamps.
+	// See https://github.com/spf13/afero/issues/754. Remove this special case
+	// once the minimum supported Afero version reports valid timestamps via Sys().
+	_, inMemory := info.(*mem.FileInfo)
+	if inMemory || info.Sys() == nil {
 		times = newDefaultTimeInfo(info)
 	} else {
 		times = &genericTimeInfo{fileTimes.Get(info)}

@@ -57,7 +57,7 @@ func TestRemoveWithContextDoesNotFollowSymlinks(t *testing.T) {
 
 func TestLink(t *testing.T) {
 	printWarningOnWindows(t)
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-link-")
@@ -120,7 +120,7 @@ func TestLink(t *testing.T) {
 
 func TestEvalSymlinks_ResolvesToRealPath(t *testing.T) {
 	printWarningOnWindows(t)
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-eval-link-")
@@ -191,7 +191,7 @@ func TestEvalSymlinks_ResolvesToRealPath(t *testing.T) {
 
 func TestEvalSymlinks_notExist(t *testing.T) {
 	printWarningOnWindows(t)
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-eval-link-not-exist-")

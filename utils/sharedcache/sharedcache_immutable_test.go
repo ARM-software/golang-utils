@@ -19,8 +19,8 @@ import (
 
 // listCompleteFilesByModTime returns a slice of filenames in a directory sorted by modification time
 func TestListCompleteFilesByModTime(t *testing.T) {
-	for i := range filesystem.FileSystemTypes {
-		fsType := filesystem.FileSystemTypes[i]
+	for i := range filesystem.GeneralPurposeTestFileSystemTypes {
+		fsType := filesystem.GeneralPurposeTestFileSystemTypes[i]
 		testName := fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType)
 		t.Run(testName, func(t *testing.T) {
 			fs := filesystem.NewTestFs(t, fsType)
@@ -70,8 +70,8 @@ func TestListCompleteFilesByModTime(t *testing.T) {
 }
 
 func TestStoreImmutableCache(t *testing.T) {
-	for i := range filesystem.FileSystemTypes {
-		fsType := filesystem.FileSystemTypes[i]
+	for i := range filesystem.GeneralPurposeTestFileSystemTypes {
+		fsType := filesystem.GeneralPurposeTestFileSystemTypes[i]
 		testName := fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType)
 		t.Run(testName, func(t *testing.T) {
 			t.Parallel()
@@ -121,8 +121,8 @@ func TestStoreImmutableCache(t *testing.T) {
 }
 
 func TestCleanEntryImmutableCache(t *testing.T) {
-	for i := range filesystem.FileSystemTypes {
-		fsType := filesystem.FileSystemTypes[i]
+	for i := range filesystem.GeneralPurposeTestFileSystemTypes {
+		fsType := filesystem.GeneralPurposeTestFileSystemTypes[i]
 		testName := fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType)
 		t.Run(testName, func(t *testing.T) {
 			t.Parallel()

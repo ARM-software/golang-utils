@@ -23,7 +23,7 @@ import (
 )
 
 func TestIsUnixFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprint(fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 

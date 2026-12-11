@@ -187,9 +187,9 @@ func TestFileTreeDepth(t *testing.T) {
 		},
 	}
 
-	for fsType := range FileSystemTypes {
+	for fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
-			fs := NewTestFs(t, FileSystemTypes[fsType])
+			fs := NewTestFs(t, GeneralPurposeTestFileSystemTypes[fsType])
 			for i := range tests {
 				test := tests[i]
 				t.Run(fmt.Sprintf("#%v %v", i, FilepathStem(test.file)), func(t *testing.T) {
@@ -203,9 +203,9 @@ func TestFileTreeDepth(t *testing.T) {
 }
 
 func TestEndsWithPathSeparator(t *testing.T) {
-	for fsType := range FileSystemTypes {
+	for fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
-			fs := NewTestFs(t, FileSystemTypes[fsType])
+			fs := NewTestFs(t, GeneralPurposeTestFileSystemTypes[fsType])
 
 			assert.True(t, EndsWithPathSeparator(fs, "test fsdfs .fsdffs /"))
 			assert.False(t, EndsWithPathSeparator(fs, "test fsdfs .fsdffs "))
