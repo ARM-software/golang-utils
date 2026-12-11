@@ -225,6 +225,7 @@ func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 	l.cancelStore.Cancel()
 	lockPath := l.lockPath()
 	filePath := l.heartBeatFile(lockPath)
+	failure := fmt.Sprintf("cannot make lock %q stale", l.id)
 	staleAfter := staleHeartbeatPeriods * l.lockHeartBeatPeriod
 	// Backdate beyond the stale threshold without relying on retry delays.
 	newTime := time.Now().Add(-staleAfter - l.lockHeartBeatPeriod)
@@ -238,11 +239,11 @@ func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 				timestampPath = filePath
 			}
 			if err := l.fs.Chtimes(timestampPath, newTime, newTime); err != nil {
-				return err
+				return commonerrors.DescribeCircumstance(err, failure)
 			}
 			if !l.IsStale() {
 				return commonerrors.Newf(commonerrors.ErrConflict,
-					"lock still appears active after backdating %q past the %s stale threshold", timestampPath, staleAfter)
+					"%s: still appears active after backdating %q past the %s stale threshold", failure, timestampPath, staleAfter)
 			}
 			return nil
 		},
@@ -252,8 +253,8 @@ func (l *RemoteLockFile) MakeStale(ctx context.Context) error {
 		retry.LastErrorOnly(true),
 		retry.Context(ctx),
 	)
-	if err != nil {
-		return commonerrors.DescribeCircumstancef(err, "cannot make lock %q stale", l.id)
+	if cause := context.Cause(ctx); cause != nil && commonerrors.Any(err, cause) {
+		return commonerrors.DescribeCircumstance(err, failure)
 	}
-	return nil
+	return err
 }
