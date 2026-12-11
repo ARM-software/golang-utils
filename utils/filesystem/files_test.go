@@ -604,6 +604,11 @@ func TestStatTimes(t *testing.T) {
 			assert.NotZero(t, fileTimes)
 			assert.NotZero(t, fileTimes.AccessTime())
 			assert.NotZero(t, fileTimes.ModTime())
+			if fsType == InMemoryFS {
+				assert.False(t, fileTimes.HasAccessTime())
+				assert.False(t, fileTimes.HasBirthTime())
+				assert.False(t, fileTimes.HasChangeTime())
+			}
 			if fileTimes.HasBirthTime() {
 				assert.NotZero(t, fileTimes.BirthTime())
 			}
