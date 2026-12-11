@@ -197,15 +197,32 @@ type FS interface {
 	Glob(pattern string) ([]string, error)
 	// FindAll finds all the files with extensions
 	FindAll(dir string, extensions ...string) (files []string, err error)
-	// Walk walks  the file tree rooted at root, calling fn for each file or
-	// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir
+	// Walk visits root and its descendants on this filesystem without following
+	// symbolic links. See [FS.WalkWithOptions] for differences from the standard
+	// library walkers.
 	Walk(root string, fn filepath.WalkFunc) error
-	// WalkWithContext walks  the file tree rooted at root, calling fn for each file or
-	// directory in the tree, including root. See https://golang.org/pkg/path/filepath/#WalkDir
+	// WalkWithContext behaves like Walk and checks ctx before visiting each entry.
 	WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error
-	// WalkWithContextAndExclusionPatterns walks through the file tree rooted at root, calling fn for each file or
-	// directory in the tree as long as they do not match an exclusion pattern.
+	// WalkWithContextAndExclusionPatterns behaves like WalkWithContext and skips
+	// entries matching an exclusion pattern.
 	WalkWithContextAndExclusionPatterns(ctx context.Context, root string, fn filepath.WalkFunc, exclusionPatterns ...string) error
+	// WalkWithOptions visits root and its descendants on this filesystem and
+	// checks ctx before visiting each entry. [WithExclusionPattern] prunes
+	// matching entries, and [FollowSymlinks] opts in to following symbolic links.
+	// [WithLimits] controls depth, file count and recursion.
+	//
+	// Unlike [filepath.WalkDir], it is not limited to the host filesystem.
+	// It uses [FS.PathSeparator] rather than the slash separator
+	// required by [io/fs.WalkDir]. Both standard walkers provide [io/fs.DirEntry]
+	// and visit in lexical order; WalkWithOptions provides [os.FileInfo] and
+	// visits in filesystem listing order.
+	//
+	// By default it visits symbolic links without following them, including a
+	// linked root, which io/fs.WalkDir follows. [filepath.SkipDir] prunes a
+	// directory or, for a file, skips the remaining entries in its containing
+	// directory. [filepath.SkipAll] is returned as an error rather than
+	// stopping the walk successfully.
+	WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...WalkOption) error
 	// WalkUp walks from start to the filesystem root, visiting start before its ancestors.
 	// The traversal is lexical and does not resolve symbolic links.
 	WalkUp(ctx context.Context, start string, fn func(dir string) (stop bool, err error)) error
