@@ -105,7 +105,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.177.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.177.0
 	github.com/fatih/color v1.16.0 // indirect
-	github.com/klauspost/compress v1.18.7 // indirect
+	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	go.uber.org/multierr v1.10.0 // indirect
