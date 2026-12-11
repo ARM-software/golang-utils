@@ -13,13 +13,15 @@ import (
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
+	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
-// WalkOptions configures a filesystem walk. The zero value follows no symbolic
-// links and excludes no entries.
+// WalkOptions configures a filesystem walk. The zero value does not follow
+// symbolic links and applies no exclusions or limits.
 type WalkOptions struct {
 	FollowSymlinks    bool
 	ExclusionPatterns []string
+	Limits            ILimits
 }
 
 // WalkOption configures a call to [FS.WalkWithOptions].
@@ -55,6 +57,19 @@ func WithExclusionPattern(patterns ...string) WalkOption {
 	}
 }
 
+// WithLimits sets optional depth, file count and recursion limits. Nil limits
+// or limits whose Apply method returns false leave the walk unrestricted.
+// The root is at depth zero. Entries at the maximum depth are visited, but
+// their children are not. A negative depth allows unlimited descent;
+// disabling recursion caps descent at the root's immediate children.
+// The walk returns [commonerrors.ErrTooLarge] before visiting a non-directory
+// entry that would exceed the file count. Size limits do not apply to walks.
+func WithLimits(limits ILimits) WalkOption {
+	return func(options *WalkOptions) {
+		options.Limits = limits
+	}
+}
+
 // Walk visits root and its descendants on this filesystem. The callback receives
 // a path using this filesystem's separator and an [os.FileInfo], rather than
 // the directory entry used by [filepath.WalkDir] and [io/fs.WalkDir].
@@ -81,7 +96,7 @@ func (fs *VFS) WalkWithContextAndExclusionPatterns(ctx context.Context, root str
 }
 
 // WalkWithOptions behaves like [VFS.WalkWithContext], with optional symbolic
-// link traversal and exclusions. Options are applied in the order supplied.
+// link traversal, exclusions and limits. Options are applied in the order supplied.
 // Returning [filepath.SkipDir] from fn prunes a directory or skips the remaining
 // entries in the containing directory when returned for a file. Unlike the
 // standard WalkDir functions, this method returns [filepath.SkipAll] as an error.
@@ -98,8 +113,15 @@ func (fs *VFS) WalkWithOptions(ctx context.Context, root string, fn filepath.Wal
 	if err != nil || IsPathExcluded(root, exclusions...) {
 		return err
 	}
-	walk := &filesystemWalk{fs: fs, visit: fn, followSymlinks: config.FollowSymlinks, exclusions: exclusions}
-	return commonerrors.Ignore(ConvertFileSystemError(walk.walk(ctx, root, nil)), filepath.SkipDir)
+	walk := &filesystemWalk{fs: fs, visit: fn, followSymlinks: config.FollowSymlinks, exclusions: exclusions, maxDepth: -1}
+	if limits := config.Limits; !reflection.IsNilInterface(limits) && limits.Apply() {
+		walk.limits = limits
+		walk.maxDepth = limits.GetMaxDepth()
+		if !limits.ApplyRecursively() && (walk.maxDepth < 0 || walk.maxDepth > 1) {
+			walk.maxDepth = 1
+		}
+	}
+	return commonerrors.Ignore(ConvertFileSystemError(walk.walk(ctx, root, 0, nil)), filepath.SkipDir)
 }
 
 type filesystemWalk struct {
@@ -107,9 +129,12 @@ type filesystemWalk struct {
 	visit          filepath.WalkFunc
 	followSymlinks bool
 	exclusions     []*regexp.Regexp
+	limits         ILimits
+	maxDepth       int64
+	fileCount      int64
 }
 
-func (walk *filesystemWalk) walk(ctx context.Context, path string, ancestors []os.FileInfo) error {
+func (walk *filesystemWalk) walk(ctx context.Context, path string, depth int64, ancestors []os.FileInfo) error {
 	if err := parallelisation.DetermineContextError(ctx); err != nil {
 		return err
 	}
@@ -127,18 +152,28 @@ func (walk *filesystemWalk) walk(ctx context.Context, path string, ancestors []o
 		}
 		return commonerrors.Ignore(walk.visit(path, info, err), filepath.SkipDir)
 	}
-	if walk.followSymlinks && IsDirectory(info) {
+	isDirectory := IsDirectory(info)
+	if walk.followSymlinks && isDirectory {
 		if slices.ContainsFunc(ancestors, func(ancestor os.FileInfo) bool { return SameFile(ancestor, info) }) {
 			return nil
 		}
 		ancestors = append(ancestors, info)
 	}
+	if !isDirectory && walk.limits != nil {
+		if limit := walk.limits.GetMaxFileCount(); walk.fileCount >= limit {
+			return commonerrors.Newf(commonerrors.ErrTooLarge, "number of files exceeds the limit of %d", limit)
+		}
+		walk.fileCount++
+	}
 	err = walk.visit(path, info, nil)
-	if !IsDirectory(info) {
+	if !isDirectory {
 		return err
 	}
 	if err != nil {
 		return commonerrors.Ignore(err, filepath.SkipDir)
+	}
+	if walk.maxDepth >= 0 && depth >= walk.maxDepth {
+		return nil
 	}
 	items, err := walk.fs.Ls(path)
 	if err != nil {
@@ -152,7 +187,7 @@ func (walk *filesystemWalk) walk(ctx context.Context, path string, ancestors []o
 		return commonerrors.Ignore(walk.visit(path, info, err), filepath.SkipDir)
 	}
 	err = collection.EachSlice(children, func(child string) error {
-		return walk.walk(ctx, FilePathJoin(walk.fs, path, child), ancestors)
+		return walk.walk(ctx, FilePathJoin(walk.fs, path, child), depth+1, ancestors)
 	})
 	return commonerrors.Ignore(err, filepath.SkipDir)
 }

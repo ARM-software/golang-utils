@@ -209,6 +209,7 @@ type FS interface {
 	// WalkWithOptions visits root and its descendants on this filesystem and
 	// checks ctx before visiting each entry. [WithExclusionPattern] prunes
 	// matching entries, and [FollowSymlinks] opts in to following symbolic links.
+	// [WithLimits] controls depth, file count and recursion.
 	//
 	// Unlike [filepath.WalkDir], it is not limited to the host filesystem.
 	// It uses [FS.PathSeparator] rather than the slash separator
