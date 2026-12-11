@@ -2450,6 +2450,25 @@ func (mr *MockFSMockRecorder) WalkWithContextAndExclusionPatterns(ctx, root, fn 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithContextAndExclusionPatterns", reflect.TypeOf((*MockFS)(nil).WalkWithContextAndExclusionPatterns), varargs...)
 }
 
+// WalkWithOptions mocks base method.
+func (m *MockFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...filesystem.WalkOption) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, root, fn}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkWithOptions", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkWithOptions indicates an expected call of WalkWithOptions.
+func (mr *MockFSMockRecorder) WalkWithOptions(ctx, root, fn any, options ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, root, fn}, options...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithOptions", reflect.TypeOf((*MockFS)(nil).WalkWithOptions), varargs...)
+}
+
 // WriteFile mocks base method.
 func (m *MockFS) WriteFile(filename string, data []byte, perm os.FileMode) error {
 	m.ctrl.T.Helper()
@@ -4085,6 +4104,25 @@ func (mr *MockICloseableFSMockRecorder) WalkWithContextAndExclusionPatterns(ctx,
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, root, fn}, exclusionPatterns...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithContextAndExclusionPatterns", reflect.TypeOf((*MockICloseableFS)(nil).WalkWithContextAndExclusionPatterns), varargs...)
+}
+
+// WalkWithOptions mocks base method.
+func (m *MockICloseableFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...filesystem.WalkOption) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, root, fn}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkWithOptions", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkWithOptions indicates an expected call of WalkWithOptions.
+func (mr *MockICloseableFSMockRecorder) WalkWithOptions(ctx, root, fn any, options ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, root, fn}, options...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithOptions", reflect.TypeOf((*MockICloseableFS)(nil).WalkWithOptions), varargs...)
 }
 
 // WriteFile mocks base method.
