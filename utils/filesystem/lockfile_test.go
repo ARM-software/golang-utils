@@ -5,10 +5,10 @@ package filesystem
 import (
 	"context"
 	"fmt"
-	"io"
 	"math/rand"
 	"os"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -121,10 +121,10 @@ func TestLockRetryFailuresReturnCommonErrors(t *testing.T) {
 	require.ErrorContains(t, err, `cannot unlock lock "test"`)
 	assert.NotContains(t, err.Error(), "All attempts fail")
 
-	backend.removeErr = io.ErrShortWrite
+	backend.removeErr = syscall.EIO
 	err = lock.Unlock(t.Context())
 	errortest.RequireError(t, err, commonerrors.ErrLocked)
-	require.ErrorContains(t, err, io.ErrShortWrite.Error())
+	require.ErrorContains(t, err, syscall.EIO.Error())
 }
 
 func TestLockStale(t *testing.T) {

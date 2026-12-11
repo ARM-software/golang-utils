@@ -338,7 +338,7 @@ func (fs *VFS) WriteFileWithContext(ctx context.Context, filename string, data [
 		return
 	}
 	if int(n) < len(data) {
-		err = io.ErrShortWrite
+		err = ConvertFileSystemError(io.ErrShortWrite)
 	}
 	return
 }

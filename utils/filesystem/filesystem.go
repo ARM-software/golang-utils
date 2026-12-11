@@ -128,7 +128,8 @@ func NewFs(fsType FilesystemType) FS {
 	}
 }
 
-// ConvertFileSystemError converts file system error into common errors
+// ConvertFileSystemError converts filesystem and I/O errors into common errors.
+// It leaves io.EOF unchanged because readers use it to signal normal completion.
 func ConvertFileSystemError(err error) error {
 	err = commonerrors.ConvertContextError(platform.ConvertError(err))
 	switch {
@@ -148,8 +149,10 @@ func ConvertFileSystemError(err error) error {
 		return commonerrors.WrapError(commonerrors.ErrNotFound, err, "")
 	case commonerrors.Any(err, os.ErrNoDeadline):
 		return commonerrors.WrapError(commonerrors.ErrUnsupported, err, "file type does not support deadline")
-	case commonerrors.Any(err, os.ErrInvalid):
+	case commonerrors.Any(err, os.ErrInvalid, io.ErrShortBuffer):
 		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
+	case commonerrors.Any(err, io.ErrShortWrite, io.ErrNoProgress):
+		return commonerrors.WrapError(commonerrors.ErrUnexpected, err, "")
 	case commonerrors.Any(err, afero.ErrOutOfRange):
 		return commonerrors.WrapError(commonerrors.ErrOutOfRange, err, "")
 	case commonerrors.Any(err, afero.ErrTooLarge):
@@ -157,7 +160,6 @@ func ConvertFileSystemError(err error) error {
 	case commonerrors.Any(err, ErrChownNotImplemented, ErrLinkNotImplemented):
 		return commonerrors.WrapError(commonerrors.ErrNotImplemented, err, "")
 	case commonerrors.Any(err, io.ErrUnexpectedEOF):
-		// Do not add io.EOF as it is used to read files
 		return commonerrors.WrapError(commonerrors.ErrEOF, err, "")
 	case isNotSupportedError(err) || commonerrors.Any(err, afero.ErrNoSymlink, afero.ErrNoReadlink) || commonerrors.CorrespondTo(err, "not supported"):
 		return commonerrors.WrapError(commonerrors.ErrUnsupported, err, "")
