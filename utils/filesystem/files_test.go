@@ -31,7 +31,7 @@ import (
 )
 
 func TestCurrentDirectory(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			current, err := fs.CurrentDirectory()
@@ -42,7 +42,7 @@ func TestCurrentDirectory(t *testing.T) {
 }
 
 func TestExists(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpFile, err := fs.TouchTempFileInTempDir("test-exist-")
@@ -61,7 +61,7 @@ func TestExists(t *testing.T) {
 
 func TestOpen(t *testing.T) {
 	// Similar to https://github.com/spf13/afero/blob/787d034dfe70e44075ccc060d346146ef53270ad/afero_test.go#L79
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-open-")
@@ -130,7 +130,7 @@ func TestOpen(t *testing.T) {
 
 func TestTouch(t *testing.T) {
 	// Similar to https://github.com/m-spitfire/go-touch/blob/master/touch_test.go
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-touch-")
@@ -265,7 +265,7 @@ func TestFileHandle(t *testing.T) {
 }
 
 func TestCreate(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-create-")
@@ -289,7 +289,7 @@ func TestCreate(t *testing.T) {
 }
 
 func TestCancelledWrite(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-cancel-write-")
@@ -322,7 +322,7 @@ func TestCancelledWrite(t *testing.T) {
 }
 
 func TestCancelledRead(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-cancel-read-")
@@ -354,7 +354,7 @@ func TestCancelledRead(t *testing.T) {
 }
 
 func TestChmod(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-chmod-")
@@ -380,7 +380,7 @@ func TestChmod(t *testing.T) {
 }
 
 func TestChmodRecursive(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-chmod-recursive-")
@@ -425,7 +425,7 @@ func TestChmodRecursive(t *testing.T) {
 }
 
 func TestChown(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-chown-")
@@ -456,7 +456,7 @@ func TestChown(t *testing.T) {
 }
 
 func TestChangeOwnership(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-chown-changeownership-")
@@ -487,7 +487,7 @@ func TestChangeOwnership(t *testing.T) {
 }
 
 func TestChangeOwnershipRecursive(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-chown-changeownership-")
@@ -542,7 +542,7 @@ func TestChangeOwnershipRecursive(t *testing.T) {
 }
 
 func TestConvertPaths(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -571,7 +571,7 @@ func TestConvertPaths(t *testing.T) {
 }
 
 func TestIsFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprint(fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -591,7 +591,7 @@ func TestIsFile(t *testing.T) {
 }
 
 func TestStatTimes(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpFile, err := fs.TouchTempFileInTempDir("test-file-times-*.txt")
@@ -621,7 +621,7 @@ func TestStatTimes(t *testing.T) {
 }
 
 func TestIsEmpty(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-isempty-")
@@ -659,7 +659,7 @@ func TestIsEmpty(t *testing.T) {
 }
 
 func TestChtimes(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-isempty-")
@@ -704,7 +704,7 @@ func TestChtimes(t *testing.T) {
 }
 
 func TestCleanDir(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-cleandir-")
@@ -739,7 +739,7 @@ func TestCleanDir(t *testing.T) {
 }
 
 func TestCleanDirWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-cleandir-with-exclusion-")
@@ -782,7 +782,7 @@ func TestCleanDirWithExclusion(t *testing.T) {
 	}
 }
 func TestRemoveWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-rm-with-exclusion-")
@@ -833,7 +833,7 @@ func TestRemoveWithExclusion(t *testing.T) {
 	}
 }
 func TestRemoveWithPrivileges(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-rm-with-privileges-")
@@ -877,7 +877,7 @@ func TestRemoveWithPrivileges(t *testing.T) {
 	}
 }
 func TestLs(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-ls-")
@@ -902,7 +902,7 @@ func TestLs(t *testing.T) {
 }
 
 func TestLsWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-ls-with-exclusion-")
@@ -932,7 +932,7 @@ func TestLsWithExclusion(t *testing.T) {
 }
 
 func TestWalk(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -966,7 +966,7 @@ func TestWalk(t *testing.T) {
 }
 
 func TestWalkWithExclusions(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -1065,7 +1065,7 @@ func TestGarbageCollection(t *testing.T) {
 }
 
 func TestFindAll(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-findall-")
@@ -1120,7 +1120,7 @@ func TestFindAll(t *testing.T) {
 }
 
 func TestTempFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-tmp-file-")
@@ -1144,7 +1144,7 @@ func TestTempFile(t *testing.T) {
 }
 
 func TestCopyToFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-to-file-")
@@ -1247,7 +1247,7 @@ func TestCopyToFile(t *testing.T) {
 }
 
 func TestCopyToDirectory(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-to-dir-")
@@ -1321,7 +1321,7 @@ func TestCopyToDirectory(t *testing.T) {
 // TestCopyFile verifies `Copy` has a similar behaviour to `cp -r` when copying files
 // e.g. filesystem.Copy("source.txt","does-not-exist") and filesystem.Copy("source.txt",".does-not-exist") both create files with the content of source.txt
 func TestCopyFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-file-")
@@ -1432,7 +1432,7 @@ func TestCopyFile(t *testing.T) {
 }
 
 func TestCopy(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-")
@@ -1473,7 +1473,7 @@ func TestCopy(t *testing.T) {
 }
 
 func TestCopyWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-with-exclusion-")
@@ -1509,7 +1509,7 @@ func TestCopyWithExclusion(t *testing.T) {
 }
 
 func TestCopyFolder(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-src-copy-")
@@ -1539,7 +1539,7 @@ func TestCopyFolder(t *testing.T) {
 }
 
 func TestCopyFolderWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-src-copy-with-exclusion-")
@@ -1570,7 +1570,7 @@ func TestCopyFolderWithExclusion(t *testing.T) {
 }
 
 func TestCopyTreeWithExistingDestination(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-tree-with-existing-destination-")
@@ -1606,7 +1606,7 @@ func TestCopyTreeWithExistingDestination(t *testing.T) {
 }
 
 func TestCopyTreeWithMissingDestination(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-copy-tree-with-missing-destination-")
@@ -1638,7 +1638,7 @@ func TestCopyTreeWithMissingDestination(t *testing.T) {
 }
 
 func TestMove(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-move-")
@@ -1723,7 +1723,7 @@ func TestGetFileSize(t *testing.T) {
 }
 
 func TestSubDirectories(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-subdirectories-")
@@ -1761,7 +1761,7 @@ func TestSubDirectories(t *testing.T) {
 }
 
 func TestSubDirectoriesWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			tmpDir, err := fs.TempDirInTempDir("test-subdirectories-with-exclusion-")
@@ -1790,7 +1790,7 @@ func TestSubDirectoriesWithExclusion(t *testing.T) {
 }
 
 func TestListDirTree(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			testDir, err := fs.TempDirInTempDir("test-list-tree")
@@ -1844,7 +1844,7 @@ func TestListDirTree(t *testing.T) {
 }
 
 func TestListDirTreeWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			testDir, err := fs.TempDirInTempDir("test-list-tree-with-exclusion")
@@ -2060,7 +2060,7 @@ func TestConvertToOSFile(t *testing.T) {
 }
 
 func TestLsRecursive(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run("Test LsRecursive includes directories with available files and directories", func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -2137,7 +2137,7 @@ func TestLsRecursive(t *testing.T) {
 }
 
 func TestLsRecursiveWithExclusionPatterns(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run("Test LsRecursiveWithExtensionPatterns includes directories with exclusion patterns", func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -2218,7 +2218,7 @@ func TestLsRecursiveWithExclusionPatterns(t *testing.T) {
 }
 
 func TestLsRecursiveWithExclusionPatternsAndLimits(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run("Test LsRecursiveWithExtensionPatternsAndLimits includes directories with enough max depth and enough max file count", func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -2367,7 +2367,7 @@ func TestLsRecursiveWithExclusionPatternsAndLimits(t *testing.T) {
 }
 
 func TestLsRecursiveFromOpenedDirectory(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run("Test LsRecursiveFromOpenedDirectory includes directories with available files and directories", func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 

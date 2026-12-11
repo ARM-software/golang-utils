@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +19,10 @@ import (
 	"github.com/ARM-software/golang-utils/utils/platform"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
+
+// GeneralPurposeTestFileSystemTypes lists the backends used by tests that
+// require the usual writable filesystem operations, without view-specific restrictions.
+var GeneralPurposeTestFileSystemTypes = []FilesystemType{StandardFS, InMemoryFS, OsBasePathFS}
 
 // GenerateTestFileTree generates a file tree for testing purposes and returns a list of all the files and filesystem items created.
 // testDir corresponds to the folder where the tree is created
@@ -103,6 +108,9 @@ func NewTestOSFilesystem(t *testing.T) FS {
 	return NewVirtualFileSystemWithPathSeparator(afero.NewOsFs(), StandardFS, IdentityPathConverterFunc, platform.PathSeparator)
 }
 
+// NewTestFs returns a test filesystem of the requested type. Afero views use
+// an in-memory source; the read-only view starts empty, and the regexp view
+// matches all file names. Use the view constructors for custom fixtures.
 func NewTestFs(t *testing.T, fsType FilesystemType) FS {
 	t.Helper()
 
@@ -126,6 +134,21 @@ func NewTestFs(t *testing.T, fsType FilesystemType) FS {
 		t.Cleanup(func() {
 			require.NoError(t, fs.Close())
 		})
+		return fs
+	case BasePathFS:
+		const root = "root"
+		source := NewInMemoryFileSystem()
+		require.NoError(t, source.MkDir(root))
+		fs, err := NewBasePathFs(source, root)
+		require.NoError(t, err)
+		return fs
+	case ReadOnlyFS:
+		fs, err := NewReadOnlyFs(NewInMemoryFileSystem())
+		require.NoError(t, err)
+		return fs
+	case RegexpFS:
+		fs, err := NewRegexpFs(NewInMemoryFileSystem(), regexp.MustCompile(`(?s).*`))
+		require.NoError(t, err)
 		return fs
 	case PermissionDeniedFS:
 		return NewTestPermissionDeniedFS(t)

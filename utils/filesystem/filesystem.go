@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 
 	"github.com/spf13/afero"
 
@@ -28,11 +29,13 @@ const (
 	TarFS
 	OsBasePathFS
 	PermissionDeniedFS
+	BasePathFS
+	ReadOnlyFS
+	RegexpFS
 )
 
-var (
-	FileSystemTypes = []FilesystemType{StandardFS, InMemoryFS, OsBasePathFS}
-)
+// FileSystemTypes lists the general-purpose backends and Afero views supported by [NewTestFs].
+var FileSystemTypes = []FilesystemType{StandardFS, InMemoryFS, OsBasePathFS, BasePathFS, ReadOnlyFS, RegexpFS}
 
 func NewInMemoryFileSystem() FS {
 	return NewVirtualFileSystem(withFilesystemTypeName(afero.NewMemMapFs(), InMemoryFS), InMemoryFS, IdentityPathConverterFunc)
@@ -40,6 +43,74 @@ func NewInMemoryFileSystem() FS {
 
 func NewStandardFileSystem() FS {
 	return NewVirtualFileSystem(NewExtendedOsFs(), StandardFS, IdentityPathConverterFunc)
+}
+
+// NewBasePathFs returns a view rooted at basePath on an existing VFS.
+// Pass paths relative to the new root. The restriction is lexical; use
+// [NewOsBasePathFs] when OS symlinks must also stay within the root.
+// The view shares the source's lifetime.
+func NewBasePathFs(source FS, basePath string) (FS, error) {
+	view, err := newAferoView(source, BasePathFS, func(backend afero.Fs) afero.Fs {
+		return afero.NewBasePathFs(backend, basePath)
+	})
+	if err != nil {
+		return nil, err
+	}
+	if view.PathSeparator() != os.PathSeparator {
+		return nil, commonerrors.New(commonerrors.ErrUnsupported, "Afero BasePathFs requires the platform path separator")
+	}
+	view.pathConverter = IdentityPathConverterFunc
+	view.tempDirectory = "."
+	return view, nil
+}
+
+// NewReadOnlyFs returns a read-only view of an existing VFS.
+// The view shares the source's lifetime.
+func NewReadOnlyFs(source FS) (FS, error) {
+	view, err := newAferoView(source, ReadOnlyFS, afero.NewReadOnlyFs)
+	if err != nil {
+		return nil, err
+	}
+	return view, nil
+}
+
+// NewRegexpFs returns a view of an existing VFS that filters files by basename.
+// Directories remain visible so callers can traverse the tree.
+// The view shares the source's lifetime.
+func NewRegexpFs(source FS, pattern *regexp.Regexp) (FS, error) {
+	if pattern == nil {
+		return nil, commonerrors.UndefinedVariable("regular expression")
+	}
+	view, err := newAferoView(source, RegexpFS, func(backend afero.Fs) afero.Fs {
+		return &regexpAferoFs{Fs: afero.NewRegexpFs(backend, pattern)}
+	})
+	if err != nil {
+		return nil, err
+	}
+	return view, nil
+}
+
+// A view shares its source's resource lifetime, including when views are stacked.
+func newAferoView(source FS, fsType FilesystemType, wrap func(afero.Fs) afero.Fs) (*VFS, error) {
+	base, ok := source.(*VFS)
+	if !ok || base == nil || base.vfs == nil {
+		return nil, commonerrors.New(commonerrors.ErrUnsupported, "Afero views require a VFS source")
+	}
+	view := newVirtualFileSystem(wrap(base.vfs), fsType, base.resourceInUse, base.pathConverter, base.PathSeparator())
+	view.tempDirectory = base.tempDirectory
+	return view, nil
+}
+
+type regexpAferoFs struct {
+	afero.Fs
+}
+
+func (fs *regexpAferoFs) OpenFile(name string, flag int, perm os.FileMode) (afero.File, error) {
+	// Afero only wraps directory handles with the listing filter in Open.
+	if flag == os.O_RDONLY {
+		return fs.Open(name)
+	}
+	return fs.Fs.OpenFile(name, flag, perm)
 }
 
 // NewOsBasePathFs returns a closeable filesystem rooted at basePath.

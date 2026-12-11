@@ -25,7 +25,7 @@ import (
 )
 
 func TestZip(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 
@@ -117,7 +117,7 @@ func TestZip(t *testing.T) {
 }
 
 func TestZipWithExclusion(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 

@@ -182,8 +182,8 @@ func TestLockStale(t *testing.T) {
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			t.Run(fmt.Sprintf("%v_for_fs_%v_and_%v", t.Name(), fsType, lockFunc.Name), func(t *testing.T) {
 				defer goleak.VerifyNone(t)
 				fs := NewTestFs(t, fsType)
@@ -250,8 +250,8 @@ func TestLockReleaseIfStale(t *testing.T) {
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			t.Run(fmt.Sprintf("%v_for_fs_%v_and_%v", t.Name(), fsType, lockFunc.Name), func(t *testing.T) {
 				defer goleak.VerifyNone(t)
 				fs := NewTestFs(t, fsType)
@@ -313,8 +313,8 @@ func TestLockSimpleSequential(t *testing.T) { // Several lock/unlock sequences p
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			t.Run(fmt.Sprintf("%v_for_fs_%v_and_%v", t.Name(), fsType, lockFunc.Name), func(t *testing.T) {
 				defer goleak.VerifyNone(t)
 				fs := NewTestFs(t, fsType)
@@ -391,8 +391,8 @@ func TestLockSequential(t *testing.T) {
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			t.Run(fmt.Sprintf("%v_for_fs_%v_and_%v", t.Name(), fsType, lockFunc.Name), func(t *testing.T) {
 				defer goleak.VerifyNone(t)
 				fs := NewTestFs(t, fsType)
@@ -496,8 +496,8 @@ func TestLockConcurrentSafeguard(t *testing.T) {
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			t.Run(fmt.Sprintf("%v_for_fs_%v_and_%v", t.Name(), fsType, lockFunc.Name), func(t *testing.T) {
 				defer goleak.VerifyNone(t)
 				fs := NewTestFs(t, fsType)
@@ -569,8 +569,8 @@ func TestLockWithConcurrentAccess(t *testing.T) {
 	}
 	for i := range lockFuncs {
 		lockFunc := lockFuncs[i]
-		for j := range FileSystemTypes {
-			fsType := FileSystemTypes[j]
+		for j := range GeneralPurposeTestFileSystemTypes {
+			fsType := GeneralPurposeTestFileSystemTypes[j]
 			// FIXME it was noticed that there could be some race conditions happening in the in-memory file system when dealing with concurrency
 			// see https://github.com/spf13/afero/issues/298
 			if fsType != InMemoryFS {

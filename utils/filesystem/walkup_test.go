@@ -20,7 +20,7 @@ import (
 )
 
 func TestWalkUp(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup")
@@ -39,7 +39,7 @@ func TestWalkUp(t *testing.T) {
 }
 
 func TestWalkUp_RelativeStart(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			if fsType == OsBasePathFS {
@@ -95,7 +95,7 @@ func TestWalkUpLexicallyStopsAtProjectWithoutRequiringDirectories(t *testing.T) 
 }
 
 func TestWalkUp_StopEarly(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-stop")
@@ -115,7 +115,7 @@ func TestWalkUp_StopEarly(t *testing.T) {
 }
 
 func TestWalkUpWithExclusionPatterns(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-exclusion")
@@ -136,7 +136,7 @@ func TestWalkUpWithExclusionPatterns(t *testing.T) {
 }
 
 func TestWalkUpWithExclusionPatterns_ExcludedStartStillWalksAncestors(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-exclusion-start")
@@ -156,7 +156,7 @@ func TestWalkUpWithExclusionPatterns_ExcludedStartStillWalksAncestors(t *testing
 }
 
 func TestWalkUp_CallbackError(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-error")
@@ -176,7 +176,7 @@ func TestWalkUp_CallbackError(t *testing.T) {
 }
 
 func TestWalkUp_InvalidStart(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-invalid")
@@ -198,7 +198,7 @@ func TestWalkUp_InvalidStart(t *testing.T) {
 }
 
 func TestWalkUp_ContextErrors(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("cancelled_before_start_for_fs_%v", fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-cancel")
@@ -252,7 +252,7 @@ func TestWalkUp_ContextErrors(t *testing.T) {
 
 func TestWalkUp_SymlinkTraversalIsLexical(t *testing.T) {
 	printWarningOnWindows(t)
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "walkup-symlink")
@@ -290,7 +290,7 @@ func TestWalkUp_WindowsUNCTraversalHelper(t *testing.T) {
 }
 
 func TestFindUp(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup")
@@ -330,7 +330,7 @@ func TestFindUp(t *testing.T) {
 }
 
 func TestFindUp_NotFound(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup-missing")
@@ -344,7 +344,7 @@ func TestFindUp_NotFound(t *testing.T) {
 }
 
 func TestFindUp_InvalidPattern(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup-invalid")
@@ -364,7 +364,7 @@ func TestFindUp_InvalidPattern(t *testing.T) {
 }
 
 func TestFindUp_InvalidStart(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup-start")
@@ -376,7 +376,7 @@ func TestFindUp_InvalidStart(t *testing.T) {
 }
 
 func TestFindUp_ContextErrors(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("cancelled_for_fs_%v", fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup-cancel")
@@ -422,7 +422,7 @@ func TestFindUp_PermissionErrors(t *testing.T) {
 
 func TestFindUp_SymlinkTraversalIsLexical(t *testing.T) {
 	printWarningOnWindows(t)
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fmt.Sprintf("%v_for_fs_%v", t.Name(), fsType), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			root := createWalkUpTestRoot(t, fs, "findup-symlink")

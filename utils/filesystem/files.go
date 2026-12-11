@@ -73,6 +73,7 @@ type VFS struct {
 	fsType        FilesystemType
 	pathSeparator rune
 	pathConverter func(path string) string
+	tempDirectory string
 }
 
 // NewVirtualFileSystem returns a virtual filesystem similarly to NewCloseableVirtualFileSystem
@@ -102,12 +103,16 @@ func NewCloseableVirtualFileSystemWithPathSeparator(vfs afero.Fs, fsType Filesys
 	} else {
 		resourceInUseByFs = resource.NewCloseableResource(resourceInUse, resourceInUseDescription)
 	}
+	return newVirtualFileSystem(vfs, fsType, resourceInUseByFs, pathConverter, pathSeparator)
+}
+
+func newVirtualFileSystem(vfs afero.Fs, fsType FilesystemType, resourceInUse resource.ICloseableResource, pathConverter func(path string) string, pathSeparator rune) *VFS {
 	// In the case of an OS filesystem, it may not be possible to change the path separator (e.g. `\` on linux) and therefore, it needs to be overridden.
 	if fsType == StandardFS {
 		pathSeparator = platform.PathSeparator
 	}
 	return &VFS{
-		resourceInUse: resourceInUseByFs,
+		resourceInUse: resourceInUse,
 		vfs:           vfs,
 		fsType:        fsType,
 		pathSeparator: pathSeparator,
@@ -143,6 +148,9 @@ func TempDirectory() string {
 	return globalFileSystem.TempDirectory()
 }
 func (fs *VFS) TempDirectory() string {
+	if reflection.IsNotEmpty(fs.tempDirectory) {
+		return fs.tempDirectory
+	}
 	return afero.GetTempDir(fs.vfs, "")
 }
 
@@ -412,6 +420,9 @@ func (fs *VFS) TempDir(dir string, prefix string) (name string, err error) {
 	if err != nil {
 		return
 	}
+	if reflection.IsEmpty(dir) {
+		dir = fs.tempDirectory
+	}
 	name, err = afero.TempDir(fs.vfs, dir, prefix)
 	err = ConvertFileSystemError(err)
 	return
@@ -431,6 +442,9 @@ func (fs *VFS) TempFile(dir string, prefix string) (f File, err error) {
 	err = fs.checkWhetherUnderlyingResourceIsClosed()
 	if err != nil {
 		return
+	}
+	if reflection.IsEmpty(dir) {
+		dir = fs.tempDirectory
 	}
 	file, err := afero.TempFile(fs.vfs, dir, prefix)
 	err = ConvertFileSystemError(err)

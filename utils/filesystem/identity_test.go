@@ -13,7 +13,7 @@ import (
 )
 
 func TestSameFile(t *testing.T) {
-	for _, fsType := range FileSystemTypes {
+	for _, fsType := range GeneralPurposeTestFileSystemTypes {
 		t.Run(fsType.String(), func(t *testing.T) {
 			fs := NewTestFs(t, fsType)
 			base := createWalkUpTestRoot(t, fs, "file-identity")
