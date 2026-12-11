@@ -160,6 +160,7 @@ func ConvertFileSystemError(err error) error {
 	case commonerrors.Any(err, ErrChownNotImplemented, ErrLinkNotImplemented):
 		return commonerrors.WrapError(commonerrors.ErrNotImplemented, err, "")
 	case commonerrors.Any(err, io.ErrUnexpectedEOF):
+		// Do not add io.EOF as it is used to read files
 		return commonerrors.WrapError(commonerrors.ErrEOF, err, "")
 	case isNotSupportedError(err) || commonerrors.Any(err, afero.ErrNoSymlink, afero.ErrNoReadlink) || commonerrors.CorrespondTo(err, "not supported"):
 		return commonerrors.WrapError(commonerrors.ErrUnsupported, err, "")
