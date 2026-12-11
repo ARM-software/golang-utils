@@ -5,20 +5,21 @@ package filesystem
 import (
 	"fmt"
 	"regexp"
+	"slices"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
-func ExcludeFiles(files []string, regexes []*regexp.Regexp) (cleansedList []string, err error) {
-	cleansedList = []string{}
-	for i := range files {
-		f := files[i]
-		if !IsPathExcluded(f, regexes...) {
-			cleansedList = append(cleansedList, f)
-		}
+func ExcludeFiles(files []string, regexes []*regexp.Regexp) ([]string, error) {
+	cleansed := collection.Filter(files, func(file string) bool {
+		return !IsPathExcluded(file, regexes...)
+	})
+	if cleansed == nil {
+		return []string{}, nil
 	}
-	return
+	return cleansed, nil
 }
 
 func NewExclusionRegexList(pathSeparator rune, exclusionPatterns ...string) ([]*regexp.Regexp, error) {
@@ -50,12 +51,9 @@ func IsPathExcludedFromPatterns(path string, pathSeparator rune, exclusionPatter
 }
 
 func IsPathExcluded(path string, exclusionPatterns ...*regexp.Regexp) bool {
-	for i := range exclusionPatterns {
-		if exclusionPatterns[i].MatchString(path) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(exclusionPatterns, func(pattern *regexp.Regexp) bool {
+		return pattern.MatchString(path)
+	})
 }
 
 // ExcludeAll excludes files

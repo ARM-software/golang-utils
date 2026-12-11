@@ -1302,6 +1302,20 @@ func (mr *MockFSMockRecorder) DiskUsage(name any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiskUsage", reflect.TypeOf((*MockFS)(nil).DiskUsage), name)
 }
 
+// Equal mocks base method.
+func (m *MockFS) Equal(other filesystem.FS) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Equal", other)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// Equal indicates an expected call of Equal.
+func (mr *MockFSMockRecorder) Equal(other any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Equal", reflect.TypeOf((*MockFS)(nil).Equal), other)
+}
+
 // ExcludeAll mocks base method.
 func (m *MockFS) ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error) {
 	m.ctrl.T.Helper()
@@ -1415,6 +1429,21 @@ func (mr *MockFSMockRecorder) FindAll(dir any, extensions ...any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{dir}, extensions...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindAll", reflect.TypeOf((*MockFS)(nil).FindAll), varargs...)
+}
+
+// FindUp mocks base method.
+func (m *MockFS) FindUp(ctx context.Context, start, pattern string) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindUp", ctx, start, pattern)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// FindUp indicates an expected call of FindUp.
+func (mr *MockFSMockRecorder) FindUp(ctx, start, pattern any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindUp", reflect.TypeOf((*MockFS)(nil).FindUp), ctx, start, pattern)
 }
 
 // GarbageCollect mocks base method.
@@ -2355,6 +2384,39 @@ func (mr *MockFSMockRecorder) Walk(root, fn any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Walk", reflect.TypeOf((*MockFS)(nil).Walk), root, fn)
 }
 
+// WalkUp mocks base method.
+func (m *MockFS) WalkUp(ctx context.Context, start string, fn func(string) (bool, error)) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WalkUp", ctx, start, fn)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkUp indicates an expected call of WalkUp.
+func (mr *MockFSMockRecorder) WalkUp(ctx, start, fn any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkUp", reflect.TypeOf((*MockFS)(nil).WalkUp), ctx, start, fn)
+}
+
+// WalkUpWithExclusionPatterns mocks base method.
+func (m *MockFS) WalkUpWithExclusionPatterns(ctx context.Context, start string, fn func(string) (bool, error), exclusionPatterns ...string) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, start, fn}
+	for _, a := range exclusionPatterns {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkUpWithExclusionPatterns", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkUpWithExclusionPatterns indicates an expected call of WalkUpWithExclusionPatterns.
+func (mr *MockFSMockRecorder) WalkUpWithExclusionPatterns(ctx, start, fn any, exclusionPatterns ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, start, fn}, exclusionPatterns...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkUpWithExclusionPatterns", reflect.TypeOf((*MockFS)(nil).WalkUpWithExclusionPatterns), varargs...)
+}
+
 // WalkWithContext mocks base method.
 func (m *MockFS) WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error {
 	m.ctrl.T.Helper()
@@ -2386,6 +2448,25 @@ func (mr *MockFSMockRecorder) WalkWithContextAndExclusionPatterns(ctx, root, fn 
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, root, fn}, exclusionPatterns...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithContextAndExclusionPatterns", reflect.TypeOf((*MockFS)(nil).WalkWithContextAndExclusionPatterns), varargs...)
+}
+
+// WalkWithOptions mocks base method.
+func (m *MockFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...filesystem.WalkOption) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, root, fn}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkWithOptions", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkWithOptions indicates an expected call of WalkWithOptions.
+func (mr *MockFSMockRecorder) WalkWithOptions(ctx, root, fn any, options ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, root, fn}, options...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithOptions", reflect.TypeOf((*MockFS)(nil).WalkWithOptions), varargs...)
 }
 
 // WriteFile mocks base method.
@@ -2877,6 +2958,20 @@ func (mr *MockICloseableFSMockRecorder) DiskUsage(name any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiskUsage", reflect.TypeOf((*MockICloseableFS)(nil).DiskUsage), name)
 }
 
+// Equal mocks base method.
+func (m *MockICloseableFS) Equal(other filesystem.FS) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Equal", other)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// Equal indicates an expected call of Equal.
+func (mr *MockICloseableFSMockRecorder) Equal(other any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Equal", reflect.TypeOf((*MockICloseableFS)(nil).Equal), other)
+}
+
 // ExcludeAll mocks base method.
 func (m *MockICloseableFS) ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error) {
 	m.ctrl.T.Helper()
@@ -2990,6 +3085,21 @@ func (mr *MockICloseableFSMockRecorder) FindAll(dir any, extensions ...any) *gom
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{dir}, extensions...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindAll", reflect.TypeOf((*MockICloseableFS)(nil).FindAll), varargs...)
+}
+
+// FindUp mocks base method.
+func (m *MockICloseableFS) FindUp(ctx context.Context, start, pattern string) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindUp", ctx, start, pattern)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// FindUp indicates an expected call of FindUp.
+func (mr *MockICloseableFSMockRecorder) FindUp(ctx, start, pattern any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindUp", reflect.TypeOf((*MockICloseableFS)(nil).FindUp), ctx, start, pattern)
 }
 
 // GarbageCollect mocks base method.
@@ -3930,6 +4040,39 @@ func (mr *MockICloseableFSMockRecorder) Walk(root, fn any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Walk", reflect.TypeOf((*MockICloseableFS)(nil).Walk), root, fn)
 }
 
+// WalkUp mocks base method.
+func (m *MockICloseableFS) WalkUp(ctx context.Context, start string, fn func(string) (bool, error)) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WalkUp", ctx, start, fn)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkUp indicates an expected call of WalkUp.
+func (mr *MockICloseableFSMockRecorder) WalkUp(ctx, start, fn any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkUp", reflect.TypeOf((*MockICloseableFS)(nil).WalkUp), ctx, start, fn)
+}
+
+// WalkUpWithExclusionPatterns mocks base method.
+func (m *MockICloseableFS) WalkUpWithExclusionPatterns(ctx context.Context, start string, fn func(string) (bool, error), exclusionPatterns ...string) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, start, fn}
+	for _, a := range exclusionPatterns {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkUpWithExclusionPatterns", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkUpWithExclusionPatterns indicates an expected call of WalkUpWithExclusionPatterns.
+func (mr *MockICloseableFSMockRecorder) WalkUpWithExclusionPatterns(ctx, start, fn any, exclusionPatterns ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, start, fn}, exclusionPatterns...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkUpWithExclusionPatterns", reflect.TypeOf((*MockICloseableFS)(nil).WalkUpWithExclusionPatterns), varargs...)
+}
+
 // WalkWithContext mocks base method.
 func (m *MockICloseableFS) WalkWithContext(ctx context.Context, root string, fn filepath.WalkFunc) error {
 	m.ctrl.T.Helper()
@@ -3961,6 +4104,25 @@ func (mr *MockICloseableFSMockRecorder) WalkWithContextAndExclusionPatterns(ctx,
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, root, fn}, exclusionPatterns...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithContextAndExclusionPatterns", reflect.TypeOf((*MockICloseableFS)(nil).WalkWithContextAndExclusionPatterns), varargs...)
+}
+
+// WalkWithOptions mocks base method.
+func (m *MockICloseableFS) WalkWithOptions(ctx context.Context, root string, fn filepath.WalkFunc, options ...filesystem.WalkOption) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, root, fn}
+	for _, a := range options {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "WalkWithOptions", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WalkWithOptions indicates an expected call of WalkWithOptions.
+func (mr *MockICloseableFSMockRecorder) WalkWithOptions(ctx, root, fn any, options ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, root, fn}, options...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WalkWithOptions", reflect.TypeOf((*MockICloseableFS)(nil).WalkWithOptions), varargs...)
 }
 
 // WriteFile mocks base method.
