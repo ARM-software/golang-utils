@@ -24,7 +24,7 @@ func TestConvertFileSystemError(t *testing.T) {
 }
 
 func TestConvertFileSystemIOErrors(t *testing.T) {
-	require.Equal(t, io.EOF, ConvertFileSystemError(io.EOF))
+	require.ErrorIs(t, ConvertFileSystemError(io.EOF), io.EOF)
 	for _, test := range []struct {
 		input error
 		want  error
