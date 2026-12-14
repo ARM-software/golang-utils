@@ -24,7 +24,16 @@ type Format struct {
 	Start string
 
 	// End defines the ending delimiter of the front matter, such as `---`.
+	// A BOM directly before the closing delimiter is allowed.
 	End string
+
+	// AllowLeadingWhitespaceBeforeEnd permits an indented closing delimiter.
+	// By default, the closing delimiter must start in column one.
+	AllowLeadingWhitespaceBeforeEnd bool
+
+	// DisallowTrailingWhitespaceAfterEnd requires the closing delimiter to be
+	// followed immediately by a line ending or EOF. Trailing whitespace is allowed by default.
+	DisallowTrailingWhitespaceAfterEnd bool
 
 	// IncludeDelimitersWhenUnmarshalling specifies whether the returned front matter content should
 	// include the start and end delimiters.
