@@ -51,6 +51,65 @@ func TestParseTOMLFrontMatter(t *testing.T) {
 	assert.Equal(t, "title = \"Test\"\ncount = 2\n", string(content))
 }
 
+func TestParseIndentedFenceInMetadata(t *testing.T) {
+	t.Parallel()
+
+	p, err := NewParserWithFormatOptions(WithStart("+++"), WithEnd("+++"))
+	require.NoError(t, err)
+
+	content, err := p.Extract(context.Background(), strings.NewReader("+++\nvalue = \"\"\"\n  +++\n\"\"\"\n+++\nbody"))
+	require.NoError(t, err)
+	assert.Equal(t, "value = \"\"\"\n  +++\n\"\"\"\n", string(content))
+}
+
+func TestParseClosingDelimiterWhitespace(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		name                       string
+		allowLeadingWhitespace     bool
+		disallowTrailingWhitespace bool
+		input                      string
+		metadata                   string
+	}{
+		{
+			name:                   "leading and trailing whitespace allowed",
+			allowLeadingWhitespace: true,
+			input:                  "<<<\nvalue\n\t>>> \t\nbody",
+			metadata:               "value\n",
+		},
+		{
+			name:                       "trailing whitespace disallowed with CRLF",
+			disallowTrailingWhitespace: true,
+			input:                      "<<<\r\nvalue\r\n>>> \t\r\n\t>>>\r\n>>>\r\nbody",
+			metadata:                   "value\r\n>>> \t\r\n\t>>>\r\n",
+		},
+		{
+			name:                       "only leading whitespace allowed",
+			allowLeadingWhitespace:     true,
+			disallowTrailingWhitespace: true,
+			input:                      "<<<\nvalue\n\t>>> \n\t>>>",
+			metadata:                   "value\n\t>>> \n",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			p, err := NewParser(&Format{
+				Start:                              "<<<",
+				End:                                ">>>",
+				AllowLeadingWhitespaceBeforeEnd:    test.allowLeadingWhitespace,
+				DisallowTrailingWhitespaceAfterEnd: test.disallowTrailingWhitespace,
+			})
+			require.NoError(t, err)
+
+			content, err := p.Extract(context.Background(), strings.NewReader(test.input))
+			require.NoError(t, err)
+			assert.Equal(t, test.metadata, string(content))
+		})
+	}
+}
+
 func TestParseJSONFrontMatterWithDelimiters(t *testing.T) {
 	p, err := NewParserWithFormatOptions(
 		WithStart("{"),
