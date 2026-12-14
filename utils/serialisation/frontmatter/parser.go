@@ -155,7 +155,7 @@ func (e *extractor) detect() (candidates []*candidateFormat, found bool, err err
 		read := e.read
 
 		rawLine, err := e.readLine()
-		line := trimLinePrefix(rawLine)
+		line := trimLine(rawLine)
 
 		if commonerrors.Ignore(err, commonerrors.ErrEOF) != nil || commonerrors.Any(err, io.ErrUnexpectedEOF) {
 			return nil, false, err
@@ -229,7 +229,7 @@ func (e *extractor) skipLeadingHTMLComment(line string) (bool, error) {
 		if commonerrors.Ignore(err, commonerrors.ErrEOF) != nil || commonerrors.Any(err, io.ErrUnexpectedEOF) {
 			return false, err
 		}
-		if strings.HasSuffix(nextLine, "-->") {
+		if strings.HasSuffix(trimLine(nextLine), "-->") {
 			return true, nil
 		}
 		if err != nil {
@@ -282,7 +282,7 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 			return 0, 0, false, nextErr
 		}
 
-		if trimLinePrefix(nextLine) != "" {
+		if trimLine(nextLine) != "" {
 			if nextEOF {
 				return 0, 0, false, nil
 			}
@@ -302,20 +302,24 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 }
 
 func matchingEndCandidates(candidates []*candidateFormat, line string) []*candidateFormat {
-	closingLine := strings.TrimLeft(line, utf8BOM)
+	withoutTrailingWhitespace := strings.TrimRightFunc(line, unicode.IsSpace)
 	return collection.Filter(candidates, func(candidate *candidateFormat) bool {
 		format := candidate.format
-		if format.Start == "{" && format.End == "}" {
-			// JSON permits whitespace before the closing brace.
-			return trimLinePrefix(line) == format.End
+		closingLine := line
+		if !format.DisallowTrailingWhitespaceAfterEnd {
+			closingLine = withoutTrailingWhitespace
 		}
 
-		return closingLine == format.End
+		if format.AllowLeadingWhitespaceBeforeEnd {
+			closingLine = strings.TrimLeftFunc(closingLine, unicode.IsSpace)
+		}
+
+		return strings.TrimLeft(closingLine, utf8BOM) == format.End
 	})
 }
 
-func trimLinePrefix(line string) string {
-	return strings.TrimLeft(strings.TrimLeftFunc(line, unicode.IsSpace), utf8BOM)
+func trimLine(line string) string {
+	return strings.TrimLeft(strings.TrimSpace(line), utf8BOM)
 }
 
 func (e *extractor) readLine() (line string, err error) {
@@ -338,6 +342,11 @@ func (e *extractor) readLine() (line string, err error) {
 		return
 	}
 
-	line = string(bytes.TrimRightFunc(lineB, unicode.IsSpace))
+	lineBytes, hasLineEnding := bytes.CutSuffix(lineB, []byte("\n"))
+	if hasLineEnding {
+		lineBytes = bytes.TrimSuffix(lineBytes, []byte("\r"))
+	}
+
+	line = string(lineBytes)
 	return
 }

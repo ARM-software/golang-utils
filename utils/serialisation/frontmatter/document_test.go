@@ -53,7 +53,13 @@ func TestDocumentParser(t *testing.T) {
 	t.Run("JSON lookahead", func(t *testing.T) {
 		t.Parallel()
 
-		p, err := NewDocumentParser(NewFormat(WithStart("{"), WithEnd("}"), IncludeDelimitersWhenUnmarshalling(), WithRequiresNewLine()))
+		p, err := NewDocumentParser(&Format{
+			Start:                              "{",
+			End:                                "}",
+			AllowLeadingWhitespaceBeforeEnd:    true,
+			RequiresNewLine:                    true,
+			IncludeDelimitersWhenUnmarshalling: true,
+		})
 		require.NoError(t, err)
 
 		metadata, content, err := p.Extract(context.Background(), strings.NewReader("{\nvalue\n}\nnot blank\n}\n \t\r\nBody"))
