@@ -302,7 +302,7 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 }
 
 func matchingEndCandidates(candidates []*candidateFormat, line string) []*candidateFormat {
-	withoutTrailingWhitespace := strings.TrimRightFunc(line, unicode.IsSpace)
+	withoutTrailingWhitespace := trimLineSuffix(line)
 	return collection.Filter(candidates, func(candidate *candidateFormat) bool {
 		format := candidate.format
 		closingLine := line
@@ -319,7 +319,12 @@ func matchingEndCandidates(candidates []*candidateFormat, line string) []*candid
 }
 
 func trimLine(line string) string {
-	return strings.TrimLeft(strings.TrimSpace(line), utf8BOM)
+	line = strings.TrimLeftFunc(line, unicode.IsSpace)
+	return strings.TrimLeft(trimLineSuffix(line), utf8BOM)
+}
+
+func trimLineSuffix(line string) string {
+	return strings.TrimRightFunc(line, unicode.IsSpace)
 }
 
 func (e *extractor) readLine() (line string, err error) {

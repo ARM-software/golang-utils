@@ -21,6 +21,7 @@ func TestExtractDocument(t *testing.T) {
 	}{
 		{"Hugo lookahead", "{\n\"title\": \"Test\"\n}\n\nBody  text\n", "{\n\"title\": \"Test\"\n}\n", "\nBody  text\n"},
 		{"Hugo indented closing brace", "{\n  \"title\": \"Test\"\n  }\n\nBody", "{\n  \"title\": \"Test\"\n  }\n", "\nBody"},
+		{"Hugo whitespace around braces", " \t{ \t\n  \"title\": \"Test\"\n \t} \t\n\nBody", " \t{ \t\n  \"title\": \"Test\"\n \t} \t\n", "\nBody"},
 		{"Hexo", ";;;\n{\"title\": \"Test\"}\n;;;\nBody", "{\"title\": \"Test\"}\n", "Body"},
 		{"tagged", "---json\n{\"title\": \"Test\"}\n---\nBody", "{\"title\": \"Test\"}\n", "Body"},
 		{"preamble and CRLF", "\xef\xbb\xbf<!-- intro -->\r\n{\r\n}\r\n\r\nBody\r\n", "{\r\n}\r\n", "\xef\xbb\xbf<!-- intro -->\r\n\r\nBody\r\n"},
