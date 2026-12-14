@@ -9,6 +9,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"unicode"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
@@ -153,7 +154,8 @@ func (e *extractor) detect() (candidates []*candidateFormat, found bool, err err
 	for {
 		read := e.read
 
-		line, err := e.readLine()
+		rawLine, err := e.readLine()
+		line := trimLinePrefix(rawLine)
 
 		if commonerrors.Ignore(err, commonerrors.ErrEOF) != nil || commonerrors.Any(err, io.ErrUnexpectedEOF) {
 			return nil, false, err
@@ -280,7 +282,7 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 			return 0, 0, false, nextErr
 		}
 
-		if nextLine != "" {
+		if trimLinePrefix(nextLine) != "" {
 			if nextEOF {
 				return 0, 0, false, nil
 			}
@@ -300,9 +302,20 @@ func (e *extractor) capture(candidates []*candidateFormat) (start int, end int, 
 }
 
 func matchingEndCandidates(candidates []*candidateFormat, line string) []*candidateFormat {
+	closingLine := strings.TrimLeft(line, utf8BOM)
 	return collection.Filter(candidates, func(candidate *candidateFormat) bool {
-		return candidate.format.End == line
+		format := candidate.format
+		if format.Start == "{" && format.End == "}" {
+			// JSON permits whitespace before the closing brace.
+			return trimLinePrefix(line) == format.End
+		}
+
+		return closingLine == format.End
 	})
+}
+
+func trimLinePrefix(line string) string {
+	return strings.TrimLeft(strings.TrimLeftFunc(line, unicode.IsSpace), utf8BOM)
 }
 
 func (e *extractor) readLine() (line string, err error) {
@@ -325,7 +338,6 @@ func (e *extractor) readLine() (line string, err error) {
 		return
 	}
 
-	line = string(bytes.TrimSpace(lineB))
-	line = strings.TrimLeft(line, utf8BOM)
+	line = string(bytes.TrimRightFunc(lineB, unicode.IsSpace))
 	return
 }

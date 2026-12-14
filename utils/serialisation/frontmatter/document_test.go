@@ -33,6 +33,7 @@ func TestDocumentParser(t *testing.T) {
 		{name: "empty parts", input: "---\n---"},
 		{name: "BOM", input: "\xef\xbb\xbf---\ntitle: Test\n---\nBody", metadata: "title: Test\n", content: "\xef\xbb\xbfBody"},
 		{name: "indented repeated BOM", input: " \t\xef\xbb\xbf\xef\xbb\xbf---\ntitle: Test\n---\nBody", metadata: "title: Test\n", content: "\xef\xbb\xbf\xef\xbb\xbfBody"},
+		{name: "BOM before closing fence", input: "---\ntitle: Test\n\xef\xbb\xbf---\nBody", metadata: "title: Test\n", content: "Body"},
 		{name: "preamble", input: "\xef\xbb\xbf\n \t\n<!-- intro -->\n---\ntitle: Test\n---\nBody", metadata: "title: Test\n", content: "\xef\xbb\xbf\n \t\n<!-- intro -->\nBody"},
 		{name: "shared opening fence", input: "---\ntitle: Test\n...\nBody", metadata: "title: Test\n", content: "Body"},
 	} {
@@ -59,6 +60,11 @@ func TestDocumentParser(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "{\nvalue\n}\nnot blank\n}\n", string(metadata))
 		assert.Equal(t, " \t\r\nBody", string(content))
+
+		metadata, content, err = p.Extract(context.Background(), strings.NewReader("{\n  \"title\": \"Test\"\n  }\n\nBody"))
+		require.NoError(t, err)
+		assert.Equal(t, "{\n  \"title\": \"Test\"\n  }\n", string(metadata))
+		assert.Equal(t, "\nBody", string(content))
 
 		p, err = NewDocumentParser(NewFormat(WithStart("{"), WithEnd("}"), WithRequiresNewLine()))
 		require.NoError(t, err)

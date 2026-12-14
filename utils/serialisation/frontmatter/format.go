@@ -24,6 +24,8 @@ type Format struct {
 	Start string
 
 	// End defines the ending delimiter of the front matter, such as `---`.
+	// Closing fences must start in column one, allowing a preceding BOM and
+	// trailing whitespace. Brace-delimited JSON may have an indented closing brace.
 	End string
 
 	// IncludeDelimitersWhenUnmarshalling specifies whether the returned front matter content should

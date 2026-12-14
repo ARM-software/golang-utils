@@ -45,6 +45,35 @@ func TestExtractDocument(t *testing.T) {
 	errortest.AssertError(t, err, commonerrors.ErrNotFound)
 }
 
+func TestExtractDocumentWithIndentedFenceInScalar(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		name, opening, metadata, closing string
+	}{
+		{"literal scalar with separator", "---\n", "description: |\n  before\n  ---\n  after\n", "---\n"},
+		{"literal scalar with document end", "---\r\n", "description: |\r\n  ...\r\n  ---\r\n  after\r\n", "... \t\r\n"},
+		{"folded scalar with tagged opener", "---yaml\n", "description: >\n  ---\n  after\n", "---\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			input := strings.NewReader(strings.Join([]string{test.opening, test.metadata, test.closing, "Body"}, ""))
+			metadata, body, err := ExtractDocument(context.Background(), input)
+			require.NoError(t, err)
+			assert.Equal(t, test.metadata, string(metadata))
+			assert.Equal(t, "Body", string(body))
+		})
+	}
+
+	t.Run("missing closing fence", func(t *testing.T) {
+		t.Parallel()
+
+		_, _, err := ExtractDocument(context.Background(), strings.NewReader("---\ndescription: |\n  ---"))
+		errortest.AssertError(t, err, commonerrors.ErrNotFound)
+	})
+}
+
 func TestExtractContent(t *testing.T) {
 	const input = "<!-- intro -->\n---\ntitle: [invalid\n---\n\r\n Body\r\n"
 	body, err := ExtractContent(context.Background(), strings.NewReader(input),

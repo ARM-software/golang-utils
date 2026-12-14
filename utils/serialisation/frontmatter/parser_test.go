@@ -51,6 +51,17 @@ func TestParseTOMLFrontMatter(t *testing.T) {
 	assert.Equal(t, "title = \"Test\"\ncount = 2\n", string(content))
 }
 
+func TestParseIndentedFenceInMetadata(t *testing.T) {
+	t.Parallel()
+
+	p, err := NewParserWithFormatOptions(WithStart("+++"), WithEnd("+++"))
+	require.NoError(t, err)
+
+	content, err := p.Extract(context.Background(), strings.NewReader("+++\nvalue = \"\"\"\n  +++\n\"\"\"\n+++\nbody"))
+	require.NoError(t, err)
+	assert.Equal(t, "value = \"\"\"\n  +++\n\"\"\"\n", string(content))
+}
+
 func TestParseJSONFrontMatterWithDelimiters(t *testing.T) {
 	p, err := NewParserWithFormatOptions(
 		WithStart("{"),
