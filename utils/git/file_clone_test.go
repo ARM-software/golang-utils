@@ -36,9 +36,7 @@ func TestCloneWithPathFilter(t *testing.T) {
 		fixture := newFileCloneFixture(t)
 		var progress bytes.Buffer
 		cfg := &GitActionConfig{URL: fixture.url, Reference: "master"}
-		options := WithPathFilter(func(name string) bool {
-			return strings.HasPrefix(name, "docs/") && strings.HasSuffix(name, ".md")
-		})
+		options := WithPathFilter("", "docs/**/lesson.md", "docs/overview.md")
 		options.Progress = &progress
 		checkout := filepath.Join(t.TempDir(), "checkout")
 
@@ -54,8 +52,8 @@ func TestCloneWithPathFilter(t *testing.T) {
 		assert.ErrorIs(t, cloned.Storer.HasEncodedObject(fixture.asset), plumbing.ErrObjectNotFound)
 		assert.ErrorIs(t, cloned.Storer.HasEncodedObject(fixture.olderCommit), plumbing.ErrObjectNotFound)
 		assert.NoFileExists(t, filepath.Join(checkout, "docs", "image.svg"))
-		for _, name := range []string{"overview.md", "lesson.md"} {
-			body, err := filesystem.ReadFile(filepath.Join(checkout, "docs", name))
+		for _, name := range []string{"overview.md", "examples/lesson.md"} {
+			body, err := filesystem.ReadFile(filepath.Join(checkout, "docs", filepath.FromSlash(name)))
 			require.NoError(t, err)
 			assert.Equal(t, "lesson text\n", string(body))
 		}
@@ -66,21 +64,22 @@ func TestCloneWithPathFilter(t *testing.T) {
 		assert.True(t, status.IsClean(), "%v", status)
 	})
 
-	t.Run("requires a path filter", func(t *testing.T) {
+	t.Run("rejects an invalid glob before cloning", func(t *testing.T) {
 		cfg := NewGitActionConfig("https://example.invalid/repository")
-		options := WithPathFilter(nil)
+		options := WithPathFilter("docs/**", "docs/**/[")
 		checkout := filepath.Join(t.TempDir(), "checkout")
 
 		err := NewCloneObject().CloneWithOptions(t.Context(), checkout, &cfg, options)
 
-		errortest.RequireError(t, err, commonerrors.ErrUndefined)
+		errortest.RequireError(t, err, commonerrors.ErrInvalid)
+		assert.ErrorContains(t, err, "docs/**/[")
 		assert.NoDirExists(t, checkout)
 	})
 
 	t.Run("cleans up an empty selection", func(t *testing.T) {
 		fixture := newFileCloneFixture(t)
 		cfg := &GitActionConfig{URL: fixture.url, Reference: "refs/heads/master"}
-		options := WithPathFilter(func(string) bool { return false })
+		options := WithPathFilter("other/**")
 		checkout := filepath.Join(t.TempDir(), "checkout")
 
 		err := NewCloneObject().CloneWithOptions(t.Context(), checkout, cfg, options)
@@ -92,7 +91,7 @@ func TestCloneWithPathFilter(t *testing.T) {
 	t.Run("preserves an existing destination", func(t *testing.T) {
 		fixture := newFileCloneFixture(t)
 		cfg := &GitActionConfig{URL: fixture.url, Reference: "master"}
-		options := WithPathFilter(func(string) bool { return true })
+		options := WithPathFilter("**")
 		checkout := t.TempDir()
 		original := filepath.Join(checkout, "original.txt")
 		require.NoError(t, filesystem.WriteFile(original, []byte("keep"), 0o600))
@@ -120,9 +119,9 @@ func newFileCloneFixture(t *testing.T) (fixture fileCloneFixture) {
 	worktree, err := parent.repo.Worktree()
 	require.NoError(t, err)
 	docs := filepath.Join(parent.directory, "docs")
-	require.NoError(t, filesystem.MkDir(docs))
-	for _, name := range []string{"overview.md", "lesson.md"} {
-		require.NoError(t, filesystem.WriteFile(filepath.Join(docs, name), []byte("lesson text\n"), 0o600))
+	require.NoError(t, filesystem.MkDir(filepath.Join(docs, "examples")))
+	for _, name := range []string{"overview.md", "examples/lesson.md"} {
+		require.NoError(t, filesystem.WriteFile(filepath.Join(docs, filepath.FromSlash(name)), []byte("lesson text\n"), 0o600))
 	}
 	require.NoError(t, filesystem.WriteFile(filepath.Join(docs, "image.svg"), []byte("unneeded image"), 0o600))
 	_, err = worktree.Add("docs")

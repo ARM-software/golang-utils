@@ -74,7 +74,7 @@ func cloneMatchingFiles(ctx context.Context, directory string, cfg ICloneConfig,
 		return
 	}
 
-	files, blobs, err := collectMatchingFiles(ctx, commit, *options.pathFilter)
+	files, blobs, err := collectMatchingFiles(ctx, commit, options.matchesPath)
 	if err != nil {
 		return
 	}

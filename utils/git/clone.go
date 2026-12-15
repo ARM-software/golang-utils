@@ -27,11 +27,10 @@ func (c *CloneObject) CloneWithOptions(ctx context.Context, directory string, cf
 		return
 	}
 
-	if options.pathFilter == nil {
+	if len(options.pathGlobs) == 0 {
 		return c.cloneRepository(ctx, directory, cfg, options.Progress)
 	}
-	if *options.pathFilter == nil {
-		err = commonerrors.UndefinedVariable("path filter")
+	if err = options.validatePathGlobs(); err != nil {
 		return
 	}
 

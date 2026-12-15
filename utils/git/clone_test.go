@@ -21,22 +21,34 @@ func TestCloneWithEmptyOptions(t *testing.T) {
 	fixture := newRevisionFixture(t)
 	_, err := fixture.repo.CreateTag("initial", fixture.initialCommit, nil)
 	require.NoError(t, err)
-	cfg := &GitActionConfig{URL: fixture.directory, Tags: git.AllTags, NoCheckout: true}
-	checkout := t.TempDir()
-	clone := NewCloneObject()
 
-	require.NoError(t, clone.CloneWithOptions(t.Context(), checkout, cfg, CloneOptions{}))
+	for _, test := range []struct {
+		name    string
+		options CloneOptions
+	}{
+		{name: "empty options"},
+		{name: "no globs", options: WithPathFilter()},
+		{name: "empty glob", options: WithPathFilter("")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			cfg := &GitActionConfig{URL: fixture.directory, Tags: git.AllTags, NoCheckout: true}
+			checkout := t.TempDir()
+			clone := NewCloneObject()
 
-	tracked := filepath.Join(checkout, "tracked.txt")
-	assert.NoFileExists(t, tracked)
-	revision, err := clone.ResolveReference(t.Context(), "initial")
-	require.NoError(t, err)
-	assert.Equal(t, fixture.initialCommit.String(), revision)
-	cfg.Reference = revision
-	require.NoError(t, clone.Checkout(cfg))
-	body, err := filesystem.ReadFile(tracked)
-	require.NoError(t, err)
-	assert.Equal(t, "first\n", string(body))
+			require.NoError(t, clone.CloneWithOptions(t.Context(), checkout, cfg, test.options))
+
+			tracked := filepath.Join(checkout, "tracked.txt")
+			assert.NoFileExists(t, tracked)
+			revision, err := clone.ResolveReference(t.Context(), "initial")
+			require.NoError(t, err)
+			assert.Equal(t, fixture.initialCommit.String(), revision)
+			cfg.Reference = revision
+			require.NoError(t, clone.Checkout(cfg))
+			body, err := filesystem.ReadFile(tracked)
+			require.NoError(t, err)
+			assert.Equal(t, "first\n", string(body))
+		})
+	}
 }
 
 func TestCloneInvalidConfiguration(t *testing.T) {

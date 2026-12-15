@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package git
 
-import "io"
+import (
+	"io"
+
+	"github.com/bmatcuk/doublestar/v4"
+
+	"github.com/ARM-software/golang-utils/utils/commonerrors"
+)
 
 var _ ICloneConfig = (*GitActionConfig)(nil)
 
@@ -11,11 +17,37 @@ type CloneOptions struct {
 	// Progress receives Git sideband progress when supported by the remote.
 	Progress io.Writer
 
-	pathFilter *func(string) bool
+	pathGlobs []string
 }
 
-// WithPathFilter includes regular files for which filter returns true.
-// The filter receives slash-separated paths relative to the repository root.
-func WithPathFilter(filter func(string) bool) CloneOptions {
-	return CloneOptions{pathFilter: &filter}
+// WithPathFilter includes regular files that match any supplied glob. Use
+// slash-separated paths relative to the repository root. A ** component
+// matches across directories. With no non-empty globs, CloneWithOptions
+// performs the ordinary clone.
+func WithPathFilter(globs ...string) (options CloneOptions) {
+	for _, glob := range globs {
+		if glob != "" {
+			options.pathGlobs = append(options.pathGlobs, glob)
+		}
+	}
+	return
+}
+
+func (o CloneOptions) validatePathGlobs() (err error) {
+	for _, glob := range o.pathGlobs {
+		if !doublestar.ValidatePattern(glob) {
+			err = commonerrors.Newf(commonerrors.ErrInvalid, "invalid Git path glob %q", glob)
+			return
+		}
+	}
+	return
+}
+
+func (o CloneOptions) matchesPath(name string) bool {
+	for _, glob := range o.pathGlobs {
+		if doublestar.MatchUnvalidated(glob, name) {
+			return true
+		}
+	}
+	return false
 }
