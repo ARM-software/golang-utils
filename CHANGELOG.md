@@ -14,6 +14,18 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.178.1 (2026-12-15)
+
+## Bugfixes
+
+- :bug: `frontmatter` Match closing delimiters at first column only to allow for indented delimiters in nested blocks (#20261214112822)
+- Dependency upgrade: codeql-action-4.39.6 (#20261214112206266140282)
+- Dependency upgrade: text-0.45.0 (#20261214112625636705438)
+- Dependency upgrade: crypto-0.61.0 (#20261214112633788511737)
+- Dependency upgrade: mod-0.44.0 (#20261214112651357559225)
+- Dependency upgrade: go_modules-c47913bfab (#20261214135615089948547)
+
+
 # 1.178.0 (2026-12-11)
 
 ## Features

@@ -12,24 +12,24 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/charset v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/config v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/diodes v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/encoding v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/hashing v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/keyring v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/maps v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/platform v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/reflection v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/resource v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safeio v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/serialisation v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/strings v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/validation v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/charset v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/config v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/diodes v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/hashing v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/keyring v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/maps v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/platform v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/reflection v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/resource v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/safeio v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/serialisation v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/strings v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/validation v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.178.1 // indirect
 	github.com/DeRuina/timberjack v1.4.11 // indirect
 	github.com/OneOfOne/xxhash v1.2.8 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
@@ -88,19 +88,19 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.178.0
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
-	github.com/ARM-software/golang-utils/utils/filesystem v1.178.0
-	github.com/ARM-software/golang-utils/utils/logs v1.178.0
-	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/logs/logstest v1.178.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.0
-	github.com/ARM-software/golang-utils/utils/safecast v1.178.0
-	github.com/ARM-software/golang-utils/utils/subprocess v1.178.0
-	github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/multiplication v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/size v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.178.1
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.1
+	github.com/ARM-software/golang-utils/utils/filesystem v1.178.1
+	github.com/ARM-software/golang-utils/utils/logs v1.178.1
+	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/logs/logstest v1.178.1
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.178.1
+	github.com/ARM-software/golang-utils/utils/safecast v1.178.1
+	github.com/ARM-software/golang-utils/utils/subprocess v1.178.1
+	github.com/ARM-software/golang-utils/utils/subprocess/command v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/units/size v1.178.1 // indirect
 	github.com/dmarkham/enumer v1.6.3 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
@@ -110,7 +110,7 @@ require (
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
-	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/tools v0.53.0 // indirect

@@ -23,10 +23,10 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
-	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.178.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
+	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.178.1
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
 
 replace github.com/ARM-software/golang-utils/utils/commonerrors => ../../commonerrors

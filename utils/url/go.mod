@@ -5,28 +5,28 @@ go 1.26.0
 require (
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/field v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.178.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.178.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.178.1 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
 	go.mongodb.org/mongo-driver v1.17.7 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.178.0
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.178.0
+	github.com/ARM-software/golang-utils/utils/collection v1.178.1
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.1
+	github.com/ARM-software/golang-utils/utils/reflection v1.178.1
 )
 
 replace github.com/ARM-software/golang-utils/utils/collection => ../collection
