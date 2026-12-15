@@ -2481,3 +2481,19 @@ func globToRegex(glob string) string {
 	glob = strings.ReplaceAll(glob, "*", ".*")
 	return "^" + glob + "$"
 }
+
+func TestMkDirExclusive(t *testing.T) {
+	t.Parallel()
+
+	directory := filepath.Join(t.TempDir(), "checkout")
+	require.NoError(t, MkDirExclusive(directory, 0o700))
+	assert.DirExists(t, directory)
+
+	err := MkDirExclusive(directory, 0o700)
+	errortest.RequireError(t, err, commonerrors.ErrExists)
+
+	missing := filepath.Join(directory, "missing")
+	err = MkDirExclusive(filepath.Join(missing, "nested"), 0o700)
+	errortest.RequireError(t, err, commonerrors.ErrNotFound)
+	assert.NoDirExists(t, missing)
+}

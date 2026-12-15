@@ -863,6 +863,14 @@ func (fs *VFS) MkDirAll(dir string, perm os.FileMode) (err error) {
 	return
 }
 
+// MkDirExclusive creates a directory on the host filesystem. Its parent must
+// exist, and an existing entry at dir causes an ErrExists error.
+func MkDirExclusive(dir string, perm os.FileMode) (err error) {
+	// FS.MkDir has mkdir -p semantics. The backend's Mkdir creates the
+	// directory atomically and reports if the destination is already taken.
+	return ConvertFileSystemError(NewExtendedOsFs().Mkdir(dir, perm))
+}
+
 // FindAll finds all the files with extensions
 func FindAll(dir string, extensions ...string) (files []string, err error) {
 	return globalFileSystem.FindAll(dir, extensions...)
