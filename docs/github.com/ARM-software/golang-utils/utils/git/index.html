@@ -35,6 +35,12 @@ SPDX-License-Identifier: Apache-2.0
 SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
 <h3 id="pkg-index">Index</h3>
 <ul>
   <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#CheckAccess">func CheckAccess(ctx context.Context, gitOptions *GitActionConfig) error</a></li>
@@ -46,9 +52,16 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#NewCloneObject">func NewCloneObject() *CloneObject</a></li>
           <li><a href="#CloneObject.Checkout">func (c *CloneObject) Checkout(gitOptions *GitActionConfig) (err error)</a></li>
           <li><a href="#CloneObject.Clone">func (c *CloneObject) Clone(ctx context.Context, path string, cfg *GitActionConfig) (err error)</a></li>
+          <li><a href="#CloneObject.CloneWithOptions">func (c *CloneObject) CloneWithOptions(ctx context.Context, directory string, cfg ICloneConfig, options CloneOptions) (err error)</a></li>
           <li><a href="#CloneObject.ResolveReference">func (c *CloneObject) ResolveReference(ctx context.Context, reference string) (revision string, err error)</a></li>
           <li><a href="#CloneObject.SetupLimits">func (c *CloneObject) SetupLimits(cfg ILimits) (err error)</a></li>
           <li><a href="#CloneObject.ValidateRepository">func (c *CloneObject) ValidateRepository(ctx context.Context) (err error)</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#CloneOptions">type CloneOptions</a>
+      <ul>
+          <li><a href="#WithPathFilter">func WithPathFilter(globs ...string) (options CloneOptions)</a></li>
           </ul>
       </li>
   <li>
@@ -74,7 +87,13 @@ SPDX-License-Identifier: Apache-2.0
           </ul>
       </li>
   <li>
+      <a href="#ICloneConfig">type ICloneConfig</a>
+      </li>
+  <li>
       <a href="#IGitActionConfig">type IGitActionConfig</a>
+      </li>
+  <li>
+      <a href="#IGitFetchConfig">type IGitFetchConfig</a>
       </li>
   <li>
       <a href="#ILimits">type ILimits</a>
@@ -155,7 +174,18 @@ Non-Git directories and valid unborn HEADs return nil.
   <h5 id="CloneObject.Clone">func (*CloneObject) Clone</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#CloneObject"><span class="nx">CloneObject</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Clone</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">cfg</span><span class="w"> </span><span class="o">*</span><a href="#GitActionConfig"><span class="nx">GitActionConfig</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <p>Clone without checkout or validation
+  <p>Clone fetches the repository using the standard go-git clone behaviour.
+<h5 id="CloneObject.CloneWithOptions">func (*CloneObject) CloneWithOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#CloneObject"><span class="nx">CloneObject</span></a><span class="p">)</span><span class="w"> </span><span class="nf">CloneWithOptions</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">directory</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">cfg</span><span class="w"> </span><a href="#ICloneConfig"><span class="nx">ICloneConfig</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><a href="#CloneOptions"><span class="nx">CloneOptions</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>CloneWithOptions clones a repository using cfg and the supplied options.
+With no path filter it uses the standard go-git clone behaviour, including
+the depth, tags, submodule and NoCheckout settings from cfg.
+<p>WithPathFilter checks out matching regular files from one branch into a new
+directory whose parent already exists. The remote must support shallow and
+filtered fetches and allow requests for reachable blob IDs. The reference
+defaults to remote HEAD and a zero depth fetches one commit. The checkout has
+a detached HEAD at that commit, which is available through ResolveReference.
 <h5 id="CloneObject.ResolveReference">func (*CloneObject) ResolveReference</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#CloneObject"><span class="nx">CloneObject</span></a><span class="p">)</span><span class="w"> </span><span class="nf">ResolveReference</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">reference</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">revision</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
@@ -170,6 +200,21 @@ If the resolution was successful then revision will always have a value.
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#CloneObject"><span class="nx">CloneObject</span></a><span class="p">)</span><span class="w"> </span><span class="nf">ValidateRepository</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <p>After cloning without checkout, valdiate the repository to check for git bombs
+<h4 id="CloneOptions">type CloneOptions</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">CloneOptions</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Progress receives Git sideband progress when supported by the remote.</span><span class="w">
+</span><span class="w">	</span><span id="CloneOptions.Progress"><span class="nx">Progress</span></span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#Writer"><span class="nx">Writer</span></a><span class="w">
+</span><span class="w">	</span><span class="c1">// contains filtered or unexported fields</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>CloneOptions configures progress and optional path filtering for CloneWithOptions.
+<h5 id="WithPathFilter">func WithPathFilter</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithPathFilter</span><span class="p">(</span><span class="nx">globs</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">options</span><span class="w"> </span><a href="#CloneOptions"><span class="nx">CloneOptions</span></a><span class="p">)</span></pre>
+  <p>WithPathFilter includes regular files that match any supplied glob. Use
+slash-separated paths relative to the repository root. A ** component
+matches across directories. With no non-empty globs, CloneWithOptions
+performs the ordinary clone.
 <h4 id="Entry">type Entry</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Entry</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
@@ -259,25 +304,41 @@ basic auth is returned (nil when no credentials are set).
 <h5 id="GitActionConfig.Validate">func (*GitActionConfig) Validate</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">c</span><span class="w"> </span><span class="o">*</span><a href="#GitActionConfig"><span class="nx">GitActionConfig</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
-  <h4 id="IGitActionConfig">type IGitActionConfig</h4>
+  <h4 id="ICloneConfig">type ICloneConfig</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ICloneConfig</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><a href="#IGitFetchConfig"><span class="nx">IGitFetchConfig</span></a><span class="w">
+</span><span class="w">	</span><span id="ICloneConfig.GetURL"><span class="nf">GetURL</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="w">	</span><span id="ICloneConfig.GetNoCheckout"><span class="nf">GetNoCheckout</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="ICloneConfig.GetRecursiveSubModules"><span class="nf">GetRecursiveSubModules</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
+</span><span class="w">	</span><span id="ICloneConfig.GetTags"><span class="nf">GetTags</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4"><span class="nx">git</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4#TagMode"><span class="nx">TagMode</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>ICloneConfig describes the remote source and clone settings for CloneWithOptions.
+<h4 id="IGitActionConfig">type IGitActionConfig</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">IGitActionConfig</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span><span class="w">	</span><a href="../config"><span class="nx">config</span></a><span class="p">.</span><a href="../config#IServiceConfiguration"><span class="nx">IServiceConfiguration</span></a><span class="w">
+</span><span class="w">	</span><a href="#IGitFetchConfig"><span class="nx">IGitFetchConfig</span></a><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetUrl"><span class="nf">GetUrl</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
 </span><span class="w">	</span><span class="c1">// GetAuth returns the HTTP basic-auth transport.AuthMethod.</span><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetAuth"><span class="nf">GetAuth</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport"><span class="nx">transport</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport#AuthMethod"><span class="nx">AuthMethod</span></a><span class="w">
 </span><span class="w">	</span><span class="c1">// GetSSHAuth returns the SSH transport.AuthMethod, or (nil, nil) when SSH is not configured.</span><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetSSHAuth"><span class="nf">GetSSHAuth</span></span><span class="p">()</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport"><span class="nx">transport</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport#AuthMethod"><span class="nx">AuthMethod</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span class="c1">// ResolveAuth returns whichever auth method is appropriate (SSH takes precedence over HTTP).</span><span class="w">
-</span><span class="w">	</span><span id="IGitActionConfig.ResolveAuth"><span class="nf">ResolveAuth</span></span><span class="p">()</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport"><span class="nx">transport</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport#AuthMethod"><span class="nx">AuthMethod</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
-</span><span class="w">	</span><span id="IGitActionConfig.GetDepth"><span class="nf">GetDepth</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="w">
-</span><span class="w">	</span><span id="IGitActionConfig.GetReference"><span class="nf">GetReference</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetRecursiveSubModules"><span class="nf">GetRecursiveSubModules</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4"><span class="nx">git</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4#SubmoduleRescursivity"><span class="nx">SubmoduleRescursivity</span></a><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetTags"><span class="nf">GetTags</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4"><span class="nx">git</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4#TagMode"><span class="nx">TagMode</span></a><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetCreate"><span class="nf">GetCreate</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="w">	</span><span id="IGitActionConfig.GetNoCheckout"><span class="nf">GetNoCheckout</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="w">
 </span><span class="p">}</span></pre>
-    <h4 id="ILimits">type ILimits</h4>
+    <h4 id="IGitFetchConfig">type IGitFetchConfig</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">IGitFetchConfig</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// ResolveAuth returns whichever auth method is appropriate (SSH takes precedence over HTTP).</span><span class="w">
+</span><span class="w">	</span><span id="IGitFetchConfig.ResolveAuth"><span class="nf">ResolveAuth</span></span><span class="p">()</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport"><span class="nx">transport</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-git/go-git/v5@v5.19.4/plumbing/transport#AuthMethod"><span class="nx">AuthMethod</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
+</span><span class="w">	</span><span id="IGitFetchConfig.GetDepth"><span class="nf">GetDepth</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="w">
+</span><span class="w">	</span><span id="IGitFetchConfig.GetReference"><span class="nf">GetReference</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>IGitFetchConfig contains the authentication, revision and depth used to fetch Git objects.
+<h4 id="ILimits">type ILimits</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">ILimits</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span><span class="w">	</span><a href="../config"><span class="nx">config</span></a><span class="p">.</span><a href="../config#IServiceConfiguration"><span class="nx">IServiceConfiguration</span></a><span class="w">

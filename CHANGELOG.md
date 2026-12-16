@@ -14,6 +14,13 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.179.0 (2026-12-16)
+
+## Features
+
+- :sparkles: Clone files matching a path filter from a single Git branch without downloading the rest of its file contents (#202612151602)
+
+
 # 1.178.1 (2026-12-15)
 
 ## Bugfixes
