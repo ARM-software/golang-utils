@@ -191,6 +191,9 @@ type FS interface {
 	MkDir(dir string) (err error)
 	// MkDirAll makes directory (equivalent to mkdir -p)
 	MkDirAll(dir string, perm os.FileMode) (err error)
+	// MkDirExclusive creates a single directory under an existing parent and
+	// returns ErrExists if an entry already occupies the destination.
+	MkDirExclusive(dir string, perm os.FileMode) error
 	// ExcludeAll returns the list without the path matching the exclusion patterns.
 	ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error)
 	// Glob returns the paths of all files matching pattern with support for "doublestar" (aka globstar: **) patterns.

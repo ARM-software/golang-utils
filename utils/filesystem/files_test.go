@@ -2497,3 +2497,39 @@ func TestMkDirExclusive(t *testing.T) {
 	errortest.RequireError(t, err, commonerrors.ErrNotFound)
 	assert.NoDirExists(t, missing)
 }
+
+func TestFSMkDirExclusive(t *testing.T) {
+	t.Parallel()
+
+	for _, fsType := range FileSystemTypes {
+		t.Run(fsType.String(), func(t *testing.T) {
+			t.Parallel()
+
+			fs := NewTestFs(t, fsType)
+			if fsType == ReadOnlyFS {
+				errortest.AssertError(t, fs.MkDirExclusive("checkout", 0o700), commonerrors.ErrConflict)
+				assert.False(t, fs.Exists("checkout"))
+				return
+			}
+
+			parent, err := fs.TempDirInTempDir("mkdir-exclusive-")
+			require.NoError(t, err)
+			t.Cleanup(func() { require.NoError(t, fs.Rm(parent)) })
+
+			directory := FilePathJoin(fs, parent, "checkout")
+			require.NoError(t, fs.MkDirExclusive(directory, 0o700))
+			info, err := fs.Stat(directory)
+			require.NoError(t, err)
+			assert.True(t, info.IsDir())
+			errortest.AssertError(t, fs.MkDirExclusive(directory, 0o700), commonerrors.ErrExists)
+
+			file := FilePathJoin(fs, directory, "file")
+			require.NoError(t, fs.WriteFile(file, []byte("keep"), 0o600))
+			errortest.AssertError(t, fs.MkDirExclusive(file, 0o700), commonerrors.ErrExists)
+
+			missing := FilePathJoin(fs, directory, "missing")
+			errortest.AssertError(t, fs.MkDirExclusive(FilePathJoin(fs, missing, "nested"), 0o700), commonerrors.ErrNotFound)
+			assert.False(t, fs.Exists(missing))
+		})
+	}
+}
