@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	mapset "github.com/deckarep/golang-set/v2"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/filemode"
@@ -153,18 +154,26 @@ func (r *fileCloneRemote) branch(ref string) (hash plumbing.Hash, err error) {
 		return *r.advertised.Head, nil
 	}
 
-	branch := plumbing.ReferenceName(ref)
-	if !strings.HasPrefix(ref, refPrefix) && !plumbing.IsHash(ref) {
-		branch = plumbing.NewBranchReferenceName(ref)
-	}
-	if err = branch.Validate(); err != nil || !branch.IsBranch() {
-		err = commonerrors.Newf(commonerrors.ErrInvalid, "expected a branch reference, got %q", ref)
+	branch, err := parseBranchReference(ref)
+	if err != nil {
 		return
 	}
 
 	hash, found := r.advertised.References[string(branch)]
 	if !found {
 		err = commonerrors.Newf(commonerrors.ErrNotFound, "branch %q is not advertised", ref)
+	}
+	return
+}
+
+func parseBranchReference(ref string) (branch plumbing.ReferenceName, err error) {
+	branch = plumbing.ReferenceName(ref)
+	if !strings.HasPrefix(ref, refPrefix) && !plumbing.IsHash(ref) {
+		branch = plumbing.NewBranchReferenceName(ref)
+	}
+
+	if err = branch.Validate(); err != nil || !branch.IsBranch() {
+		err = commonerrors.Newf(commonerrors.ErrInvalid, "expected a branch reference, got %q", ref)
 	}
 	return
 }
@@ -249,7 +258,7 @@ func collectMatchingFiles(ctx context.Context, commit *object.Commit, include fu
 
 	walker := object.NewTreeWalker(tree, true, nil)
 	defer walker.Close()
-	seen := make(map[plumbing.Hash]bool)
+	seen := mapset.NewThreadUnsafeSet[plumbing.Hash]()
 
 	for {
 		if err = parallelisation.DetermineContextError(ctx); err != nil {
@@ -273,8 +282,7 @@ func collectMatchingFiles(ctx context.Context, commit *object.Commit, include fu
 		}
 
 		files = append(files, name)
-		if !seen[entry.Hash] {
-			seen[entry.Hash] = true
+		if seen.Add(entry.Hash) {
 			hashes = append(hashes, entry.Hash)
 		}
 	}
@@ -319,15 +327,12 @@ func markOmittedFiles(repo *git.Repository, files []string) (err error) {
 		return
 	}
 
-	selected := make(map[string]bool, len(files))
-	for _, name := range files {
-		selected[name] = true
-	}
+	selected := mapset.NewThreadUnsafeSet(files...)
 
 	// SkipWorktree is stored in the extended flags added to index version 3.
 	idx.Version = max(idx.Version, 3)
 	for _, entry := range idx.Entries {
-		entry.SkipWorktree = !selected[entry.Name]
+		entry.SkipWorktree = !selected.Contains(entry.Name)
 	}
 	return repo.Storer.SetIndex(idx)
 }

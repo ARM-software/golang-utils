@@ -7,6 +7,7 @@ import (
 
 	"github.com/bmatcuk/doublestar/v4"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 )
 
@@ -25,11 +26,7 @@ type CloneOptions struct {
 // matches across directories. With no non-empty globs, CloneWithOptions
 // performs the ordinary clone.
 func WithPathFilter(globs ...string) (options CloneOptions) {
-	for _, glob := range globs {
-		if glob != "" {
-			options.pathGlobs = append(options.pathGlobs, glob)
-		}
-	}
+	options.pathGlobs = collection.Filter(globs, func(glob string) bool { return glob != "" })
 	return
 }
 
