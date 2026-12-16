@@ -863,6 +863,31 @@ func (fs *VFS) MkDirAll(dir string, perm os.FileMode) (err error) {
 	return
 }
 
+// MkDirExclusive creates a single directory on the default filesystem.
+// (so plain mkdir instead of mkdir -p behaviour)
+func MkDirExclusive(dir string, perm os.FileMode) error {
+	return globalFileSystem.MkDirExclusive(dir, perm)
+}
+
+func (fs *VFS) MkDirExclusive(dir string, perm os.FileMode) error {
+	if reflection.IsEmpty(dir) {
+		return commonerrors.UndefinedVariable("path")
+	}
+
+	// Some backends, including Afero's in-memory filesystem, create missing
+	// parents even with Mkdir.
+	parent := FilePathDir(fs, dir)
+	info, err := fs.Stat(parent)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return commonerrors.Newf(commonerrors.ErrConflict, "path [%v] is not a directory", parent)
+	}
+
+	return ConvertFileSystemError(fs.vfs.Mkdir(dir, perm))
+}
+
 // FindAll finds all the files with extensions
 func FindAll(dir string, extensions ...string) (files []string, err error) {
 	return globalFileSystem.FindAll(dir, extensions...)

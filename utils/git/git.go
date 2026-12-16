@@ -300,33 +300,9 @@ func NewCloneObject() *CloneObject {
 	return cloneObject
 }
 
-// Clone without checkout or validation
+// Clone fetches the repository using the standard go-git clone behaviour.
 func (c *CloneObject) Clone(ctx context.Context, path string, cfg *GitActionConfig) (err error) {
-	recursiveSubModules := git.NoRecurseSubmodules
-	if cfg.GetRecursiveSubModules() {
-		recursiveSubModules = git.DefaultSubmoduleRecursionDepth
-	}
-
-	auth, err := cfg.ResolveAuth()
-	if err != nil {
-		return
-	}
-
-	c.repo, err = git.PlainCloneContext(ctx, path, false, &git.CloneOptions{
-		NoCheckout:        cfg.GetNoCheckout(),
-		URL:               cfg.GetURL(),
-		Auth:              auth,
-		RemoteName:        "",
-		ReferenceName:     "",
-		SingleBranch:      false,
-		Depth:             cfg.GetDepth(),
-		RecurseSubmodules: recursiveSubModules,
-		Progress:          nil,
-		Tags:              cfg.GetTags(),
-		InsecureSkipTLS:   false,
-		CABundle:          nil,
-	})
-	return
+	return c.CloneWithOptions(ctx, path, cfg, CloneOptions{})
 }
 
 func (c *CloneObject) setNonTreeOnlyMode() (err error) {
