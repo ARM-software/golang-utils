@@ -864,6 +864,7 @@ func (fs *VFS) MkDirAll(dir string, perm os.FileMode) (err error) {
 }
 
 // MkDirExclusive creates a single directory on the default filesystem.
+// (so plain mkdir instead of mkdir -p behaviour)
 func MkDirExclusive(dir string, perm os.FileMode) error {
 	return globalFileSystem.MkDirExclusive(dir, perm)
 }
