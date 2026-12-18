@@ -109,6 +109,8 @@ published [CDS] tags.
    only the needed tools in that module's `tool` block.
 6. Update `.github/dependabot.yml` so the new `go.mod` directory is covered.
 7. Ensure CI still discovers the module from `go.work`.
+8. Normally add a [companion skill](skills.md) explaining when to use the
+   module, or extend an existing skill that covers the same task.
 
 If the module root would otherwise contain no Go source file, add a small `doc.go` so Go tooling can still address the module cleanly.
 

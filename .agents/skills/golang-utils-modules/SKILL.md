@@ -11,6 +11,9 @@ metadata:
 
 # Choose the owning module
 
+For a new module, follow `golang-utils-new-module` for setup and the
+companion skill that explains when callers should use it.
+
 1. Find the nearest `go.mod` above the code. Search `utils/` for an existing
    contract, implementation and tests before adding an abstraction. Put a
    reusable extension in the module that owns the behaviour.
