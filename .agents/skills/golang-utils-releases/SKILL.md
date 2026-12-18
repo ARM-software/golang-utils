@@ -22,8 +22,19 @@ with `go get module@version`, tidy, and review direct and indirect changes.
 Check the Go version, tool requirements and the selected versions in other
 consumers. Test both the isolated module and the workspace.
 
-Use the news categories and filename convention in `CONTRIBUTING.md`. Describe
-the consumer-visible effect, including migration steps for changed behaviour.
+Add at least one single-line news file under `changes/` per pull request.
+Follow the categories and filename convention in the
+[news file guide](https://github.com/ARM-software/golang-utils/blob/master/CONTRIBUTING.md#news-files).
+Prefer an emoji shortcode followed by the bracketed module name in backticks
+and the change's impact on users. For example:
+
+```text
+:bug: `[subprocess]` Fixed a start-up race that could cause a process to start twice.
+```
+
+Use the action name or repository area when no Go module applies. Include
+migration steps where needed.
+
 Keep edit-time local replacements separate from published version requirements.
 Review `.github/workflows/release.yml` before changing release automation;
 do not create tags as part of a routine library edit.

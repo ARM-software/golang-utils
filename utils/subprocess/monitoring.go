@@ -79,11 +79,13 @@ func (s *subprocessMonitoring) ProcessContext() context.Context {
 }
 
 func (s *subprocessMonitoring) runProcessMonitoring(stopProcess func() error) {
-	go func(m *subprocessMonitoring, stop func() error) {
-		m.monitoringOn.Store(true)
-		<-s.ProcessContext().Done()
-		m.CancelSubprocess()
-		_ = stop()
-		m.monitoringOn.Store(false)
-	}(s, stopProcess)
+	// Start and Stop consult IsOn immediately, before the watcher may have run.
+	done := s.ProcessContext().Done()
+	s.monitoringOn.Store(true)
+	go func() {
+		<-done
+		s.CancelSubprocess()
+		_ = stopProcess()
+		s.monitoringOn.Store(false)
+	}()
 }
