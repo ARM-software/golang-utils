@@ -1,6 +1,10 @@
 name: Test Go modules and merge coverage
 description: Run gotestsum per module, combine coverage reports, upload artifacts, and publish JUnit test results.
 inputs:
+  max-parallel:
+    description: Concurrent module processes (auto uses available CPUs, 1 runs sequentially).
+    required: false
+    default: auto
   build-tags:
     description: Go build tags for every test invocation.
     required: false
@@ -57,6 +61,11 @@ runs:
         set -euo pipefail
         cd "$GITHUB_WORKSPACE"
         if [[ -z "$MODULES" ]]; then echo 'No Go modules supplied or detected' >&2; exit 1; fi
+        # Reject ambiguous report names before any concurrent writers start.
+        awk 'BEGIN { seen["combined"]=1 } NF {
+          sub(/^\.\//, ""); gsub(/\//, "__"); if ($0 == ".") $0="root"
+          if (seen[tolower($0)]++) { print "Conflicting report name: " $0; exit 1 }
+        }' <<< "$MODULES"
         mkdir -p artifacts/junit artifacts/coverage
         rm -f artifacts/junit/*.xml artifacts/coverage/*.out artifacts/module-tests.tsv artifacts/module-results.tsv artifacts/combined-coverage.txt
         : > artifacts/module-tests.tsv
@@ -66,6 +75,7 @@ runs:
       continue-on-error: true
       shell: bash
       env:
+        MAX_PARALLEL: ${{ inputs.max-parallel }}
         GOPROXY: 'https://proxy.golang.org|direct'
         MODULES: ${{ inputs.modules || steps.detect.outputs.modules }}
         BUILD_TAGS: ${{ inputs.build-tags }}
@@ -75,53 +85,7 @@ runs:
         TEST_GOARCH: ${{ inputs.go-arch }}
         ENABLE_RACE: ${{ inputs.race }}
       run: |
-        set -euo pipefail
-        cd "$GITHUB_WORKSPACE"
-        artifacts="$PWD/artifacts"
-        results="$artifacts/module-tests.tsv"
-        failed=0
-        race_arg=''
-        if [[ "$ENABLE_RACE" == 'true' ]]; then
-          race_arg='-race'
-        fi
-        while IFS= read -r module; do
-          [[ -n "$module" ]] || continue
-          echo "test $module"
-          key="${module#./}"
-          key="${key//\//__}"
-          if [[ "$key" == . ]]; then key=root; fi
-          junit="$artifacts/junit/$key.xml"
-          profile="$artifacts/coverage/$key.out"
-          generation='not requested'
-          lint='not requested'
-          if [[ -n "$GENERATION_RESULTS" ]]; then
-            generation=missing
-            if [[ -f "$GENERATION_RESULTS" ]]; then
-              generation="$(awk -F '\t' -v module="$module" '$1 == module { print $2; exit }' "$GENERATION_RESULTS")"
-              if [[ -z "$generation" ]]; then generation=missing; fi
-            fi
-          fi
-          if [[ -n "$LINT_RESULTS" ]]; then
-            lint=missing
-            if [[ -f "$LINT_RESULTS" ]]; then
-              lint="$(awk -F '\t' -v module="$module" '$1 == module { print $2; exit }' "$LINT_RESULTS")"
-              if [[ -z "$lint" ]]; then lint=missing; fi
-            fi
-          fi
-          if [[ "$generation" == fail || "$generation" == skipped || "$generation" == missing || "$lint" == fail || "$lint" == skipped || "$lint" == missing ]]; then failed=1; fi
-          test=pass
-          if [[ "$generation" == fail || "$generation" == skipped || "$generation" == missing ]]; then
-            test=skipped
-          else
-            if ! (cd "$module" && if [[ -n "$TEST_GOOS" ]]; then export GOOS="$TEST_GOOS"; fi; if [[ -n "$TEST_GOARCH" ]]; then export GOARCH="$TEST_GOARCH"; fi; gotestsum --format standard-verbose --junitfile "$junit" -- $race_arg -covermode=atomic -coverprofile "$profile" -tags "$BUILD_TAGS" -timeout 30m ./...); then
-              test=fail
-              failed=1
-            fi
-            if [[ ! -f "$junit" ]]; then failed=1; fi
-          fi
-          printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$module" "$generation" "$lint" "$test" "$key.xml" "$key.out" >> "$results"
-        done <<< "$MODULES"
-        exit "$failed"
+        bash "$GITHUB_ACTION_PATH/../run-go-modules/run.sh" "$GITHUB_ACTION_PATH/test.sh" artifacts/module-tests.tsv
     - name: Measure module coverage
       id: measure
       if: ${{ always() && steps.prepare.outcome == 'success' }}

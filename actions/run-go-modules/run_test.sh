@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+set -euo pipefail
+
+action=$(cd "$(dirname "$0")" && pwd)
+test_worker="$action/../test-go-modules/test.sh"
+workspace=$(mktemp -d)
+trap 'rm -rf "$workspace"' EXIT
+cd "$workspace"
+export GITHUB_WORKSPACE="$PWD" PATH="$PWD/bin:$PATH"
+export MODULES=$'./first\n./second module\n./third\n./skip'
+export GO_MODULE_TASK=lint BUILD_TAGS=integration SKIP_RESULTS_FILE=generate.tsv
+mkdir bin first 'second module' third skip
+printf '%s\tpass\n' ./first './second module' ./third > generate.tsv
+printf './skip\tfail\n' >> generate.tsv
+
+# Hold the first worker until the second has failed and the third has started.
+# This requires overlapping work and forces completion out of input order.
+cat > bin/golangci-lint <<'EOF'
+#!/usr/bin/env bash
+set -eu
+[[ " $* " == *' --allow-parallel-runners '* ]]
+case "${PWD##*/}" in
+  first)
+    for ((i=0; i<200; i++)); do
+      if [[ -f ../third/started ]]; then exit 0; fi
+      sleep 0.05
+    done
+    exit 1 ;;
+  'second module') touch failed; exit 1 ;;
+  third) [[ -f '../second module/failed' ]]; touch started ;;
+  *) exit 1 ;;
+esac
+EOF
+chmod +x bin/golangci-lint
+printf '#!/usr/bin/env bash\necho 2\n' > bin/nproc
+chmod +x bin/nproc
+
+if MAX_PARALLEL=auto bash "$action/run.sh" "$action/task.sh" results.tsv > log; then
+  echo 'Expected the failed module to fail the action' >&2
+  exit 1
+fi
+grep -q 'up to 2 concurrent processes' log
+printf './first\tpass\n./second module\tfail\n./third\tpass\n./skip\tskipped\n' | diff - results.tsv
+
+printf '#!/usr/bin/env bash\n[[ " $* " != *" --allow-parallel-runners "* ]]\n' > bin/golangci-lint
+export MODULES=$'./first\n./third'
+MAX_PARALLEL=1 bash "$action/run.sh" "$action/task.sh" sequential.tsv
+printf './first\tpass\n./third\tpass\n' | diff - sequential.tsv
+for invalid in 0 -1 abc; do
+  if MAX_PARALLEL="$invalid" bash "$action/run.sh" "$action/task.sh" ''; then
+    echo "Unexpectedly accepted max-parallel=$invalid" >&2
+    exit 1
+  fi
+done
+
+# A lint failure must not suppress tests. A generation failure must.
+cat > bin/gotestsum <<'EOF'
+#!/usr/bin/env bash
+set -eu
+[[ "$PWD" != */skip ]]
+while (( $# )); do
+  case "$1" in
+    --junitfile) touch "$2" ;;
+    -coverprofile) printf 'mode: atomic\n' > "$2" ;;
+  esac
+  shift
+done
+EOF
+chmod +x bin/gotestsum
+mkdir -p artifacts/junit artifacts/coverage
+export MODULES=$'./second module\n./skip\n./third'
+export GENERATION_RESULTS=generate.tsv LINT_RESULTS=results.tsv
+export TEST_GOOS='' TEST_GOARCH='' ENABLE_RACE=false
+if MAX_PARALLEL=2 bash "$action/run.sh" "$test_worker" tests.tsv; then
+  echo 'Expected failed prerequisites to fail verification' >&2
+  exit 1
+fi
+printf './second module\tpass\tfail\tpass\n./skip\tfail\tskipped\tskipped\n./third\tpass\tpass\tpass\n' | diff - <(cut -f1-4 tests.tsv)
+[[ -f 'artifacts/junit/second module.xml' && -f artifacts/coverage/third.out ]]

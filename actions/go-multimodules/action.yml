@@ -1,6 +1,10 @@
 name: Go multimodules
 description: Discover, generate, lint, build and test every Go module with reusable actions and combined coverage.
 inputs:
+  max-parallel:
+    description: Concurrent module processes (auto uses available CPUs). Verification always generates sequentially.
+    required: false
+    default: auto
   task:
     description: 'list, build, download, analyze, generate, lint, or verify'
     required: false
@@ -39,6 +43,7 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: ${{ inputs.task }}
+        max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
     - name: Generate action in every module
@@ -47,6 +52,7 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: generate
+        max-parallel: '1'
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         results-file: artifacts/generate.tsv
@@ -56,6 +62,7 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: lint
+        max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         results-file: artifacts/lint.tsv
@@ -64,6 +71,7 @@ runs:
       if: ${{ always() && inputs.task == 'verify' }}
       uses: $/actions/test-go-modules
       with:
+        max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         generation-results: artifacts/generate.tsv

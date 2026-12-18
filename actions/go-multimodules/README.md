@@ -22,6 +22,12 @@ PR comment for the parsed JUnit results.
 Applicable tasks use the `integration` build tag by default; callers can
 override it with `build-tags`.
 
+`max-parallel` defaults to `auto` (one module process per available logical
+CPU). Set a positive integer to limit concurrency, or `1` to run sequentially.
+`verify` always generates sequentially to protect shared outputs, then runs
+lint and test as separate parallel stages. A standalone `generate` task
+honours `max-parallel` like the other tasks.
+
 Callers must check out the repository, set up Go, and install
 `gotestsum` and `golangci-lint` when running `verify`. The
 [`setup-gotestsum`](../setup-gotestsum/README.md) action and official

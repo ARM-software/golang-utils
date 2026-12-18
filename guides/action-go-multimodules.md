@@ -30,6 +30,24 @@ The top-level action composes `detect-go-modules`, `run-go-modules` (for
 generation and lint), and `test-go-modules` (for JUnit and merged coverage).
 Use it for the complete pipeline, or call any of its components on their own.
 
+## Control module concurrency
+
+`go-multimodules`, `run-go-modules` and `test-go-modules` accept
+`max-parallel`. The default, `auto`, runs up to one module per available
+logical CPU, capped at the number of modules. Set a positive integer to
+override it. Go and the linter can also run work in parallel within each
+module, so reduce this limit on memory-constrained runners.
+
+For example, use `max-parallel: '2'` alongside `task: verify` to generate
+sequentially, lint two modules at a time, then test two at a time. Each stage
+waits for all workers and merges their logs and results in input order.
+Failures do not cancel independent modules. The final report includes available
+JUnit and coverage data even when some tests fail.
+
+Use `max-parallel: '1'` for tasks that share mutable files or resources.
+In particular, standalone `task: generate` runs in parallel by default,
+whereas `verify` explicitly serialises generation.
+
 ## Call it from another repository
 
 Use a repository-qualified reference in the other repository's workflow. Pin

@@ -13,10 +13,15 @@ It can be used without the top-level `go-multimodules` action.
 | Input | Required | Description |
 | --- | --- | --- |
 | `build-tags` | No | Go test build tags; defaults to `integration`. |
+| `max-parallel` | No | Concurrent module processes. `auto` (default) uses the available logical CPU count; `1` runs sequentially. |
 | `modules` | No | Newline-delimited module directories from `detect-go-modules`; omit to discover all. |
 | `generation-results` | No | Repository-relative TSV from a preceding `run-go-modules` generate task. Failed generation skips that module's tests. |
 | `lint-results` | No | Repository-relative TSV from a preceding lint task, for the summary. |
 | `artifact-prefix` | No | Prefix for JUnit and coverage artifact names. |
+
+Each process writes its own JUnit and coverage files. The action waits for
+all workers and merges their results in module order before publishing.
+Set `max-parallel: '1'` if tests share exclusive resources such as fixed ports.
 
 Tests run with `-tags integration` by default. The `combined-coverage` output
 contains the overall statement-coverage percentage. A test failure causes the
