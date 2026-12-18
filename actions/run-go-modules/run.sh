@@ -31,9 +31,14 @@ done <<< "$MODULES"
 if (( count == 0 )); then echo 'No Go modules supplied or detected' >&2; exit 1; fi
 if (( ${#MAX_PARALLEL} > ${#count} || MAX_PARALLEL > count )); then MAX_PARALLEL=$count; fi
 export MAX_PARALLEL
-if (( MAX_PARALLEL > 1 )) && [[ -z "${GOMAXPROCS:-}" ]]; then
-  # Avoid giving every concurrent Go process the entire runner's CPU budget.
+if [[ "${WORKER_GOMAXPROCS:-}" == auto ]]; then
   export GOMAXPROCS=$(( cpus > MAX_PARALLEL ? cpus / MAX_PARALLEL : 1 ))
+elif [[ -n "${WORKER_GOMAXPROCS:-}" ]]; then
+  if [[ ! "$WORKER_GOMAXPROCS" =~ ^[1-9][0-9]*$ ]]; then
+    echo 'gomaxprocs must be empty, auto or a positive integer' >&2
+    exit 2
+  fi
+  export GOMAXPROCS="$WORKER_GOMAXPROCS"
 fi
 echo "Running $GO_MODULE_TASK across $count modules (workers: $MAX_PARALLEL, GOMAXPROCS: ${GOMAXPROCS:-default})"
 

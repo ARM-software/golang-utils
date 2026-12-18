@@ -45,11 +45,21 @@ waits for all workers and merges their logs and results in input order.
 Failures do not cancel independent modules. The final report includes available
 JUnit and coverage data even when some tests fail.
 
-For concurrent execution, the runner sets `GOMAXPROCS` to the available
-logical CPU count divided by the number of workers, rounded down to at least
-one. An explicit `GOMAXPROCS` takes precedence. Parallel lint uses the same
-value for `--concurrency`. For example, two workers on four CPUs get two
-Go execution slots each.
+Module concurrency and Go runtime concurrency are independent. All three
+actions leave `GOMAXPROCS` unchanged by default, so an existing environment
+setting or Go's runtime default applies. The optional `gomaxprocs` input
+overrides that setting. Supply a positive integer or use `auto` to divide
+the available logical CPU count by the number of workers, rounded down to
+at least one. Parallel lint also uses the resolved input for `--concurrency`.
+
+For example, to test four modules concurrently with one Go execution slot
+per process, set these inputs on `test-go-modules`:
+
+```yaml
+with:
+  max-parallel: '4'
+  gomaxprocs: '1'
+```
 
 The log shows each module starting and finishing in real time, including
 its status and elapsed seconds. Compare the total stage time and the five

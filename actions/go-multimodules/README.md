@@ -30,6 +30,10 @@ Its default, `auto`, uses one module per available logical CPU except for
 standalone lint, which uses one module at a time. Set `1` for sequential
 execution. Each stage reports live progress and its five slowest modules.
 
+`gomaxprocs` is optional. Omit it to preserve the environment and Go runtime
+defaults, set `auto` to divide CPUs between workers, or set a positive integer
+such as `'1'` to limit each Go process across the selected stages.
+
 Callers must check out the repository, set up Go, and install
 `gotestsum` and `golangci-lint` when running `verify`. The
 [`setup-gotestsum`](../setup-gotestsum/README.md) action and official

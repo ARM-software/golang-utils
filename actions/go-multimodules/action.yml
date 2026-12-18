@@ -1,6 +1,10 @@
 name: Go multimodules
 description: Discover, generate, lint, build and test every Go module with reusable actions and combined coverage.
 inputs:
+  gomaxprocs:
+    description: Go execution slots per worker. Omit to inherit, use auto to share CPUs or supply a positive integer.
+    required: false
+    default: ''
   max-parallel:
     description: Module processes for tests during verification or for standalone tasks. Auto uses available CPUs except for lint.
     required: false
@@ -47,6 +51,7 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: ${{ inputs.task }}
+        gomaxprocs: ${{ inputs.gomaxprocs }}
         max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
@@ -63,6 +68,7 @@ runs:
         GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: generate
+        gomaxprocs: ${{ inputs.gomaxprocs }}
         max-parallel: '1'
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
@@ -75,6 +81,7 @@ runs:
         GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: lint
+        gomaxprocs: ${{ inputs.gomaxprocs }}
         max-parallel: ${{ inputs.lint-max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
@@ -87,6 +94,7 @@ runs:
         GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         max-parallel: ${{ inputs.max-parallel }}
+        gomaxprocs: ${{ inputs.gomaxprocs }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         generation-results: artifacts/generate.tsv

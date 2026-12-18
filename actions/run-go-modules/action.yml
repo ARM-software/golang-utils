@@ -1,6 +1,10 @@
 name: Run a command in Go modules
 description: Build, download, analyze, generate, or lint every discovered Go module.
 inputs:
+  gomaxprocs:
+    description: Go execution slots per worker. Omit to inherit, use auto to share CPUs or supply a positive integer.
+    required: false
+    default: ''
   max-parallel:
     description: Concurrent module processes (auto uses one for lint and the available CPU count for other tasks).
     required: false
@@ -58,6 +62,7 @@ runs:
       shell: bash
       env:
         MAX_PARALLEL: ${{ inputs.max-parallel }}
+        WORKER_GOMAXPROCS: ${{ inputs.gomaxprocs }}
         GOPROXY: 'https://proxy.golang.org|direct'
         MODULES: ${{ inputs.modules || steps.detect.outputs.modules }}
         GO_MODULE_TASK: ${{ inputs.task }}

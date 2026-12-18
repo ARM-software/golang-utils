@@ -12,7 +12,7 @@ trap 'rm -rf "$workspace"' EXIT
 cd "$workspace"
 export GITHUB_WORKSPACE="$PWD" PATH="$PWD/bin:$PATH"
 export GITHUB_STEP_SUMMARY="$PWD/summary"
-unset GOMAXPROCS
+unset GOMAXPROCS WORKER_GOMAXPROCS
 export MODULES=$'./first\n./second module\n./third\n./skip'
 export GO_MODULE_TASK=lint BUILD_TAGS=integration SKIP_RESULTS_FILE=generate.tsv
 mkdir bin first 'second module' third skip
@@ -41,7 +41,7 @@ chmod +x bin/golangci-lint
 printf '#!/usr/bin/env bash\necho 4\n' > bin/nproc
 chmod +x bin/nproc
 
-if MAX_PARALLEL=2 bash "$action/run.sh" "$action/task.sh" results.tsv > log; then
+if WORKER_GOMAXPROCS=auto MAX_PARALLEL=2 bash "$action/run.sh" "$action/task.sh" results.tsv > log; then
   echo 'Expected the failed module to fail the action' >&2
   exit 1
 fi
@@ -58,8 +58,15 @@ MAX_PARALLEL=auto bash "$action/run.sh" "$action/task.sh" sequential.tsv > seque
 grep -Fq 'workers: 1, GOMAXPROCS: default' sequential.log
 GOMAXPROCS=3 MAX_PARALLEL=1 bash "$action/run.sh" "$action/task.sh" '' > override.log
 grep -Fq 'workers: 1, GOMAXPROCS: 3' override.log
+printf '#!/usr/bin/env bash\n[[ "$GOMAXPROCS" == 1 ]]\n' > bin/go
+chmod +x bin/go
+GOMAXPROCS=3 WORKER_GOMAXPROCS=1 MAX_PARALLEL=2 GO_MODULE_TASK=build bash "$action/run.sh" "$action/task.sh" ''
 printf './first\tpass\n./third\tpass\n' | diff - sequential.tsv
 for invalid in 0 -1 abc; do
+  if WORKER_GOMAXPROCS="$invalid" MAX_PARALLEL=2 bash "$action/run.sh" "$action/task.sh" ''; then
+    echo "Unexpectedly accepted gomaxprocs=$invalid" >&2
+    exit 1
+  fi
   if MAX_PARALLEL="$invalid" bash "$action/run.sh" "$action/task.sh" ''; then
     echo "Unexpectedly accepted max-parallel=$invalid" >&2
     exit 1
@@ -70,7 +77,7 @@ done
 cat > bin/gotestsum <<'EOF'
 #!/usr/bin/env bash
 set -eu
-[[ "$PWD" != */skip ]]
+[[ "$PWD" != */skip && -z "${GOMAXPROCS:-}" ]]
 while (( $# )); do
   case "$1" in
     --junitfile) touch "$2" ;;
@@ -88,7 +95,7 @@ if GO_MODULE_TASK=test MAX_PARALLEL=auto bash "$action/run.sh" "$test_worker" te
   echo 'Expected failed prerequisites to fail verification' >&2
   exit 1
 fi
-grep -Fxq 'Running test across 3 modules (workers: 3, GOMAXPROCS: 1)' test.log
+grep -Fxq 'Running test across 3 modules (workers: 3, GOMAXPROCS: default)' test.log
 grep -Fq 'Finished test ./third: pass' test.log
 printf 'Test results\n' | diff - "$GITHUB_STEP_SUMMARY"
 grep -Fq '### lint:' timings

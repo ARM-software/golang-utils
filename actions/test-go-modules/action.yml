@@ -1,6 +1,10 @@
 name: Test Go modules and merge coverage
 description: Run gotestsum per module, combine coverage reports, upload artifacts, and publish JUnit test results.
 inputs:
+  gomaxprocs:
+    description: Go execution slots per worker. Omit to inherit, use auto to share CPUs or supply a positive integer.
+    required: false
+    default: ''
   max-parallel:
     description: Concurrent module processes (auto uses available CPUs, 1 runs sequentially).
     required: false
@@ -76,6 +80,7 @@ runs:
       shell: bash
       env:
         MAX_PARALLEL: ${{ inputs.max-parallel }}
+        WORKER_GOMAXPROCS: ${{ inputs.gomaxprocs }}
         GO_MODULE_TASK: test
         GOPROXY: 'https://proxy.golang.org|direct'
         MODULES: ${{ inputs.modules || steps.detect.outputs.modules }}

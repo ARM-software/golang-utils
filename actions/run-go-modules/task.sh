@@ -26,7 +26,10 @@ run_task() {
     generate) go generate -tags "$BUILD_TAGS" ./... ;;
     lint)
       set --
-      if (( MAX_PARALLEL > 1 )); then set -- --allow-parallel-runners --concurrency "$GOMAXPROCS"; fi
+      if (( MAX_PARALLEL > 1 )); then
+        set -- --allow-parallel-runners
+        if [[ -n "${WORKER_GOMAXPROCS:-}" ]]; then set -- "$@" --concurrency "$GOMAXPROCS"; fi
+      fi
       golangci-lint run ./... --build-tags "$BUILD_TAGS" --verbose \
         --output.text.print-issued-lines --output.text.print-linter-name \
         --output.tab.colors --max-issues-per-linter 0 --max-same-issues 0 "$@" ;;
