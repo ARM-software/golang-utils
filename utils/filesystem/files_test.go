@@ -552,7 +552,7 @@ func TestConvertPaths(t *testing.T) {
 			defer func() { _ = fs.Rm(tmpDir) }()
 
 			// create a directory for the test
-			tree := GenerateTestFileTree(t, fs, tmpDir, "", false, time.Now(), time.Now())
+			tree := generateFixtureTree(t, fs, tmpDir, time.Now())
 			relTree, err := fs.ConvertToRelativePath(tmpDir, tree...)
 			require.NoError(t, err)
 			absTree, err := fs.ConvertToAbsolutePath(tmpDir, relTree...)
@@ -945,7 +945,7 @@ func TestWalk(t *testing.T) {
 			_ = fs.Rm(testDir)
 
 			// create a directory for the test
-			tree := GenerateTestFileTree(t, fs, testDir, "", false, time.Now(), time.Now())
+			tree := generateFixtureTree(t, fs, testDir, time.Now())
 			tree = append(tree, testDir) // Walk requires root too
 
 			var walkList []string
@@ -979,7 +979,7 @@ func TestWalkWithExclusions(t *testing.T) {
 			_ = fs.Rm(testDir)
 
 			// create a directory for the test
-			tree := GenerateTestFileTree(t, fs, testDir, "", false, time.Now(), time.Now())
+			tree := generateFixtureTree(t, fs, testDir, time.Now())
 			tree = append(tree, testDir) // Walk requires root too
 
 			exclusionPatterns := ".*test2.*"
@@ -1584,7 +1584,7 @@ func TestCopyTreeWithExistingDestination(t *testing.T) {
 			err = fs.MkDir(dest)
 			require.NoError(t, err)
 
-			srcFileList := GenerateTestFileTree(t, fs, src, "", false, time.Now(), time.Now())
+			srcFileList := generateFixtureTree(t, fs, src, time.Now())
 			srcFileList, err = fs.ConvertToRelativePath(tmpDir, srcFileList...)
 			require.NoError(t, err)
 
@@ -1618,7 +1618,7 @@ func TestCopyTreeWithMissingDestination(t *testing.T) {
 			src := filepath.Join(tmpDir, srcFolderName)
 			dest := filepath.Join(tmpDir, "dest")
 
-			srcFileList := GenerateTestFileTree(t, fs, src, "", false, time.Now(), time.Now())
+			srcFileList := generateFixtureTree(t, fs, src, time.Now())
 			srcFileList, err = fs.ConvertToRelativePath(src, srcFileList...)
 			require.NoError(t, err)
 

@@ -24,28 +24,43 @@ import (
 // require the usual writable filesystem operations, without view-specific restrictions.
 var GeneralPurposeTestFileSystemTypes = []FilesystemType{StandardFS, InMemoryFS, OsBasePathFS}
 
-// GenerateTestFileTree generates a file tree for testing purposes and returns a list of all the files and filesystem items created.
-// testDir corresponds to the folder where the tree is created
-// basePath corresponds to the base path for symlinks
-// fileModTime, fileAccessTime are for specifying created files ch times
+// GenerateTestFileTree creates two directory levels under testDir and returns the
+// paths of the generated entries. Each parent has one to ten children, excluding
+// optional links. basePath anchors link targets. fileModTime and fileAccessTime
+// set the modification and access times of the generated entries.
+// Use [GenerateTestFileTreeWithOptions] to bound the size of the fixture.
 func GenerateTestFileTree(t *testing.T, fs FS, testDir, basePath string, withLinks bool, fileModTime time.Time, fileAccessTime time.Time) []string {
 	t.Helper()
+	return GenerateTestFileTreeWithOptions(t, fs, testDir, basePath, withLinks, fileModTime, fileAccessTime)
+}
+
+// GenerateTestFileTreeWithOptions returns the paths in a random tree under testDir.
+// Each of the two directory levels and each leaf's file count are sampled independently.
+// Counts default to 1 to 10 inclusive. Later options override earlier ones.
+// Optional symbolic links are additional entries relative to basePath.
+func GenerateTestFileTreeWithOptions(t *testing.T, fs FS, testDir, basePath string, withLinks bool, fileModTime, fileAccessTime time.Time, options ...TestFileTreeOption) []string {
+	t.Helper()
+	cfg := testFileTreeOptions{directories: treeRange{1, 10}, files: treeRange{1, 10}}
+	for _, option := range options {
+		require.NotNil(t, option)
+		option(&cfg)
+	}
+	for _, bounds := range []treeRange{cfg.directories, cfg.files} {
+		require.Positive(t, bounds.min)
+		require.GreaterOrEqual(t, bounds.max, bounds.min)
+	}
 	err := fs.MkDir(testDir)
 	require.NoError(t, err)
 
 	var sLinks []string
-	iM, err := faker.RandomInt(1, 10, 1)
-	require.NoError(t, err)
-	for i := 0; i < iM[0]; i++ {
+	for i := range cfg.directories.sample(t) {
 		c := fmt.Sprint("test", i+1)
 		path := FilePathJoin(fs, testDir, c)
 
 		err := fs.MkDir(path)
 		require.NoError(t, err)
 
-		jM, err := faker.RandomInt(1, 10, 1)
-		require.NoError(t, err)
-		for j := 0; j < jM[0]; j++ {
+		for j := range cfg.directories.sample(t) {
 			c := fmt.Sprint("test", j+1)
 			path := FilePathJoin(fs, path, c)
 
@@ -65,9 +80,7 @@ func GenerateTestFileTree(t *testing.T, fs FS, testDir, basePath string, withLin
 					}
 				}
 			}
-			kM, err := faker.RandomInt(1, 10, 1)
-			require.NoError(t, err)
-			for k := 0; k < kM[0]; k++ {
+			for k := range cfg.files.sample(t) {
 				c := fmt.Sprint("test", k+1, ".txt")
 				finalPath := FilePathJoin(fs, path, c)
 

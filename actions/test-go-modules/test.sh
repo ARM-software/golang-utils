@@ -37,11 +37,14 @@ else
   if [[ -n "$TEST_GOARCH" ]]; then export GOARCH="$TEST_GOARCH"; fi
   race_arg=''
   if [[ "$ENABLE_RACE" == true ]]; then race_arg=-race; fi
+  started=$SECONDS
+  echo "Starting gotestsum for $module (race: $ENABLE_RACE, coverage: atomic)"
   if ! (cd "$module" && gotestsum --format standard-verbose --junitfile "$junit" -- $race_arg \
       -covermode=atomic -coverprofile "$profile" -tags "$BUILD_TAGS" -timeout 30m ./...); then
     test=fail
     failed=1
   fi
+  echo "Finished gotestsum for $module in $((SECONDS - started))s ($test)"
   if [[ ! -f "$junit" ]]; then failed=1; fi
 fi
 printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$module" "$generation" "$lint" "$test" "$key.xml" "$key.out" > "$result"

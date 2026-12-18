@@ -1,0 +1,48 @@
+name: Compare Windows filesystem test timings
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: utils/filesystem/go.sum
+      - uses: $/actions/sync-go-workspace
+      - uses: $/actions/setup-gotestsum
+      - name: Compare instrumentation on the same runner
+        shell: bash
+        working-directory: utils/filesystem
+        run: |
+          set -euo pipefail
+          {
+            echo '### Windows filesystem timings (seconds)'
+            echo
+            echo '| Instrumentation | Test build | gotestsum | Before first test | Tests | After package result |'
+            echo '| --- | ---: | ---: | ---: | ---: | ---: |'
+          } >> "$GITHUB_STEP_SUMMARY"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          for mode in plain race atomic both; do
+            flags=(-tags integration)
+            if [[ "$mode" == race || "$mode" == both ]]; then flags+=(-race); fi
+            if [[ "$mode" == atomic || "$mode" == both ]]; then flags+=(-cover -covermode=atomic); fi
+            echo "Building filesystem tests ($mode)"
+            SECONDS=0
+            go test -c -o "$tmp/filesystem.test.exe" "${flags[@]}" .
+            build=$SECONDS
+            if [[ "$mode" == atomic || "$mode" == both ]]; then flags+=(-coverprofile "$tmp/profile.out"); fi
+            echo "Running filesystem tests ($mode)"
+            start=$(date +%s.%N)
+            gotestsum --format pkgname --jsonfile "$tmp/events.json" -- \
+              "${flags[@]}" -count=1 -timeout 30m ./...
+            end=$(date +%s.%N)
+            python ../../.github/scripts/filesystem_timings.py "$tmp/events.json" "$mode" "$build" "$start" "$end" >> "$GITHUB_STEP_SUMMARY"
+          done

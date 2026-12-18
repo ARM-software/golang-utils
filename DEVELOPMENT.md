@@ -41,6 +41,24 @@ CI's `go-multimodules` action writes per-module JUnit XML and coverage to
 run checks for one module, run the Go commands from its directory with
 `GOWORK=off` and the same `GOPROXY` setting.
 
+### Windows filesystem timings
+
+Windows filesystem tests keep the random tree shape but limit each parent
+to three or four directories and each leaf to one to four files. For a
+different fixture size, use `filesystem.GenerateTestFileTreeWithOptions`
+with `WithTestTreeDirectoryRange` and `WithTestTreeFileRange`. Both ranges
+are inclusive. Equal bounds give a fixed count.
+
+To investigate a slow Windows job, manually run
+[Compare Windows filesystem test timings](.github/workflows/windows-filesystem-timings.yml).
+It compares plain tests, race detection, atomic coverage and both together on
+one runner. Each mode builds the test binary first, then runs `gotestsum`
+with test result caching disabled. The summary separates time before the
+first filesystem test, time through the package result and time afterwards.
+These intervals include other Go tooling and reporting work. Repeat the
+comparison before drawing conclusions: the build cache warms up and the
+fixtures vary. Normal CI still runs both race detection and coverage.
+
 ### Mocks
 
 We use [go.uber.org/mock/mockgen](https://github.com/uber-go/mock) to generate
