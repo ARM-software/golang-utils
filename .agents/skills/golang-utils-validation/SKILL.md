@@ -15,6 +15,13 @@ check syntax, range and relationships. Keep checks needing live dependencies
 separate from pure validation. Prefer existing ozzo rules, then
 `utils/validation`, then a small domain-specific rule.
 
+All JSON Schema validation should be possible with the facilities provided
+by `utils/validation` and `utils/validation/jsonschema`. Use the existing
+rules for typed values and the schema validators for JSON or YAML documents.
+If a required constraint is missing, extend the shared library and add a
+regression test rather than implementing a separate validator in the caller.
+See `golang-utils-json-schema` for schema authoring and validation examples.
+
 For a configuration with a `Port` field, alias the repository package to
 `rules` and import `github.com/go-ozzo/ozzo-validation/v4` as `validation`:
 
