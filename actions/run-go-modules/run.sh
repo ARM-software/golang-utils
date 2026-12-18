@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+##
+## Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+## SPDX-License-Identifier: Apache-2.0
+##
 
 # Run one worker script per module. Workers write one TSV row to their second argument.
 set -euo pipefail

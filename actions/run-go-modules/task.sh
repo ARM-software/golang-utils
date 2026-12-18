@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+##
+## Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+## SPDX-License-Identifier: Apache-2.0
+##
 set -euo pipefail
 module=$1
 result=$2
