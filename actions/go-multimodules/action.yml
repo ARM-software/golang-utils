@@ -1,6 +1,18 @@
 name: Go multimodules
 description: Discover, generate, lint, build and test every Go module with reusable actions and combined coverage.
 inputs:
+  gomaxprocs:
+    description: Go execution slots per worker. Omit to inherit, use auto to share CPUs or supply a positive integer.
+    required: false
+    default: ''
+  max-parallel:
+    description: Module processes for tests during verification or for standalone tasks. Auto uses available CPUs except for lint.
+    required: false
+    default: auto
+  lint-max-parallel:
+    description: Concurrent lint processes during verification. The linter already parallelises internally.
+    required: false
+    default: '1'
   task:
     description: 'list, build, download, analyze, generate, lint, or verify'
     required: false
@@ -39,14 +51,25 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: ${{ inputs.task }}
+        gomaxprocs: ${{ inputs.gomaxprocs }}
+        max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
+    - name: Collect verification timings for the end of the summary
+      if: ${{ inputs.task == 'verify' }}
+      id: timings
+      shell: bash
+      run: echo "file=$(mktemp)" >> "$GITHUB_OUTPUT"
     - name: Generate action in every module
       if: ${{ inputs.task == 'verify' }}
       continue-on-error: true
       uses: $/actions/run-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: generate
+        gomaxprocs: ${{ inputs.gomaxprocs }}
+        max-parallel: '1'
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         results-file: artifacts/generate.tsv
@@ -54,8 +77,12 @@ runs:
       if: ${{ always() && inputs.task == 'verify' }}
       continue-on-error: true
       uses: $/actions/run-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: lint
+        gomaxprocs: ${{ inputs.gomaxprocs }}
+        max-parallel: ${{ inputs.lint-max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         results-file: artifacts/lint.tsv
@@ -63,7 +90,11 @@ runs:
     - name: Test modules, merge coverage and publish reports
       if: ${{ always() && inputs.task == 'verify' }}
       uses: $/actions/test-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
+        max-parallel: ${{ inputs.max-parallel }}
+        gomaxprocs: ${{ inputs.gomaxprocs }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         generation-results: artifacts/generate.tsv

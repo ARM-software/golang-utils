@@ -30,6 +30,47 @@ The top-level action composes `detect-go-modules`, `run-go-modules` (for
 generation and lint), and `test-go-modules` (for JUnit and merged coverage).
 Use it for the complete pipeline, or call any of its components on their own.
 
+## Control module concurrency
+
+`go-multimodules`, `run-go-modules` and `test-go-modules` accept
+`max-parallel`. The default, `auto`, runs lint sequentially because the
+linter already parallelises its work. For other standalone tasks and tests,
+`auto` runs up to one module per available logical CPU, capped at the number
+of modules. Set a positive integer to override it.
+
+For example, use `max-parallel: '2'` alongside `task: verify` to generate
+and lint sequentially, then test two modules at a time. To opt into parallel
+lint during verification, set `lint-max-parallel` separately. Each stage
+waits for all workers and merges their logs and results in input order.
+Failures do not cancel independent modules. The final report includes available
+JUnit and coverage data even when some tests fail.
+
+Module concurrency and Go runtime concurrency are independent. All three
+actions leave `GOMAXPROCS` unchanged by default, so an existing environment
+setting or Go's runtime default applies. The optional `gomaxprocs` input
+overrides that setting. Supply a positive integer or use `auto` to divide
+the available logical CPU count by the number of workers, rounded down to
+at least one. Parallel lint also uses the resolved input for `--concurrency`.
+
+For example, to test four modules concurrently with one Go execution slot
+per process, set these inputs on `test-go-modules`:
+
+```yaml
+with:
+  max-parallel: '4'
+  gomaxprocs: '1'
+```
+
+The log shows each module starting and finishing in real time, including
+its status and elapsed seconds. Compare the total stage time and the five
+slowest modules under **Module timings** at the end of the verification
+summary, after the test results, coverage and artefact links. Module times
+overlap, so their sum can exceed the stage time.
+
+Use `max-parallel: '1'` for tasks that share mutable files or resources.
+In particular, standalone `task: generate` runs in parallel by default,
+whereas `verify` explicitly serialises generation.
+
 ## Call it from another repository
 
 Use a repository-qualified reference in the other repository's workflow. Pin
