@@ -18,7 +18,7 @@ inputs that distinguish a failure without printing secrets.
 
 | Boundary | Fixture or assertion |
 | --- | --- |
-| Files and paths | `filesystem.NewTestFs`, `filesystemtest.GenerateTestFile`, a rooted temporary directory for symlinks |
+| Files and paths | `filesystemtest.NewTestFs`, `filesystemtest.GenerateTestFile`, a rooted temporary directory for symlinks |
 | HTTP | `httptest.NewServer` or `NewTLSServer` and its own client |
 | Revision history | A local repository in `t.TempDir()` with explicit author information |
 | Interface | The module's `mocks` package and `gomock.NewController(t)` |
@@ -41,10 +41,11 @@ For modules that depend on OS or architecture behaviour, check the
 `verify-platform-specific-go-modules` matrix in `.github/workflows/ci.yml`.
 Module discovery alone does not add native platform coverage.
 
-- For random filesystem fixtures, use `filesystem.GenerateTestFileTreeWithOptions`
+- For random filesystem fixtures, use `filesystemtest.GenerateTestFileTree`
   with `WithTestTreeDirectoryRange` and `WithTestTreeFileRange` to bound I/O.
   Keep enough entries for the paths under test. See `generateFixtureTree`
-  in `utils/filesystem/testing_test.go` for the Windows limits.
+  in `utils/filesystem/fixture_test.go` for the Windows limits. Follow
+  `golang-utils-test-helpers` when adding shared fixtures.
 - For paths, symlinks, permissions or process handling, follow the
   `utils/filesystem` entries and run the same contract tests on Linux,
   macOS and Windows. Cross-compilation alone cannot verify runtime behaviour.

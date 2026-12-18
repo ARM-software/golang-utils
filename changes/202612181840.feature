@@ -1,1 +1,1 @@
-:sparkles: `[filesystem]` Added `GenerateTestFileTreeWithOptions` to bound random directory and file counts while keeping the original fixture defaults.
+:sparkles: `[filesystemtest]` Added `GenerateTestFileTree` with configurable directory and file counts and isolated test dependencies from filesystem application builds.

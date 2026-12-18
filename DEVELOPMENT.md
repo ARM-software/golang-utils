@@ -41,11 +41,24 @@ CI's `go-multimodules` action writes per-module JUnit XML and coverage to
 run checks for one module, run the Go commands from its directory with
 `GOWORK=off` and the same `GOPROXY` setting.
 
+### Test helpers
+
+Keep local helpers in `*_test.go`. Put reusable fixtures and assertions in
+a dedicated module such as `utils/filesystem/filesystemtest`. Import it from
+external tests (`package filesystem_test`) to avoid an import cycle. Check
+`go list -deps .` in the production package to verify that test libraries
+are absent from application builds.
+
+Use `filesystemtest` for new test code. Existing calls to `filesystem.NewTestFs`
+and the other legacy fixture helpers still accept `*testing.T`. These helpers
+now infer the test type. If storing one as a function value without an explicit
+type, use `newFS := filesystemtest.NewTestFs` or `filesystem.NewTestFs[*testing.T]`.
+
 ### Windows filesystem timings
 
 Windows filesystem tests keep the random tree shape but limit each parent
 to three or four directories and each leaf to one to four files. For a
-different fixture size, use `filesystem.GenerateTestFileTreeWithOptions`
+different fixture size, use `filesystemtest.GenerateTestFileTree`
 with `WithTestTreeDirectoryRange` and `WithTestTreeFileRange`. Both ranges
 are inclusive. Equal bounds give a fixed count.
 

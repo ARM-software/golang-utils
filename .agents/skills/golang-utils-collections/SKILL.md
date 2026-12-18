@@ -31,6 +31,17 @@ missing := collection.Difference(required, distinct)
 Keep a direct loop when several exit conditions or shared state are clearer
 there than in a chain of callbacks.
 
+Apply the same rule in test code and fixture builders. Before adding a loop,
+check for a helper that already expresses the operation:
+
+- Apply an ordered slice of options with `collection.ForEach`. Use
+  `collection.ForEachValues` for a short list of explicit values.
+- Use `collection.GroupBy` to collect paths by parent directory before
+  checking the number of children. This keeps grouping separate from the
+  assertions and avoids a hand-written map accumulation loop.
+- For fallible actions, decide first whether to stop or collect errors.
+  A `return` in a `ForEach` callback only ends that callback.
+
 ## Choose how failures are reported
 
 Return errors from the callback and check the helper's error. Choose the
