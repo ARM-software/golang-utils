@@ -78,7 +78,8 @@ means `golang-utils-paths`.
 
 | Task | Skills |
 | --- | --- |
-| Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `modules`, `generation`, `releases` |
+| Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `modules`, `generation` |
+| Modernise APIs without breaking existing callers | `compatibility`, `releases` |
 | Check behaviour across platforms | `testing`, `platform`, `error-handling` |
 | Manage work and shutdown | `context`, `orchestration`, `resources`, `subprocess` |
 | Read and write files | `filesystem`, `paths`, `safe-io` |
