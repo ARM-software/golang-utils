@@ -5,23 +5,52 @@ metadata:
   scope: repo
   references: >-
     [collection helpers](https://github.com/ARM-software/golang-utils/tree/master/utils/collection),
-    [set operations](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/set.go)
+    [set operations](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/set.go),
+    [parallelisation](https://github.com/ARM-software/golang-utils/tree/master/utils/parallelisation)
     and [Go iterators](https://pkg.go.dev/iter).
 ---
 
 # Select a helper by the operation
 
-Use `collection.Map` for one result per item and `MapWithError` for a
-fallible conversion. Use `Filter` to retain matches, `ForEach` for side
-effects without errors and `ForAll` for operations that can fail. Prefer
-a direct loop when several exit conditions or local state make a chain
-of callbacks difficult to follow.
+Prefer a named helper when it makes the intent clear at a glance. In a long
+loop, it is easy to miss a `continue` that skips a check, a `break` that
+leaves items unprocessed or a `return` that exits the enclosing function.
+`Filter` makes the selection rule explicit, `Map` produces one result per
+item and `ForEach` performs an action that cannot fail.
+
+Compose small operations by naming their intermediate results. For example,
+you can read the following steps in order: extract names, remove duplicates
+and identify missing requirements. Each step can be tested independently.
 
 ```go
 names := collection.Map(records, func(r Record) string { return r.Name })
 distinct := collection.UniqueEntries(names)
 missing := collection.Difference(required, distinct)
 ```
+
+Keep a direct loop when several exit conditions or shared state are clearer
+there than in a chain of callbacks.
+
+## Choose how failures are reported
+
+Return errors from the callback and check the helper's error. Choose the
+helper according to whether later items should still be processed:
+
+- `collection.MapWithError` stops at the first failed conversion. Check the
+  error before using the result: the slice may be only partly populated.
+- `collection.ForAll` continues after ordinary failures and reports them
+  together with the corresponding item values. `commonerrors.ErrEOF` stops
+  iteration. Avoid passing sensitive values directly because they can appear
+  in the error message.
+
+## Run independent work concurrently
+
+If items can be processed independently and concurrency is useful, use
+`utils/parallelisation`. Pass the caller's context and a bounded worker count
+to `parallelisation.Map`. Choose `parallelisation.OrderedMap` when results
+must match input order. Keep callbacks free of unsynchronised shared writes.
+
+## Check ordering and iteration
 
 Use `UniqueBy` when identity comes from a field rather than the whole object.
 Distinguish directional `Difference` from `SymmetricDifference`. Check the
@@ -34,5 +63,6 @@ When implementing a sequence, stop when `yield` returns false. Test an empty
 input, repeated keys, early termination and the first failed conversion.
 
 References: [collection helpers](https://github.com/ARM-software/golang-utils/tree/master/utils/collection),
-[set operations](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/set.go)
+[set operations](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/set.go),
+[parallelisation](https://github.com/ARM-software/golang-utils/tree/master/utils/parallelisation)
 and [Go iterators](https://pkg.go.dev/iter).
