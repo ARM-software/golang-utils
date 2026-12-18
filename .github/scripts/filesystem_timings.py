@@ -1,5 +1,7 @@
+#
 # Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
+#
 
 """Split gotestsum wall time at the first filesystem test and package result."""
 
