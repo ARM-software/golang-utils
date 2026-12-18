@@ -40,8 +40,12 @@ doesn't impact other uses cases or maintainability.
 
 ### News Files
 
-Add at least one news file to `changes/` for each pull request. News files become release notes, so write a
-single line explaining what changed for users of the package or tool.
+News files serve a different purpose to commit messages, which are generally written to inform developers of the
+project. News files will form part of the release notes so should be written to target the consumer of the package or
+tool.
+
+Add at least one news file to `changes/` for each pull request. Use a single line to describe the change and its
+impact on users.
 
 Prefer this format so readers can quickly find changes relevant to them:
 
