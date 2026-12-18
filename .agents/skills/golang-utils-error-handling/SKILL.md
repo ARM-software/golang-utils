@@ -51,7 +51,7 @@ the filesystem. A missing argument, a malformed path and a valid path that
 does not exist require different responses from the caller:
 
 ```go
-func checkFile(root filesystem.FS, path string) error {
+func validateRelativeFilePath(root filesystem.FS, path string) error {
     if reflection.IsNilInterface(root) {
         return commonerrors.UndefinedVariable("filesystem")
     }
