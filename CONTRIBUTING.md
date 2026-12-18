@@ -40,15 +40,26 @@ doesn't impact other uses cases or maintainability.
 
 ### News Files
 
-News files serve a different purpose to commit messages, which are generally written to inform developers of the
-project. News files will form part of the release notes so should be written to target the consumer of the package or
-tool.
+Add at least one news file to `changes/` for each pull request. News files become release notes, so write a
+single line explaining what changed for users of the package or tool.
 
-- At least, one news file should be added for each Merge/Pull request to the directory `/changes`.
-- The text of the file should be a single line describing the change and/or impact to the user.
-- The filename of the news file should take the form `<number>.<extension>`, e.g, `20191231.feature` where:
-  - The number is either the issue number or, if no issue exists, the date in the form `YYYYMMDDHHMM`.
-  - The extension should indicate the type of change as described in the following table:
+Prefer this format so readers can quickly find changes relevant to them:
+
+```text
+:emoji: `[module name]` Describe the change and its impact.
+```
+
+Choose an emoji shortcode that matches the change, such as `:bug:` for a fix or `:sparkles:` for a feature.
+Put the module name in square brackets and wrap the brackets and name together in backticks. For changes
+outside a Go module, use the action name or repository area instead. For example:
+
+```text
+:bug: `[subprocess]` Fixed a start-up race that could cause a process to start twice.
+:sparkles: `[go-multimodules]` Added configurable concurrency for independent Go modules.
+```
+
+Name the file `<number>.<extension>`, for example `202612181756.feature`. Use the issue number or, if there
+is no issue, the date and time in `YYYYMMDDHHMM` format. Choose the extension from the following table:
 
 | Change Type                                                                                                             | Extension  | Version Impact  |
 |-------------------------------------------------------------------------------------------------------------------------|------------|-----------------|
