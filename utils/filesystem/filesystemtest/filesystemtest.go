@@ -11,6 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/ARM-software/golang-utils/utils/idgen"
 )
@@ -64,10 +65,9 @@ func CreateTestFileTree(t *testing.T, fs filesystem.FS, testDir string, fileModT
 	require.NoError(t, err)
 
 	// unifying timestamps
-	for _, path := range tree {
-		err = fs.Chtimes(path, fileAccessTime, fileModTime)
-		require.NoError(t, err)
-	}
+	require.NoError(t, collection.ForAll(tree, func(path string) error {
+		return fs.Chtimes(path, fileAccessTime, fileModTime)
+	}))
 
 	return tree
 }

@@ -29,7 +29,7 @@ containment. For ZIP and TAR readers inspect the archive constructors and
 limits before exposing a view. Check which operations an adapter supports
 instead of assuming every `io/fs.FS` can write or inspect links.
 
-Exercise the same behaviour with `filesystem.NewTestFs` on more than one
+Exercise the same behaviour with `filesystemtest.NewTestFs` on more than one
 backend. Use an OS-backed temporary root for concurrent access, permissions
 and link behaviour. Avoid changing process-wide filesystem state in tests.
 
