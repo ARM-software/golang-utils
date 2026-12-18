@@ -10,6 +10,7 @@ Since this is a Go library, there is no application to run.
 The repository root `go.work` defines the workspace. The `utils/` directory contains the umbrella module plus the individual submodules.
 
 Detailed multi-module guidance lives in the [Go modules guide](guides/go-modules.md).
+See [Repository skills](guides/skills.md) to load development guidance in a coding harness.
 
 For this repository, use `GOPROXY='https://proxy.golang.org|direct'` in your current shell or per command so Go can fall back to direct downloads on proxy errors without changing your global Go configuration. For example:
 

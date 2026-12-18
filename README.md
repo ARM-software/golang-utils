@@ -74,6 +74,8 @@ The following describes the major aspects of the project structure:
 
 ## Contributing
 
+- The [repository skills](guides/skills.md) give contributors and coding agents
+  practical guidance on designing, testing and maintaining Go modules.
 - We are committed to fostering a welcoming community, please see our
   [Code of Conduct](CODE_OF_CONDUCT.md) for more information.
 - For ways to contribute to the project, please see the [Contributions Guidelines](CONTRIBUTING.md)
