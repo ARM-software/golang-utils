@@ -1876,6 +1876,20 @@ func (mr *MockFSMockRecorder) MkDirAll(dir, perm any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MkDirAll", reflect.TypeOf((*MockFS)(nil).MkDirAll), dir, perm)
 }
 
+// MkDirExclusive mocks base method.
+func (m *MockFS) MkDirExclusive(dir string, perm os.FileMode) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "MkDirExclusive", dir, perm)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// MkDirExclusive indicates an expected call of MkDirExclusive.
+func (mr *MockFSMockRecorder) MkDirExclusive(dir, perm any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MkDirExclusive", reflect.TypeOf((*MockFS)(nil).MkDirExclusive), dir, perm)
+}
+
 // Move mocks base method.
 func (m *MockFS) Move(src, dest string) error {
 	m.ctrl.T.Helper()
@@ -3530,6 +3544,20 @@ func (m *MockICloseableFS) MkDirAll(dir string, perm os.FileMode) error {
 func (mr *MockICloseableFSMockRecorder) MkDirAll(dir, perm any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MkDirAll", reflect.TypeOf((*MockICloseableFS)(nil).MkDirAll), dir, perm)
+}
+
+// MkDirExclusive mocks base method.
+func (m *MockICloseableFS) MkDirExclusive(dir string, perm os.FileMode) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "MkDirExclusive", dir, perm)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// MkDirExclusive indicates an expected call of MkDirExclusive.
+func (mr *MockICloseableFSMockRecorder) MkDirExclusive(dir, perm any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MkDirExclusive", reflect.TypeOf((*MockICloseableFS)(nil).MkDirExclusive), dir, perm)
 }
 
 // Move mocks base method.

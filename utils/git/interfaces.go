@@ -28,19 +28,33 @@ type ILimits interface {
 	GetMaxTrueSize() int64
 }
 
+// IGitFetchConfig contains the authentication, revision and depth used to fetch Git objects.
+type IGitFetchConfig interface {
+	// ResolveAuth returns whichever auth method is appropriate (SSH takes precedence over HTTP).
+	ResolveAuth() (transport.AuthMethod, error)
+	GetDepth() int
+	GetReference() string
+}
+
 type IGitActionConfig interface {
 	config.IServiceConfiguration
+	IGitFetchConfig
 	GetUrl() string
 	// GetAuth returns the HTTP basic-auth transport.AuthMethod.
 	GetAuth() transport.AuthMethod
 	// GetSSHAuth returns the SSH transport.AuthMethod, or (nil, nil) when SSH is not configured.
 	GetSSHAuth() (transport.AuthMethod, error)
-	// ResolveAuth returns whichever auth method is appropriate (SSH takes precedence over HTTP).
-	ResolveAuth() (transport.AuthMethod, error)
-	GetDepth() int
-	GetReference() string
 	GetRecursiveSubModules() git.SubmoduleRescursivity
 	GetTags() git.TagMode
 	GetCreate() bool
 	GetNoCheckout() bool
+}
+
+// ICloneConfig describes the remote source and clone settings for CloneWithOptions.
+type ICloneConfig interface {
+	IGitFetchConfig
+	GetURL() string
+	GetNoCheckout() bool
+	GetRecursiveSubModules() bool
+	GetTags() git.TagMode
 }
