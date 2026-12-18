@@ -12,12 +12,12 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.179.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.179.0 // indirect
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.179.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.179.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.179.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.179.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.180.0 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/dolmen-go/contextio v1.0.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
@@ -30,10 +30,10 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.179.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.179.0
-	github.com/ARM-software/golang-utils/utils/safeio v1.179.0
-	github.com/ARM-software/golang-utils/utils/strings v1.179.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
+	github.com/ARM-software/golang-utils/utils/safeio v1.180.0
+	github.com/ARM-software/golang-utils/utils/strings v1.180.0
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
