@@ -6,7 +6,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/serialisation v1.179.0
 	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 )
 
 require (
