@@ -1,5 +1,32 @@
 # Use repository skills in a coding harness
 
+## What is a skill?
+
+A skill is a set of reusable instructions for a specific task, such as
+reviewing a Go interface or testing a module across operating systems.
+You can [browse the skills](../.agents/skills/) yourself or ask a coding
+agent to apply them.
+
+The [Agent Skills specification](https://agentskills.io/specification)
+defines a skill as a directory containing a `SKILL.md` file. Its YAML
+frontmatter gives the skill a name and describes when to use it. A compatible
+coding harness can use that description to select a relevant skill, then
+load the Markdown instructions and examples when needed.
+
+## Why use skills in golang-utils?
+
+Some repository conventions are easy to miss when working in one package.
+For example, a Go workspace can make a module's tests pass even when its
+`go.mod` lacks a dependency. The `golang-utils-modules` skill explains how
+to test the module independently with `GOWORK=off` and check its consumers
+in the workspace.
+
+Keeping this guidance alongside the code lets contributors review and update
+it as the libraries change. You can refer to a skill by name instead of
+explaining the same conventions in every session.
+
+## Try a skill
+
 Open the repository root in your harness. If it discovers `.agents/skills`
 automatically, start a new session and ask, for example:
 
