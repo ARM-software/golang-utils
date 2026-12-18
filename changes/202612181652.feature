@@ -1,1 +1,1 @@
-The reusable Go module actions now run independent modules concurrently by default, accept a `max-parallel` limit and merge results in module order.
+The reusable Go module actions now support configurable concurrency, live progress and timing summaries, with sequential lint by default and results merged in module order.

@@ -11,7 +11,7 @@ output of `detect-go-modules`.
 | Input | Required | Description |
 | --- | --- | --- |
 | `task` | Yes | `build`, `download`, `analyze`, `generate`, or `lint`. |
-| `max-parallel` | No | Maximum concurrent module processes. `auto` (default) uses the available logical CPU count. Set `1` for sequential execution. |
+| `max-parallel` | No | Maximum concurrent module processes. `auto` (default) runs lint sequentially and uses the available logical CPU count for other tasks. Set `1` for sequential execution. |
 | `build-tags` | No | Build tags for build, analysis, generation, and lint; defaults to `integration`. |
 | `modules` | No | Newline-delimited module directories. Omit to discover all modules. |
 | `results-file` | No | Repository-relative TSV containing each module's pass/fail/skipped status. |
@@ -35,7 +35,10 @@ For example, build up to four independent modules at a time:
 Workers share the checkout. Use `max-parallel: '1'` for generators that
 write shared files or tasks that depend on earlier modules. Parallel runs
 buffer logs per module and merge them and the optional TSV in input order
-after all workers finish, including failures and skips.
+after all workers finish, including failures and skips. Start and finish
+messages appear immediately. The job summary shows the five slowest modules.
+Concurrent workers share the CPU budget through `GOMAXPROCS` unless you set
+it explicitly. Parallel lint also sets `--concurrency` to that value.
 
 For `lint`, install `golangci-lint` first with
 [`golangci-lint-action`](https://github.com/golangci/golangci-lint-action)

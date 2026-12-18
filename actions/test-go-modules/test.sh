@@ -6,6 +6,7 @@
 set -euo pipefail
 module=$1
 result=$2
+source "${BASH_SOURCE[0]%/*}/../run-go-modules/progress.sh"
 echo "test $module"
 key="${module#./}"
 key="${key//\//__}"
@@ -44,4 +45,6 @@ else
   if [[ ! -f "$junit" ]]; then failed=1; fi
 fi
 printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$module" "$generation" "$lint" "$test" "$key.xml" "$key.out" > "$result"
+status=$test
+if [[ "$test" == pass && ! -f "$junit" ]]; then status=fail; fi
 exit "$failed"

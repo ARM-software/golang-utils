@@ -33,16 +33,28 @@ Use it for the complete pipeline, or call any of its components on their own.
 ## Control module concurrency
 
 `go-multimodules`, `run-go-modules` and `test-go-modules` accept
-`max-parallel`. The default, `auto`, runs up to one module per available
-logical CPU, capped at the number of modules. Set a positive integer to
-override it. Go and the linter can also run work in parallel within each
-module, so reduce this limit on memory-constrained runners.
+`max-parallel`. The default, `auto`, runs lint sequentially because the
+linter already parallelises its work. For other standalone tasks and tests,
+`auto` runs up to one module per available logical CPU, capped at the number
+of modules. Set a positive integer to override it.
 
 For example, use `max-parallel: '2'` alongside `task: verify` to generate
-sequentially, lint two modules at a time, then test two at a time. Each stage
+and lint sequentially, then test two modules at a time. To opt into parallel
+lint during verification, set `lint-max-parallel` separately. Each stage
 waits for all workers and merges their logs and results in input order.
 Failures do not cancel independent modules. The final report includes available
 JUnit and coverage data even when some tests fail.
+
+For concurrent execution, the runner sets `GOMAXPROCS` to the available
+logical CPU count divided by the number of workers, rounded down to at least
+one. An explicit `GOMAXPROCS` takes precedence. Parallel lint uses the same
+value for `--concurrency`. For example, two workers on four CPUs get two
+Go execution slots each.
+
+The log shows each module starting and finishing in real time, including
+its status and elapsed seconds. Compare the total stage time and the five
+slowest modules in the job summary when tuning worker counts. Module times
+overlap, so their sum can exceed the stage time.
 
 Use `max-parallel: '1'` for tasks that share mutable files or resources.
 In particular, standalone `task: generate` runs in parallel by default,

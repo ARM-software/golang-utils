@@ -2,9 +2,13 @@ name: Go multimodules
 description: Discover, generate, lint, build and test every Go module with reusable actions and combined coverage.
 inputs:
   max-parallel:
-    description: Concurrent module processes (auto uses available CPUs). Verification always generates sequentially.
+    description: Module processes for tests during verification or for standalone tasks. Auto uses available CPUs except for lint.
     required: false
     default: auto
+  lint-max-parallel:
+    description: Concurrent lint processes during verification. The linter already parallelises internally.
+    required: false
+    default: '1'
   task:
     description: 'list, build, download, analyze, generate, lint, or verify'
     required: false
@@ -62,7 +66,7 @@ runs:
       uses: $/actions/run-go-modules
       with:
         task: lint
-        max-parallel: ${{ inputs.max-parallel }}
+        max-parallel: ${{ inputs.lint-max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
         results-file: artifacts/lint.tsv

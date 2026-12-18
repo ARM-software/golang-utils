@@ -22,6 +22,9 @@ It can be used without the top-level `go-multimodules` action.
 Each process writes its own JUnit and coverage files. The action waits for
 all workers and merges their results in module order before publishing.
 Set `max-parallel: '1'` if tests share exclusive resources such as fixed ports.
+Concurrent workers divide the available logical CPU count between them using
+`GOMAXPROCS` unless you set it explicitly. Live messages show which modules
+are running and the job summary lists the five slowest modules.
 
 Tests run with `-tags integration` by default. The `combined-coverage` output
 contains the overall statement-coverage percentage. A test failure causes the

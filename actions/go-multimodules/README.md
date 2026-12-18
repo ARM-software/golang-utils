@@ -22,11 +22,13 @@ PR comment for the parsed JUnit results.
 Applicable tasks use the `integration` build tag by default; callers can
 override it with `build-tags`.
 
-`max-parallel` defaults to `auto` (one module process per available logical
-CPU). Set a positive integer to limit concurrency, or `1` to run sequentially.
-`verify` always generates sequentially to protect shared outputs, then runs
-lint and test as separate parallel stages. A standalone `generate` task
-honours `max-parallel` like the other tasks.
+`verify` generates sequentially to protect shared outputs. It then lints one
+module at a time because the linter already uses multiple CPUs. Set
+`lint-max-parallel` to change the verification lint limit independently.
+`max-parallel` controls tests during verification and standalone tasks.
+Its default, `auto`, uses one module per available logical CPU except for
+standalone lint, which uses one module at a time. Set `1` for sequential
+execution. Each stage reports live progress and its five slowest modules.
 
 Callers must check out the repository, set up Go, and install
 `gotestsum` and `golangci-lint` when running `verify`. The
