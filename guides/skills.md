@@ -1,0 +1,65 @@
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# Use repository skills in a coding harness
+
+Open the repository root in your harness. If it discovers `.agents/skills`
+automatically, start a new session and ask, for example:
+
+> Use `golang-utils-testing` to check whether this filesystem change needs
+> native Windows and macOS tests.
+
+If the harness lists the skill, you are ready. Otherwise, use the
+[skills CLI](https://github.com/vercel-labs/skills) with Node.js and npm.
+The examples use `npx` and version 1.11.0 of the CLI.
+
+## Discover and install
+
+From the repository root, preview the catalogue without installing anything:
+
+```sh
+npx skills@1.11.0 add ./.agents/skills --list
+```
+
+For a harness with a separate skills directory, run the following from the
+**destination project**, replacing the path with the absolute path to your
+source checkout. Select your harness when prompted.
+
+```sh
+npx skills@1.11.0 add /path/to/golang-utils/.agents/skills --skill golang-utils-testing
+```
+
+For a published version, use the GitHub repository instead. For example,
+to install two skills for Claude Code in the current project:
+
+```sh
+npx skills@1.11.0 add ARM-software/golang-utils --skill golang-utils-testing golang-utils-platform --agent claude-code
+npx skills@1.11.0 list
+```
+
+Omit `--skill` to choose interactively. Leave out `--global` to keep the
+installation local to the project. `metadata.scope: repo` describes the
+intended use; it does not control where the CLI installs files. Check the
+destination before confirming: avoid installing over the source catalogue.
+
+Restart the harness or refresh its skills, then ask it to name the skill
+and explain which checks it recommends. If it cannot find the skill, check
+the project root and the harness's search paths. Use `--copy` for a harness
+that cannot follow symbolic links. Reinstall local copies after source changes.
+
+## Choose a skill
+
+Each name below takes the prefix `golang-utils-`. For example, `paths`
+means `golang-utils-paths`.
+
+| Task | Skills |
+| --- | --- |
+| Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `modules`, `generation`, `releases` |
+| Check behaviour across platforms | `testing`, `platform`, `error-handling` |
+| Manage work and shutdown | `context`, `orchestration`, `resources`, `subprocess` |
+| Read and write files | `filesystem`, `paths`, `safe-io` |
+| Connect to services | `git`, `http-clients`, `http-api` |
+| Load and validate settings | `configuration`, `environment`, `validation` |
+| Transform data | `collections`, `list-parsing`, `type-adapters` |
+| Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |
