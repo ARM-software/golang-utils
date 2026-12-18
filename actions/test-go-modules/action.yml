@@ -86,6 +86,11 @@ runs:
         TEST_GOARCH: ${{ inputs.go-arch }}
         ENABLE_RACE: ${{ inputs.race }}
       run: |
+        if [[ -z "${GO_MODULE_TIMINGS_FILE:-}" ]]; then
+          GO_MODULE_TIMINGS_FILE=$(mktemp)
+          export GO_MODULE_TIMINGS_FILE
+        fi
+        echo "timings=$GO_MODULE_TIMINGS_FILE" >> "$GITHUB_OUTPUT"
         bash "$GITHUB_ACTION_PATH/../run-go-modules/run.sh" "$GITHUB_ACTION_PATH/test.sh" artifacts/module-tests.tsv
     - name: Measure module coverage
       id: measure
@@ -284,6 +289,19 @@ runs:
         if [[ -n "$JUNIT_ARTIFACT_URL" ]]; then printf '[Download per-module JUnit XML reports and the combined JSON report](%s)\n' "$JUNIT_ARTIFACT_URL" >> "$summary"; fi
         if [[ -n "$COVERAGE_ARTIFACT_URL" ]]; then printf '[Download per-module and combined coverage](%s)\n' "$COVERAGE_ARTIFACT_URL" >> "$summary"; fi
         printf '\n[Open the complete workflow run](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$summary"
+    - name: Publish module timings after the results
+      if: ${{ always() }}
+      shell: bash
+      env:
+        TIMINGS: ${{ steps.tests.outputs.timings || env.GO_MODULE_TIMINGS_FILE }}
+      run: |
+        if [[ -s "$TIMINGS" ]]; then
+          {
+            printf '\n<details><summary>Module timings</summary>\n\n'
+            cat "$TIMINGS"
+            printf '</details>\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
     - name: Report verification status
       if: ${{ always() }}
       shell: bash

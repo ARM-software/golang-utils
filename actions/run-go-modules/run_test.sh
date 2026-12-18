@@ -52,6 +52,8 @@ printf './first\tpass\n./second module\tfail\n./third\tpass\n./skip\tskipped\n' 
 
 printf '#!/usr/bin/env bash\n[[ " $* " != *" --allow-parallel-runners "* ]]\n' > bin/golangci-lint
 export MODULES=$'./first\n./third'
+export GO_MODULE_TIMINGS_FILE="$PWD/timings"
+printf 'Test results\n' > "$GITHUB_STEP_SUMMARY"
 MAX_PARALLEL=auto bash "$action/run.sh" "$action/task.sh" sequential.tsv > sequential.log
 grep -Fq 'workers: 1, GOMAXPROCS: default' sequential.log
 GOMAXPROCS=3 MAX_PARALLEL=1 bash "$action/run.sh" "$action/task.sh" '' > override.log
@@ -88,5 +90,8 @@ if GO_MODULE_TASK=test MAX_PARALLEL=auto bash "$action/run.sh" "$test_worker" te
 fi
 grep -Fxq 'Running test across 3 modules (workers: 3, GOMAXPROCS: 1)' test.log
 grep -Fq 'Finished test ./third: pass' test.log
+printf 'Test results\n' | diff - "$GITHUB_STEP_SUMMARY"
+grep -Fq '### lint:' timings
+grep -Fq '### test:' timings
 printf './second module\tpass\tfail\tpass\n./skip\tfail\tskipped\tskipped\n./third\tpass\tpass\tpass\n' | diff - <(cut -f1-4 tests.tsv)
 [[ -f 'artifacts/junit/second module.xml' && -f artifacts/coverage/third.out ]]

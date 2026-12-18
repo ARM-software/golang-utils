@@ -45,13 +45,14 @@ xargs -0 -n 2 -P "$MAX_PARALLEL" bash "$worker" < "$state/jobs" || failed=1
 elapsed=$SECONDS
 echo "Finished $GO_MODULE_TASK across $count modules in ${elapsed}s"
 
-if [[ -n "${GITHUB_STEP_SUMMARY:-}" && -f "$state/0.time" ]]; then
+summary=${GO_MODULE_TIMINGS_FILE:-${GITHUB_STEP_SUMMARY:-}}
+if [[ -n "$summary" && -f "$state/0.time" ]]; then
   {
     printf '### %s: %d modules in %ds (workers: %d)\n\n' "$GO_MODULE_TASK" "$count" "$elapsed" "$MAX_PARALLEL"
     printf 'Slowest modules by elapsed time:\n\n| Module | Status | Duration |\n| --- | --- | ---: |\n'
     sort -nr "$state"/*.time | awk -F '\t' 'NR <= 5 {printf "| `%s` | %s | %ds |\n", $3, $2, $1}'
     printf '\n'
-  } >> "$GITHUB_STEP_SUMMARY"
+  } >> "$summary"
 fi
 
 for ((i=0; i<count; i++)); do

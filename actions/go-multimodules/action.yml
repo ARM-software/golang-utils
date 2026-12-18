@@ -50,10 +50,17 @@ runs:
         max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}
         modules: ${{ steps.detect.outputs.modules }}
+    - name: Collect verification timings for the end of the summary
+      if: ${{ inputs.task == 'verify' }}
+      id: timings
+      shell: bash
+      run: echo "file=$(mktemp)" >> "$GITHUB_OUTPUT"
     - name: Generate action in every module
       if: ${{ inputs.task == 'verify' }}
       continue-on-error: true
       uses: $/actions/run-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: generate
         max-parallel: '1'
@@ -64,6 +71,8 @@ runs:
       if: ${{ always() && inputs.task == 'verify' }}
       continue-on-error: true
       uses: $/actions/run-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         task: lint
         max-parallel: ${{ inputs.lint-max-parallel }}
@@ -74,6 +83,8 @@ runs:
     - name: Test modules, merge coverage and publish reports
       if: ${{ always() && inputs.task == 'verify' }}
       uses: $/actions/test-go-modules
+      env:
+        GO_MODULE_TIMINGS_FILE: ${{ steps.timings.outputs.file }}
       with:
         max-parallel: ${{ inputs.max-parallel }}
         build-tags: ${{ inputs.build-tags }}

@@ -53,7 +53,8 @@ Go execution slots each.
 
 The log shows each module starting and finishing in real time, including
 its status and elapsed seconds. Compare the total stage time and the five
-slowest modules in the job summary when tuning worker counts. Module times
+slowest modules under **Module timings** at the end of the verification
+summary, after the test results, coverage and artefact links. Module times
 overlap, so their sum can exceed the stage time.
 
 Use `max-parallel: '1'` for tasks that share mutable files or resources.
