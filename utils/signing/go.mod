@@ -16,9 +16,9 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.1
-	github.com/ARM-software/golang-utils/utils/encryption v1.178.1
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.179.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.179.0
+	github.com/ARM-software/golang-utils/utils/encryption v1.179.0
 	golang.org/x/text v0.45.0 // indirect
 )
 

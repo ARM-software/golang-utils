@@ -14,7 +14,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 )
 
-require github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
+require github.com/ARM-software/golang-utils/utils/commonerrors v1.179.0
 
 replace github.com/ARM-software/golang-utils/utils/commonerrors => ../commonerrors
 

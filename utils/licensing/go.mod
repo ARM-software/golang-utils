@@ -9,23 +9,22 @@ require (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/ptr v1.178.1 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.178.1 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.178.1 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.179.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.179.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.179.0 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
 	go.mongodb.org/mongo-driver v1.17.7 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/text v0.45.0 // indirect
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.178.1
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.178.1
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.178.1
-	github.com/ARM-software/golang-utils/utils/field v1.178.1
-	github.com/ARM-software/golang-utils/utils/reflection v1.178.1
+	github.com/ARM-software/golang-utils/utils/collection v1.179.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.179.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.179.0
+	github.com/ARM-software/golang-utils/utils/field v1.179.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.179.0
 	github.com/github/go-spdx/v2 v2.8.0 // indirect
 )
 
