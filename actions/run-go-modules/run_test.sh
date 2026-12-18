@@ -43,7 +43,7 @@ if MAX_PARALLEL=auto bash "$action/run.sh" "$action/task.sh" results.tsv > log; 
   echo 'Expected the failed module to fail the action' >&2
   exit 1
 fi
-grep -q 'up to 2 concurrent processes' log
+grep -Fxq 'Running lint across 4 modules with up to 2 concurrent processes' log
 printf './first\tpass\n./second module\tfail\n./third\tpass\n./skip\tskipped\n' | diff - results.tsv
 
 printf '#!/usr/bin/env bash\n[[ " $* " != *" --allow-parallel-runners "* ]]\n' > bin/golangci-lint
@@ -75,9 +75,10 @@ mkdir -p artifacts/junit artifacts/coverage
 export MODULES=$'./second module\n./skip\n./third'
 export GENERATION_RESULTS=generate.tsv LINT_RESULTS=results.tsv
 export TEST_GOOS='' TEST_GOARCH='' ENABLE_RACE=false
-if MAX_PARALLEL=2 bash "$action/run.sh" "$test_worker" tests.tsv; then
+if GO_MODULE_TASK=test MAX_PARALLEL=2 bash "$action/run.sh" "$test_worker" tests.tsv > test.log; then
   echo 'Expected failed prerequisites to fail verification' >&2
   exit 1
 fi
+grep -Fxq 'Running test across 3 modules with up to 2 concurrent processes' test.log
 printf './second module\tpass\tfail\tpass\n./skip\tfail\tskipped\tskipped\n./third\tpass\tpass\tpass\n' | diff - <(cut -f1-4 tests.tsv)
 [[ -f 'artifacts/junit/second module.xml' && -f artifacts/coverage/third.out ]]

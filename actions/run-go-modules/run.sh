@@ -28,7 +28,7 @@ done <<< "$MODULES"
 if (( count == 0 )); then echo 'No Go modules supplied or detected' >&2; exit 1; fi
 if (( ${#MAX_PARALLEL} > ${#count} || MAX_PARALLEL > count )); then MAX_PARALLEL=$count; fi
 export MAX_PARALLEL
-echo "Running $count modules with up to $MAX_PARALLEL concurrent processes"
+echo "Running $GO_MODULE_TASK across $count modules with up to $MAX_PARALLEL concurrent processes"
 
 # xargs starts the next pending module as soon as a slot becomes available.
 # Keep the sequential path live and buffer concurrent logs to avoid interleaving.
