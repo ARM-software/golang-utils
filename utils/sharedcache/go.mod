@@ -89,7 +89,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.179.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.179.0 // indirect
 	github.com/ARM-software/golang-utils/utils/validation v1.179.0
-	github.com/dmarkham/enumer v1.6.3 // indirect
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

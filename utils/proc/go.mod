@@ -101,7 +101,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/subprocess/command v1.179.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/multiplication v1.179.0 // indirect
 	github.com/ARM-software/golang-utils/utils/units/size v1.179.0 // indirect
-	github.com/dmarkham/enumer v1.6.3 // indirect
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0 // indirect
