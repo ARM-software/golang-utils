@@ -81,7 +81,7 @@ means `golang-utils-paths`.
 | Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `modules`, `generation` |
 | Modernise APIs without breaking existing callers | `compatibility`, `releases` |
 | Check behaviour across platforms | `testing`, `platform`, `error-handling` |
-| Manage work and shutdown | `context`, `orchestration`, `resources`, `subprocess` |
+| Manage work and shutdown | `context`, `execution-groups`, `orchestration`, `resources`, `subprocess` |
 | Read and write files | `filesystem`, `paths`, `safe-io` |
 | Connect to services | `git`, `http-clients`, `http-api` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
