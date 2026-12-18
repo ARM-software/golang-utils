@@ -8,11 +8,6 @@ metadata:
     and [repository rules](https://github.com/ARM-software/golang-utils/tree/master/utils/validation).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Put rules at the typed boundary
 
 Decode into a typed value first. Establish which inputs are required, then

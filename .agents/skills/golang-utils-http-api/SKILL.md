@@ -8,11 +8,6 @@ metadata:
     and [header helpers](https://github.com/ARM-software/golang-utils/blob/master/utils/http/headers/headers.go).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Adapt an API response once
 
 Keep generated client code separate from domain logic. Wrap the endpoint

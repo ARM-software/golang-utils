@@ -9,11 +9,6 @@ metadata:
     [enumer](https://github.com/dmarkham/enumer).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Generate from the owning module
 
 Find the source declaration and its nearest `go.mod`. Check the generator's

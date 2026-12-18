@@ -9,11 +9,6 @@ metadata:
     and [YAML 1.2.2](https://yaml.org/spec/1.2.2/).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Use the repository codecs
 
 Prefer `utils/serialisation/json` and `utils/serialisation/yaml` for new

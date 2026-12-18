@@ -10,11 +10,6 @@ metadata:
     [errortest](https://github.com/ARM-software/golang-utils/tree/master/utils/commonerrors/errortest).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Test the public contract
 
 Choose a behaviour that could regress. Use an external `_test` package when

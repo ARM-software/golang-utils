@@ -9,11 +9,6 @@ metadata:
     and [waiting helpers](https://github.com/ARM-software/golang-utils/blob/master/utils/parallelisation/parallelisation.go).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Give cancellation an owner
 
 Accept `ctx context.Context` first. Pass it to every operation that can block.

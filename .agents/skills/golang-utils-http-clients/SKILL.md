@@ -8,11 +8,6 @@ metadata:
     [cleanhttp](https://github.com/hashicorp/go-cleanhttp) and [net/http](https://pkg.go.dev/net/http).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Choose a client by lifetime and retry policy
 
 Accept `http.IClient` from `utils/http` at a reusable boundary. Use an alias

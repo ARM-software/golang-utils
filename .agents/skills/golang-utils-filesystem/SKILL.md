@@ -8,11 +8,6 @@ metadata:
     and [io/fs](https://pkg.go.dev/io/fs).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Match the filesystem to its owner
 
 Accept `filesystem.FS` where a caller chooses storage. Pass that same value

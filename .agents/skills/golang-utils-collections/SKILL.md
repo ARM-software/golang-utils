@@ -9,11 +9,6 @@ metadata:
     and [Go iterators](https://pkg.go.dev/iter).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Select a helper by the operation
 
 Use `collection.Map` for one result per item and `MapWithError` for a

@@ -8,11 +8,6 @@ metadata:
     and [Viper](https://github.com/spf13/viper).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Resolve configuration before use
 
 Give the owning package a typed configuration struct. Keep `mapstructure`

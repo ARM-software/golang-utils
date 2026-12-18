@@ -8,11 +8,6 @@ metadata:
     and [validation rules](https://github.com/ARM-software/golang-utils/blob/master/utils/filesystem/rules.go).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Identify the path namespace first
 
 Keep URL paths, Git tree entries and `io/fs` names slash-separated. Reserve

@@ -8,11 +8,6 @@ metadata:
 description: Design, implement or review functional options in golang-utils, including defaults, reusable option groups, validation and concurrent per-call overrides.
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Functional options in golang-utils
 
 References: [functional options](https://golang.cafe/blog/golang-functional-options-pattern)

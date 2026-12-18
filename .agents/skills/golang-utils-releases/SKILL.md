@@ -8,11 +8,6 @@ metadata:
     [SemVer](https://semver.org/) and [Go major version suffixes](https://go.dev/ref/mod#major-version-suffix).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Prepare a compatible change
 
 Start with what consumers import. Check public symbols, interface method sets,

@@ -1,7 +1,3 @@
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
 # Use repository skills in a coding harness
 
 Open the repository root in your harness. If it discovers `.agents/skills`

@@ -8,11 +8,6 @@ metadata:
     and [go-git](https://pkg.go.dev/github.com/go-git/go-git/v5).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Choose the smallest Git operation
 
 Use `utils/git` instead of parsing shell output. For the current revision

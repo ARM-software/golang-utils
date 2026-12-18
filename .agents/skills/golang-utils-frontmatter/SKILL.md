@@ -8,11 +8,6 @@ metadata:
     and [YAML extraction](https://github.com/ARM-software/golang-utils/tree/master/utils/serialisation/yaml/frontmatter).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Decide which parts of the document are needed
 
 Use `utils/serialisation/frontmatter.NewParser` for metadata only. Choose

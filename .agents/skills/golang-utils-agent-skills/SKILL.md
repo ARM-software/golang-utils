@@ -9,11 +9,6 @@ metadata:
     and [skills CLI](https://github.com/vercel-labs/skills).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Maintain repository skills
 
 Place a focused `SKILL.md` in `.agents/skills/golang-utils-<topic>/`.

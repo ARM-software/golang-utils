@@ -9,11 +9,6 @@ metadata:
     [Go workspaces](https://go.dev/ref/mod#workspaces).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Choose the owning module
 
 1. Find the nearest `go.mod` above the code. Search `utils/` for an existing

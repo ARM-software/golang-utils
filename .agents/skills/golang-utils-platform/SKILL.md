@@ -8,11 +8,6 @@ metadata:
     and [Go build constraints](https://pkg.go.dev/go/build#hdr-Build_Constraints).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Isolate host-specific behaviour
 
 Determine whether the behaviour belongs to the host or the supplied

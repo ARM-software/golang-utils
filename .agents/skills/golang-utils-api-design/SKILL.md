@@ -9,11 +9,6 @@ metadata:
     [Go documentation comments](https://go.dev/doc/comment).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Review the API from a caller's package
 
 Write the intended call first. Read it with its package qualifier. Keep

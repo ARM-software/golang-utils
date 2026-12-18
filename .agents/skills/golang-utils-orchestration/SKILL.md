@@ -8,11 +8,6 @@ metadata:
     and [saga implementation](https://github.com/ARM-software/golang-utils/tree/master/utils/transaction/saga).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Specify the failure policy before choosing concurrency
 
 List which steps depend on earlier output. Run dependent steps sequentially.

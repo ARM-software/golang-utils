@@ -8,11 +8,6 @@ metadata:
 description: Define or review Go interfaces in ARM-software/golang-utils, generate module-local and shared GoMock mocks, and verify their module dependencies.
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Skill: Go interfaces and mocks in golang-utils
 
 Use this guide when designing, implementing or reviewing an interface.

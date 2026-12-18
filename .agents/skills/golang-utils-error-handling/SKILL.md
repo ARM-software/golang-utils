@@ -8,11 +8,6 @@ metadata:
 description: Use commonerrors in golang-utils to classify, wrap, combine and test Go errors while preserving public sentinel identities, cancellation and safe diagnostics.
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Error handling with commonerrors
 
 References: [Go error inspection](https://pkg.go.dev/errors) and

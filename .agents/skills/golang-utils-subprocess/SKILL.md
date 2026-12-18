@@ -8,11 +8,6 @@ metadata:
     and [Go process execution](https://pkg.go.dev/os/exec).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Decide who waits for the child
 
 Use `subprocess.Output` for small captured output and `Execute` for a

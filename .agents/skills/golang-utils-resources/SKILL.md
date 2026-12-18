@@ -8,11 +8,6 @@ metadata:
     [parallelisation](https://github.com/ARM-software/golang-utils/tree/master/utils/parallelisation).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Make ownership visible
 
 For every acquisition identify who closes the resource, including on failure.

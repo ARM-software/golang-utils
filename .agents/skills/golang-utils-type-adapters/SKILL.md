@@ -9,11 +9,6 @@ metadata:
     and [safe conversions](https://github.com/ARM-software/golang-utils/tree/master/utils/safecast).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Preserve the meaning of each field
 
 Decode at the boundary, validate, then map to the receiving package's types.

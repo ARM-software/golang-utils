@@ -8,11 +8,6 @@ metadata:
     and [encoding/csv](https://pkg.go.dev/encoding/csv).
 ---
 
-<!--
-Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
--->
-
 # Preserve the input grammar
 
 For simple comma-separated values use `collection.ParseCommaSeparatedList`.
