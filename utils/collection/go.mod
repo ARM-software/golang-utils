@@ -27,7 +27,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/reflection v1.179.0
 	github.com/ARM-software/golang-utils/utils/safecast v1.179.0
 	github.com/ARM-software/golang-utils/utils/value v1.179.0
-	github.com/dmarkham/enumer v1.6.3 // indirect
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	go.mongodb.org/mongo-driver v1.17.7 // indirect
