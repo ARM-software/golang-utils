@@ -12,13 +12,14 @@ require (
 	github.com/ARM-software/golang-utils/utils/serialisation v1.180.0
 	github.com/ARM-software/golang-utils/utils/serialization v1.180.0
 	github.com/ARM-software/golang-utils/utils/transaction v1.180.0
-	github.com/bmatcuk/doublestar/v3 v3.0.0
 	github.com/go-logr/logr v1.4.4
 	go.uber.org/mock v0.6.0
 )
 
 require (
 	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
+	github.com/bmatcuk/doublestar/v3 v3.0.0 // indirect
+	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
 )
 

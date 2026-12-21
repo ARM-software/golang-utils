@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 Use these task guides alongside the generated Go API reference.
 
 - [Repository skills](skills.md): discover and load skills in a coding harness.
+- [Public API dependencies](public-api-dependencies.md): keep implementation
+  choices out of exported Go contracts and preserve existing callers.
 
 - [Go modules](go-modules.md): consuming individual modules, developing with
   the repository workspace, running checks, and preparing [CDS](https://github.com/ARMmbed/continuous-delivery-scripts) releases.

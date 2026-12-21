@@ -18,6 +18,10 @@ func (w *wrappedFS) Open(name string) (fs.File, error) {
 	return w.filesystem.GenericOpen(name)
 }
 
+func (w *wrappedFS) Stat(name string) (fs.FileInfo, error) {
+	return w.filesystem.Stat(name)
+}
+
 // ConvertToIOFilesystem converts a filesystem FS to a io/fs FS
 func ConvertToIOFilesystem(filesystem FS) (fs.FS, error) {
 	if filesystem == nil {

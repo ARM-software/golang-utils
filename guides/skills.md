@@ -79,6 +79,7 @@ means `golang-utils-paths`.
 | Task | Skills |
 | --- | --- |
 | Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `generation` |
+| Keep third-party types out of public APIs | `api-design`, `interfaces`, `compatibility`, `releases` |
 | Choose module boundaries and create modules | `modules`, `new-module` |
 | Modernise APIs without breaking existing callers | `compatibility`, `releases` |
 | Choose a version increment or write and review news files | `versioning`, `releases` |
@@ -88,4 +89,5 @@ means `golang-utils-paths`.
 | Connect to services | `git`, `http-clients`, `http-api` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
 | Transform data | `collections`, `list-parsing`, `type-adapters` |
+| Check whether a string or pointer is blank, missing or set | `emptiness` |
 | Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |

@@ -6,6 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 
 These guides describe transitions between supported APIs and import paths:
 
+- [Filesystem globbing](filesystem-glob.md): use `GenericOpen` and understand
+  how the move to doublestar v4 preserves existing implementations.
 - [Replacing ozzo `validation.Required`](ozzo-required.md): preserve pre-v4.4
   zero-valued struct semantics with `utils/validation.IsRequired`.
 - [Migrating pagination](pagination.md): upgrade the collection and pagination

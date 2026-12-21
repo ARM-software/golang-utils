@@ -16,6 +16,11 @@ A method added to an interface can break an external implementation even
 when all local tests pass. Prefer an optional capability, an additive
 constructor or a forwarding package for a moved API.
 
+Before upgrading, check whether the dependency appears in exported types,
+including aliases and embedded interfaces. Compile an old implementation
+against the new interface and a new implementation against the old contract.
+See the [public API dependency guide](https://github.com/ARM-software/golang-utils/blob/master/guides/public-api-dependencies.md).
+
 For a dependency upgrade, inspect the owning module's `go mod why -m` and
 `go list -m all` output with `GOWORK=off`. Upgrade the specific dependency
 with `go get module@version`, tidy, and review direct and indirect changes.

@@ -24,10 +24,17 @@ can use a global filesystem and silently bypass the injected one.
 | Standard library integration | `ConvertToIOFilesystem` or `ConvertFromIOFilesystem` |
 
 Close a root you create. Views share the source's lifetime. `NewBasePathFs`
-only restricts paths lexically; use `NewOsBasePathFs` for OS symlink
+uses the source's separator, including slash paths on Windows, and only
+restricts paths lexically. Use `NewOsBasePathFs` for OS symlink
 containment. For ZIP and TAR readers inspect the archive constructors and
 limits before exposing a view. Check which operations an adapter supports
 instead of assuming every `io/fs.FS` can write or inspect links.
+
+Use `fs.Glob(filesystem.FilePathJoin(fs, dir, "**", "*.go"))` for recursive
+matches on an injected filesystem. `doublestar.FilepathGlob` searches the host
+instead. Use `GenericOpen` for reading files. Custom `FS` implementations
+must retain the `LegacyDoubleStarFile` return type on `Open` for compatibility
+with doublestar v3 and can delegate to `GenericOpen`.
 
 Exercise the same behaviour with `filesystemtest.NewTestFs` on more than one
 backend. Use an OS-backed temporary root for concurrent access, permissions
