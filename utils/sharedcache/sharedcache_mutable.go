@@ -31,7 +31,7 @@ func NewSharedMutableCacheRepository(cfg *Configuration, fs filesystem.FS) (repo
 		return
 	}
 	if reflection.IsEmpty(cfg.Timeout) {
-		err = fmt.Errorf("%w: cache timeout cannot be unset", commonerrors.ErrUndefined)
+		err = commonerrors.New(commonerrors.ErrUndefined, "cache timeout cannot be unset")
 	}
 	repository = &SharedMutableCacheRepository{
 		AbstractSharedCacheRepository: *abstractCache,
@@ -53,7 +53,7 @@ func (s *SharedMutableCacheRepository) Fetch(ctx context.Context, key, dest stri
 		return
 	}
 	if !remoteExists {
-		return fmt.Errorf("no cache entry for key [%v]: %w", key, commonerrors.ErrNotFound)
+		return commonerrors.Newf(commonerrors.ErrNotFound, "no cache entry for key [%v]", key)
 	}
 
 	cachedPackage, err := s.findCachedPackageFromEntryDir(ctx, key, remoteDir)
@@ -140,7 +140,7 @@ func (s *SharedMutableCacheRepository) findCachedPackageFromEntryDir(ctx context
 	}
 	cachedPackage = getCachedPackagePath(entryDir)
 	if !s.fs.Exists(cachedPackage) {
-		err = fmt.Errorf("no entry for key [%v] in cache: %w", key, commonerrors.ErrEmpty)
+		err = commonerrors.Newf(commonerrors.ErrEmpty, "no entry for key [%v] in cache", key)
 	}
 	return
 }
