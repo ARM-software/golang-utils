@@ -32,7 +32,8 @@ not contain an older commit.
 
 For GitHub over HTTPS, use `cfg, err := cfg.WithGitHubAuthentication(token)`
 and check the error. The returned copy replaces SSH and basic credentials.
-Use `GitActionConfig.ResolveAuth` and the SSH configuration helpers. Keep
+For a single file use `fetchgit.WithGitHubAuthentication(token)` with
+`utils/fetch/git`. Use `GitActionConfig.ResolveAuth` and the SSH configuration helpers. Keep
 credentials out of repository URLs and logs. Test with a temporary local
 repository: move a branch, resolve an annotated tag, check the original
 commit and exercise a missing reference. See `utils/git/revision_test.go`.

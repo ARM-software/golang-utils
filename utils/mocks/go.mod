@@ -33,6 +33,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/config v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/diodes v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/encoding v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/fetch v1.180.0
 	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/hashing v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/http v1.180.0
@@ -255,3 +256,5 @@ replace github.com/ARM-software/golang-utils/utils/subprocess/supervisor => ../s
 replace github.com/ARM-software/golang-utils/utils/units/multiplication => ../units/multiplication
 
 replace github.com/ARM-software/golang-utils/utils/units/size => ../units/size
+
+replace github.com/ARM-software/golang-utils/utils/fetch => ../fetch
