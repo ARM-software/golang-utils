@@ -62,7 +62,7 @@ func (e *ErrorResponseForTest) UnmarshalJSON(data []byte) (err error) {
 		"requestId",
 	}
 
-	allProperties := make(map[string]interface{})
+	allProperties := make(map[string]any)
 
 	err = json.Unmarshal(data, &allProperties)
 

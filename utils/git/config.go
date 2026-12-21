@@ -3,6 +3,8 @@
 package git
 
 import (
+	"net/url"
+
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
@@ -191,6 +193,23 @@ func NewGitActionConfig(url string) GitActionConfig {
 	return GitActionConfig{
 		URL: url,
 	}
+}
+
+// WithGitHubAuthentication returns a copy configured for GitHub token
+// authentication over HTTPS. It replaces any SSH or basic credentials.
+func (c GitActionConfig) WithGitHubAuthentication(token string) (GitActionConfig, error) {
+	if reflection.IsEmpty(token) {
+		return GitActionConfig{}, commonerrors.UndefinedParameter("GitHub token")
+	}
+	if reflection.IsNotEmpty(c.URL) {
+		repository, err := url.Parse(c.URL)
+		if err != nil || repository.Scheme != "https" || reflection.IsEmpty(repository.Hostname()) || repository.User != nil {
+			return GitActionConfig{}, commonerrors.New(commonerrors.ErrInvalid, "GitHub authentication requires an HTTPS repository URL without credentials")
+		}
+	}
+	c.SSH = SSHAuthConfig{}
+	c.Auth = http.BasicAuth{Username: "x-access-token", Password: token}
+	return c, nil
 }
 
 // NewSSHGitActionConfig creates a GitActionConfig pre-populated for SSH

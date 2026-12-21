@@ -4,15 +4,17 @@ package http
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
 
+	headernames "github.com/go-http-utils/headers"
 	"github.com/hashicorp/go-cleanhttp"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
+	"github.com/ARM-software/golang-utils/utils/http/headers"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
@@ -42,28 +44,24 @@ func NewPlainHTTPClient() IClient {
 	return NewGenericClient(nil)
 }
 
-func (c *GenericClient) Head(url string) (*http.Response, error) {
-	return c.client.Head(url)
+func (c *GenericClient) Head(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodHead, url, "", nil, opts...)
 }
 
-func (c *GenericClient) Post(url, contentType string, rawBody interface{}) (*http.Response, error) {
-	b, err := determineBodyReader(rawBody)
-	if err != nil {
-		return nil, err
-	}
-	return c.client.Post(url, contentType, b)
+func (c *GenericClient) Post(url, contentType string, rawBody any, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodPost, url, contentType, rawBody, opts...)
 }
 
-func (c *GenericClient) PostForm(url string, data url.Values) (*http.Response, error) {
-	return c.client.PostForm(url, data)
+func (c *GenericClient) PostForm(url string, data url.Values, opts ...RequestOptions) (*http.Response, error) {
+	return c.Post(url, headers.MIMEXWWWFormURLEncoded, data.Encode(), opts...)
 }
 
 func (c *GenericClient) StandardClient() *http.Client {
 	return c.client
 }
 
-func (c *GenericClient) Get(url string) (*http.Response, error) {
-	return c.client.Get(url)
+func (c *GenericClient) Get(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodGet, url, "", nil, opts...)
 }
 
 // Do sends the provided HTTP request using the underlying http.Client
@@ -77,16 +75,15 @@ func (c *GenericClient) Get(url string) (*http.Response, error) {
 // If either validation fails, an UndefinedVariable error is returned.
 //
 // Security considerations
-// This method intentionally delegates full request validation and
-// authorisation decisions to the caller. In particular, it does not
-// enforce host allow-listing, scheme restrictions, redirect policies,
-// or other SSRF mitigations.
+// Callers validate the initial URL and decide which hosts are permitted.
+// Without options, Do uses the underlying client's policies. With options,
+// it applies overrides to a private request and client for this call only.
 //
 // Static analysis tools (e.g. gosec G704) flag direct execution of
 // externally influenced requests as a potential Server-Side Request
 // Forgery (SSRF) risk. This behaviour is deliberate: callers are
 // responsible for validating and constraining req before invoking Do.
-func (c *GenericClient) Do(req *http.Request) (resp *http.Response, err error) {
+func (c *GenericClient) Do(req *http.Request, opts ...RequestOptions) (resp *http.Response, err error) {
 	if reflection.IsEmpty(req) {
 		err = commonerrors.UndefinedVariable("request")
 		return
@@ -95,36 +92,49 @@ func (c *GenericClient) Do(req *http.Request) (resp *http.Response, err error) {
 		err = commonerrors.UndefinedVariable("request's target (URL)")
 		return
 	}
+	if len(opts) != 0 {
+		return doWithOptions(c, req, opts)
+	}
 	resp, err = c.client.Do(req) //nolint:gosec //G704: SSRF via taint analysis (gosec) It is user's responsibility to check the request
 	return
 }
 
-func (c *GenericClient) Delete(url string) (*http.Response, error) {
-	req, err := http.NewRequest(http.MethodDelete, url, nil)
+// doWithOptions isolates all per-call state before using the shared transport.
+func doWithOptions(client IClient, req *http.Request, opts []RequestOptions) (*http.Response, error) {
+	if req == nil || req.URL == nil {
+		return nil, commonerrors.UndefinedVariable("HTTP request URL")
+	}
+	request := req.Clone(req.Context())
+	var settings requestOptions
+	err := collection.EachSlice(opts, func(opt RequestOptions) error {
+		if opt == nil {
+			return commonerrors.UndefinedParameter("HTTP request option")
+		}
+		return opt(&settings)
+	})
 	if err != nil {
 		return nil, err
 	}
-	return c.Do(req)
+	private, err := requestClient(client, request, settings)
+	if err != nil {
+		return nil, err
+	}
+	if err = settings.apply(private, request); err != nil {
+		return nil, err
+	}
+	return NewGenericClient(private).Do(request)
 }
 
-func (c *GenericClient) Put(url string, rawBody interface{}) (*http.Response, error) {
-	b, err := determineBodyReader(rawBody)
-	if err != nil {
-		return nil, err
-	}
-	req, err := http.NewRequest(http.MethodPut, url, b)
-	if err != nil {
-		return nil, err
-	}
-	return c.Do(req)
+func (c *GenericClient) Delete(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodDelete, url, "", nil, opts...)
 }
 
-func (c *GenericClient) Options(url string) (*http.Response, error) {
-	req, err := http.NewRequest(http.MethodOptions, url, nil)
-	if err != nil {
-		return nil, err
-	}
-	return c.Do(req)
+func (c *GenericClient) Put(url string, rawBody any, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodPut, url, "", rawBody, opts...)
+}
+
+func (c *GenericClient) Options(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodOptions, url, "", nil, opts...)
 }
 
 func (c *GenericClient) Close() error {
@@ -132,7 +142,22 @@ func (c *GenericClient) Close() error {
 	return nil
 }
 
-func determineBodyReader(rawBody interface{}) (reader io.Reader, err error) {
+func doRequest(client IClient, method, endpoint, contentType string, body any, opts ...RequestOptions) (*http.Response, error) {
+	reader, err := determineBodyReader(body)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequest(method, endpoint, reader)
+	if err != nil {
+		return nil, err
+	}
+	if method == http.MethodPost {
+		req.Header.Set(headernames.ContentType, contentType)
+	}
+	return client.Do(req, opts...)
+}
+
+func determineBodyReader(rawBody any) (reader io.Reader, err error) {
 	switch body := rawBody.(type) {
 	case []byte:
 		reader = bytes.NewReader(body)
@@ -140,14 +165,12 @@ func determineBodyReader(rawBody interface{}) (reader io.Reader, err error) {
 		reader = bytes.NewReader(body.Bytes())
 	case string:
 		reader = strings.NewReader(body)
-	case *bytes.Reader:
-	case io.ReadSeeker:
 	case io.Reader:
 		reader = body
 	case nil:
 
 	default:
-		err = fmt.Errorf("%w: cannot handle body's type %T", commonerrors.ErrInvalid, rawBody)
+		err = commonerrors.Newf(commonerrors.ErrInvalid, "cannot handle body's type %T", rawBody)
 	}
 	return
 }

@@ -107,7 +107,7 @@ func (s *SharedImmutableCacheRepository) Fetch(ctx context.Context, key, dest st
 		return
 	}
 	if !remoteExists {
-		err = fmt.Errorf("no cache entry for key [%v]: %w", key, commonerrors.ErrNotFound)
+		err = commonerrors.Newf(commonerrors.ErrNotFound, "no cache entry for key [%v]", key)
 		return
 	}
 	err = s.setUpLocalDestination(ctx, dest)
@@ -221,7 +221,7 @@ func (s *SharedImmutableCacheRepository) findCachedPackageFromEntryDir(ctx conte
 		return
 	}
 	if len(files) == 0 {
-		err = fmt.Errorf("no entry for key [%v] in cache: %w", key, commonerrors.ErrEmpty)
+		err = commonerrors.Newf(commonerrors.ErrEmpty, "no entry for key [%v] in cache", key)
 		return
 	}
 	cachedPackage = filepath.Join(entryDir, files[0])

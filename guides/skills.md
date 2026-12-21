@@ -86,8 +86,11 @@ means `golang-utils-paths`.
 | Check behaviour across platforms | `testing`, `test-helpers`, `platform`, `error-handling` |
 | Manage work and shutdown | `context`, `execution-groups`, `orchestration`, `resources`, `subprocess` |
 | Read and write files | `filesystem`, `paths`, `safe-io` |
+| Retrieve one file from a filesystem, HTTP(S) or Git with a size limit or digest check | `fetch` |
 | Connect to services | `git`, `http-clients`, `http-api` |
+| Set, parse and sanitise HTTP headers or handle authorisation on redirects | `http-headers`, `http-clients` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
 | Transform data | `collections`, `list-parsing`, `type-adapters` |
+| Convert numeric types, lengths and byte limits with `safecast` | `type-adapters` |
 | Check whether a string or pointer is blank, missing or set | `emptiness` |
 | Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |
