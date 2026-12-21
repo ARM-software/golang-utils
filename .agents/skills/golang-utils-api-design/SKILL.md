@@ -1,6 +1,6 @@
 ---
 name: golang-utils-api-design
-description: Design or refactor exported Go APIs in golang-utils, including naming, initialisms, receivers, package documentation and runnable examples.
+description: Design or review exported Go APIs, avoid exposing third-party implementation types, and check naming, receivers, documentation and examples.
 metadata:
   scope: repo
   references: >-
@@ -28,7 +28,20 @@ solely to forward private implementation details.
 - When replacing a public API, identify existing consumers, explain the
   compatibility strategy and test an old call alongside the preferred one.
 
-Check `go doc .` in the owning module. Use external `Example` functions for
+## Keep implementation dependencies private
+
+Ask whether replacing a library would force callers to edit their imports,
+implementations or mocks. Prefer standard contracts or narrow package-owned
+types. Convert to vendor types inside an adapter. Check embedded methods,
+fields, callbacks, options, constraints and error identities as well as
+direct parameters and results.
+
+An alias preserves type identity **and** the dependency. Use it to preserve
+an existing signature, not to hide a dependency in a new API. See the
+[public API dependency guide](https://github.com/ARM-software/golang-utils/blob/master/guides/public-api-dependencies.md)
+for the `FS.Open` example and compatibility checks.
+
+Check `go doc -all .` in the owning module. Use external `Example` functions for
 compilable examples and `// Output:` only when the output is deterministic.
 
 References: [Effective Go](https://go.dev/doc/effective_go),

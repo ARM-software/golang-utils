@@ -43,6 +43,10 @@ deterministic mock without changing global state.
    Keep options and concrete dependencies outside the interface file.
 5. Keep the contract independent of its implementations and generated mocks.
    In particular, the owning package must build without importing its mocks.
+6. Check whether implementers need a backend import just to satisfy a method
+   signature. Go requires identical return types, even when both implement the
+   same interface. Use an adapter for new integrations. Before changing a
+   published method, review the [public API dependency guide](https://github.com/ARM-software/golang-utils/blob/master/guides/public-api-dependencies.md).
 
 ## Enforce conformance at compile time
 
