@@ -1,0 +1,127 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use repository skills in a coding harness</title>
+  <meta name="description" content="Use repository skills in a coding harness — Golang Utilities.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Use repository skills in a coding harness", "description": "Use repository skills in a coding harness \u2014 Golang Utilities.", "url": "https://arm-software.github.io/golang-utils/guides/skills.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><h1>Use repository skills in a coding harness</h1>
+<h2>What is a skill?</h2>
+<p>A skill is a set of reusable instructions for a specific task, such as
+reviewing a Go interface or testing a module across operating systems.
+You can <a href="../.agents/skills/">browse the skills</a> yourself or ask a coding
+agent to apply them.</p>
+<p>The <a href="https://agentskills.io/specification">Agent Skills specification</a>
+defines a skill as a directory containing a <code>SKILL.md</code> file. Its YAML
+frontmatter gives the skill a name and describes when to use it. A compatible
+coding harness can use that description to select a relevant skill, then
+load the Markdown instructions and examples when needed.</p>
+<h2>Why use skills in golang-utils?</h2>
+<p>Some repository conventions are easy to miss when working in one package.
+For example, a Go workspace can make a module's tests pass even when its
+<code>go.mod</code> lacks a dependency. The <code>golang-utils-modules</code> skill explains how
+to test the module independently with <code>GOWORK=off</code> and check its consumers
+in the workspace.</p>
+<p>Keeping this guidance alongside the code lets contributors review and update
+it as the libraries change. You can refer to a skill by name instead of
+explaining the same conventions in every session.</p>
+<h2>Try a skill</h2>
+<p>Open the repository root in your harness. If it discovers <code>.agents/skills</code>
+automatically, start a new session and ask, for example:</p>
+<blockquote>
+<p>Use <code>golang-utils-testing</code> to check whether this filesystem change needs
+native Windows and macOS tests.</p>
+</blockquote>
+<p>If the harness lists the skill, you are ready. Otherwise, use the
+<a href="https://github.com/vercel-labs/skills">skills CLI</a> with Node.js and npm.
+The examples use <code>npx</code> and version 1.11.0 of the CLI.</p>
+<h2>Discover and install</h2>
+<p>From the repository root, preview the catalogue without installing anything:</p>
+<pre><code class="language-sh">npx skills@1.11.0 add ./.agents/skills --list
+</code></pre>
+<p>For a harness with a separate skills directory, run the following from the
+<strong>destination project</strong>, replacing the path with the absolute path to your
+source checkout. Select your harness when prompted.</p>
+<pre><code class="language-sh">npx skills@1.11.0 add /path/to/golang-utils/.agents/skills --skill golang-utils-testing
+</code></pre>
+<p>For a published version, use the GitHub repository instead. For example,
+to install two skills for Claude Code in the current project:</p>
+<pre><code class="language-sh">npx skills@1.11.0 add ARM-software/golang-utils --skill golang-utils-testing golang-utils-platform --agent claude-code
+npx skills@1.11.0 list
+</code></pre>
+<p>Omit <code>--skill</code> to choose interactively. Leave out <code>--global</code> to keep the
+installation local to the project. <code>metadata.scope: repo</code> describes the
+intended use; it does not control where the CLI installs files. Check the
+destination before confirming: avoid installing over the source catalogue.</p>
+<p>Restart the harness or refresh its skills, then ask it to name the skill
+and explain which checks it recommends. If it cannot find the skill, check
+the project root and the harness's search paths. Use <code>--copy</code> for a harness
+that cannot follow symbolic links. Reinstall local copies after source changes.</p>
+<h2>Choose a skill</h2>
+<p>Each name below takes the prefix <code>golang-utils-</code>. For example, <code>paths</code>
+means <code>golang-utils-paths</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Skills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design and maintain packages</td>
+<td><code>api-design</code>, <code>interfaces</code>, <code>functional-options</code>, <code>generation</code></td>
+</tr>
+<tr>
+<td>Choose module boundaries and create modules</td>
+<td><code>modules</code>, <code>new-module</code></td>
+</tr>
+<tr>
+<td>Modernise APIs without breaking existing callers</td>
+<td><code>compatibility</code>, <code>releases</code></td>
+</tr>
+<tr>
+<td>Check behaviour across platforms</td>
+<td><code>testing</code>, <code>test-helpers</code>, <code>platform</code>, <code>error-handling</code></td>
+</tr>
+<tr>
+<td>Manage work and shutdown</td>
+<td><code>context</code>, <code>execution-groups</code>, <code>orchestration</code>, <code>resources</code>, <code>subprocess</code></td>
+</tr>
+<tr>
+<td>Read and write files</td>
+<td><code>filesystem</code>, <code>paths</code>, <code>safe-io</code></td>
+</tr>
+<tr>
+<td>Connect to services</td>
+<td><code>git</code>, <code>http-clients</code>, <code>http-api</code></td>
+</tr>
+<tr>
+<td>Load and validate settings</td>
+<td><code>configuration</code>, <code>environment</code>, <code>validation</code></td>
+</tr>
+<tr>
+<td>Transform data</td>
+<td><code>collections</code>, <code>list-parsing</code>, <code>type-adapters</code></td>
+</tr>
+<tr>
+<td>Work with structured documents</td>
+<td><code>serialisation</code>, <code>frontmatter</code>, <code>json-schema</code>, <code>agent-skills</code></td>
+</tr>
+</tbody>
+</table></main>
+</body>
+</html>

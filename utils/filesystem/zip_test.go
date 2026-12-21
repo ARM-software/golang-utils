@@ -47,7 +47,7 @@ func TestZip(t *testing.T) {
 					// see Section 4.4.6 of the spec https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
 					// As a result, the built-in timestamp resolution of files in a ZIP archive is only two seconds and so, file timestamps will not be fully preserved when a zip/unzip is performed.
 					// Making the FS think the tree was made 3 seconds ago.
-					tree := GenerateTestFileTree(t, fs, testDir, "", false, time.Now().Add(-3*time.Second), time.Now())
+					tree := generateFixtureTree(t, fs, testDir, time.Now().Add(-3*time.Second))
 
 					// zip the directory into the zipfile
 					err = fs.Zip(testDir, zipfile)
@@ -133,7 +133,7 @@ func TestZipWithExclusion(t *testing.T) {
 					outDir := FilePathJoin(fs, tmpDir, "output")
 
 					// create a file tree for the test
-					tree := GenerateTestFileTree(t, fs, testDir, "", false, time.Now().Add(-3*time.Second), time.Now())
+					tree := generateFixtureTree(t, fs, testDir, time.Now().Add(-3*time.Second))
 
 					exclusionPatterns := []string{".*test2.*", ".*test3.*"}
 
@@ -803,7 +803,7 @@ func TestZipBetweenFilesystemWithDifferentFilePathSeparators(t *testing.T) {
 					outDir := FilePathJoin(fsDest, testDirDest, "output")
 					destZipFile := FilePathJoin(fsDest, testDirDest, "test.zip")
 
-					tree := GenerateTestFileTree(t, fsSrc, testDirSrc, "", false, time.Now(), time.Now())
+					tree := generateFixtureTree(t, fsSrc, testDirSrc, time.Now())
 					tree = append(tree, srcZipfile)
 					// zip the directory into the zipfile
 					err = fsSrc.Zip(testDirSrc, srcZipfile)

@@ -45,19 +45,20 @@ func NewStandardFileSystem() FS {
 	return NewVirtualFileSystem(NewExtendedOsFs(), StandardFS, IdentityPathConverterFunc)
 }
 
-// NewBasePathFs returns a view rooted at basePath on an existing VFS.
+// NewBasePathFs returns a view rooted at basePath using the source VFS's
+// path separator, even when it differs from the host's separator.
 // Pass paths relative to the new root. The restriction is lexical; use
 // [NewOsBasePathFs] when OS symlinks must also stay within the root.
 // The view shares the source's lifetime.
 func NewBasePathFs(source FS, basePath string) (FS, error) {
 	view, err := newAferoView(source, BasePathFS, func(backend afero.Fs) afero.Fs {
+		if source.PathSeparator() != os.PathSeparator {
+			return &virtualBasePathFs{source: source, backend: backend, base: basePath}
+		}
 		return afero.NewBasePathFs(backend, basePath)
 	})
 	if err != nil {
 		return nil, err
-	}
-	if view.PathSeparator() != os.PathSeparator {
-		return nil, commonerrors.New(commonerrors.ErrUnsupported, "Afero BasePathFs requires the platform path separator")
 	}
 	view.pathConverter = IdentityPathConverterFunc
 	view.tempDirectory = "."

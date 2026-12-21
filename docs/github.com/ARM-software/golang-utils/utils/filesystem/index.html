@@ -35,14 +35,14 @@ SPDX-License-Identifier: Apache-2.0
 SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
 <p>Package filesystem defines utilities with regards to filesystem access./*
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 <p>Distributed lock using lock files <a href="https://fileinfo.com/extension/lock">https://fileinfo.com/extension/lock</a>
-<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
@@ -99,7 +99,7 @@ SPDX-License-Identifier: Apache-2.0
   <li><a href="#FilesystemTypeStrings">func FilesystemTypeStrings() []string</a></li>
   <li><a href="#FindAll">func FindAll(dir string, extensions ...string) (files []string, err error)</a></li>
   <li><a href="#FindUp">func FindUp(ctx context.Context, start, pattern string) (string, error)</a></li>
-  <li><a href="#GenerateTestFileTree">func GenerateTestFileTree(t *testing.T, fs FS, testDir, basePath string, withLinks bool, ...) []string</a></li>
+  <li><a href="#GenerateTestFileTree">func GenerateTestFileTree(t T, fs FS, testDir, basePath string, withLinks bool, fileModTime time.Time, ...) []string</a> <span class="deprecated-tag">deprecated</span></li>
   <li><a href="#GetFileSize">func GetFileSize(name string) (size int64, err error)</a></li>
   <li><a href="#Glob">func Glob(pattern string) ([]string, error)</a></li>
   <li><a href="#IdentityPathConverterFunc">func IdentityPathConverterFunc(path string) string</a></li>
@@ -185,9 +185,9 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#NewReadOnlyFs">func NewReadOnlyFs(source FS) (FS, error)</a></li>
           <li><a href="#NewRegexpFs">func NewRegexpFs(source FS, pattern *regexp.Regexp) (FS, error)</a></li>
           <li><a href="#NewStandardFileSystem">func NewStandardFileSystem() FS</a></li>
-          <li><a href="#NewTestFilesystem">func NewTestFilesystem(t *testing.T, pathSeparator rune) FS</a></li>
-          <li><a href="#NewTestFs">func NewTestFs(t *testing.T, fsType FilesystemType) FS</a></li>
-          <li><a href="#NewTestOSFilesystem">func NewTestOSFilesystem(t *testing.T) FS</a></li>
+          <li><a href="#NewTestFilesystem">func NewTestFilesystem(t T, pathSeparator rune) FS</a></li>
+          <li><a href="#NewTestFs">func NewTestFs(t T, fsType FilesystemType) FS</a></li>
+          <li><a href="#NewTestOSFilesystem">func NewTestOSFilesystem(t T) FS</a></li>
           <li><a href="#NewVirtualFileSystem">func NewVirtualFileSystem(vfs afero.Fs, fsType FilesystemType, pathConverter func(path string) string) FS</a></li>
           <li><a href="#NewVirtualFileSystemWithPathSeparator">func NewVirtualFileSystemWithPathSeparator(vfs afero.Fs, fsType FilesystemType, pathConverter func(path string) string, ...) FS</a></li>
           </ul>
@@ -301,7 +301,7 @@ SPDX-License-Identifier: Apache-2.0
   <li>
       <a href="#TestPermissionDeniedFS">type TestPermissionDeniedFS</a>
       <ul>
-          <li><a href="#NewTestPermissionDeniedFS">func NewTestPermissionDeniedFS(t *testing.T) *TestPermissionDeniedFS</a></li>
+          <li><a href="#NewTestPermissionDeniedFS">func NewTestPermissionDeniedFS(t T) *TestPermissionDeniedFS</a></li>
           <li><a href="#TestPermissionDeniedFS.DenyPath">func (fs *TestPermissionDeniedFS) DenyPath(path string)</a></li>
           </ul>
       </li>
@@ -670,14 +670,15 @@ with commonerrors.ErrInvalid. Pattern matching uses the filesystem Glob
 implementation, including doublestar support. If no match is found,
 commonerrors.ErrNotFound is returned. Context cancellation and deadline
 errors are propagated as-is.
-<h4 id="GenerateTestFileTree">func GenerateTestFileTree</h4>
+<details class="deprecated"><summary><h4 id="GenerateTestFileTree">func GenerateTestFileTree <span class="deprecated-tag">deprecated</span></h4></summary>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">GenerateTestFileTree</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">testDir</span><span class="p">,</span><span class="w"> </span><span class="nx">basePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">withLinks</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fileModTime</span><span class="w"> </span><a href="https://pkg.go.dev/time"><span class="nx">time</span></a><span class="p">.</span><a href="https://pkg.go.dev/time#Time"><span class="nx">Time</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fileAccessTime</span><span class="w"> </span><a href="https://pkg.go.dev/time"><span class="nx">time</span></a><span class="p">.</span><a href="https://pkg.go.dev/time#Time"><span class="nx">Time</span></a><span class="p">)</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
-  <p>GenerateTestFileTree generates a file tree for testing purposes and returns a list of all the files and filesystem items created.
-testDir corresponds to the folder where the tree is created
-basePath corresponds to the base path for symlinks
-fileModTime, fileAccessTime are for specifying created files ch times
-<h4 id="GetFileSize">func GetFileSize</h4>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">GenerateTestFileTree</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="nx">fixtureReporter</span><span class="p">](</span><span class="nx">t</span><span class="w"> </span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">testDir</span><span class="p">,</span><span class="w"> </span><span class="nx">basePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">withLinks</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fileModTime</span><span class="w"> </span><a href="https://pkg.go.dev/time"><span class="nx">time</span></a><span class="p">.</span><a href="https://pkg.go.dev/time#Time"><span class="nx">Time</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fileAccessTime</span><span class="w"> </span><a href="https://pkg.go.dev/time"><span class="nx">time</span></a><span class="p">.</span><a href="https://pkg.go.dev/time#Time"><span class="nx">Time</span></a><span class="p">)</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>GenerateTestFileTree creates two directory levels under testDir and returns the
+paths of the generated entries. Each parent has one to ten children, excluding
+optional links. basePath anchors link targets. fileModTime and fileAccessTime
+set the modification and access times of the generated entries.
+<p>Deprecated: Use filesystemtest.GenerateTestFileTree.
+</details><h4 id="GetFileSize">func GetFileSize</h4>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">GetFileSize</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">size</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int64"><span class="kt">int64</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h4 id="Glob">func Glob</h4>
@@ -1272,16 +1273,16 @@ The view shares the source&apos;s lifetime.
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewStandardFileSystem</span><span class="p">()</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewTestFilesystem">func NewTestFilesystem</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewTestFilesystem</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="kd">interface</span><span class="p">{</span><span class="w"> </span><span id="Helper"><span class="nf">Helper</span></span><span class="p">()</span><span class="w"> </span><span class="p">}](</span><span class="nx">t</span><span class="w"> </span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">pathSeparator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewTestFs">func NewTestFs</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFs</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewTestFs</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="nx">fixtureOwner</span><span class="p">](</span><span class="nx">t</span><span class="w"> </span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <p>NewTestFs returns a test filesystem of the requested type. Afero views use
 an in-memory source; the read-only view starts empty, and the regexp view
 matches all file names. Use the view constructors for custom fixtures.
 <h5 id="NewTestOSFilesystem">func NewTestOSFilesystem</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestOSFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewTestOSFilesystem</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="kd">interface</span><span class="p">{</span><span class="w"> </span><span id="Helper"><span class="nf">Helper</span></span><span class="p">()</span><span class="w"> </span><span class="p">}](</span><span class="nx">t</span><span class="w"> </span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
   <h5 id="NewVirtualFileSystem">func NewVirtualFileSystem</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewVirtualFileSystem</span><span class="p">(</span><span class="nx">vfs</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fsType</span><span class="w"> </span><a href="#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">,</span><span class="w"> </span><span class="nx">pathConverter</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a></pre>
@@ -1629,7 +1630,7 @@ To mitigate this problem, a &quot;heart bit&quot; file is modified regularly by 
 </span><span class="p">}</span></pre>
     <h5 id="NewTestPermissionDeniedFS">func NewTestPermissionDeniedFS</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestPermissionDeniedFS</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#TestPermissionDeniedFS"><span class="nx">TestPermissionDeniedFS</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewTestPermissionDeniedFS</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><span class="kd">interface</span><span class="p">{</span><span class="w"> </span><span id="Helper"><span class="nf">Helper</span></span><span class="p">()</span><span class="w"> </span><span class="p">}](</span><span class="nx">t</span><span class="w"> </span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#TestPermissionDeniedFS"><span class="nx">TestPermissionDeniedFS</span></a></pre>
   <p>NewTestPermissionDeniedFS returns an in-memory test filesystem that can be
 configured to fail with a permission error for a chosen path and its
 descendants.

@@ -6,28 +6,24 @@ require (
 	github.com/deckarep/golang-set/v2 v2.9.0
 	github.com/go-faker/faker/v4 v4.12.1
 	github.com/stretchr/testify v1.12.1
-	go.uber.org/atomic v1.12.0
 	go.uber.org/mock v0.6.0
 )
 
 require (
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
-	github.com/petermattis/goid v0.0.0-20250813065127-a731cc31b4fe // indirect
-	github.com/sasha-s/go-deadlock v0.3.9 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.179.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.179.0
-	github.com/ARM-software/golang-utils/utils/field v1.179.0
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.179.0
-	github.com/ARM-software/golang-utils/utils/ptr v1.179.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.179.0
-	github.com/ARM-software/golang-utils/utils/safecast v1.179.0
-	github.com/ARM-software/golang-utils/utils/value v1.179.0
-	github.com/dmarkham/enumer v1.6.3 // indirect
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
+	github.com/ARM-software/golang-utils/utils/field v1.180.0
+	github.com/ARM-software/golang-utils/utils/ptr v1.180.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
+	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
+	github.com/ARM-software/golang-utils/utils/value v1.180.0
+	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	go.mongodb.org/mongo-driver v1.17.7 // indirect

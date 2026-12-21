@@ -42,6 +42,38 @@ changes to the action. The action lives at <code>actions/go-multimodules/action.
 <p>The top-level action composes <code>detect-go-modules</code>, <code>run-go-modules</code> (for
 generation and lint), and <code>test-go-modules</code> (for JUnit and merged coverage).
 Use it for the complete pipeline, or call any of its components on their own.</p>
+<h2>Control module concurrency</h2>
+<p><code>go-multimodules</code>, <code>run-go-modules</code> and <code>test-go-modules</code> accept
+<code>max-parallel</code>. The default, <code>auto</code>, runs lint sequentially because the
+linter already parallelises its work. For other standalone tasks and tests,
+<code>auto</code> runs up to one module per available logical CPU, capped at the number
+of modules. Set a positive integer to override it.</p>
+<p>For example, use <code>max-parallel: '2'</code> alongside <code>task: verify</code> to generate
+and lint sequentially, then test two modules at a time. To opt into parallel
+lint during verification, set <code>lint-max-parallel</code> separately. Each stage
+waits for all workers and merges their logs and results in input order.
+Failures do not cancel independent modules. The final report includes available
+JUnit and coverage data even when some tests fail.</p>
+<p>Module concurrency and Go runtime concurrency are independent. All three
+actions leave <code>GOMAXPROCS</code> unchanged by default, so an existing environment
+setting or Go's runtime default applies. The optional <code>gomaxprocs</code> input
+overrides that setting. Supply a positive integer or use <code>auto</code> to divide
+the available logical CPU count by the number of workers, rounded down to
+at least one. Parallel lint also uses the resolved input for <code>--concurrency</code>.</p>
+<p>For example, to test four modules concurrently with one Go execution slot
+per process, set these inputs on <code>test-go-modules</code>:</p>
+<pre><code class="language-yaml">with:
+  max-parallel: '4'
+  gomaxprocs: '1'
+</code></pre>
+<p>The log shows each module starting and finishing in real time, including
+its status and elapsed seconds. Compare the total stage time and the five
+slowest modules under <strong>Module timings</strong> at the end of the verification
+summary, after the test results, coverage and artefact links. Module times
+overlap, so their sum can exceed the stage time.</p>
+<p>Use <code>max-parallel: '1'</code> for tasks that share mutable files or resources.
+In particular, standalone <code>task: generate</code> runs in parallel by default,
+whereas <code>verify</code> explicitly serialises generation.</p>
 <h2>Call it from another repository</h2>
 <p>Use a repository-qualified reference in the other repository's workflow. Pin
 it to a full commit SHA or a version number available in <code>ARM-software/golang-utils</code>:</p>

@@ -44,20 +44,45 @@ News files serve a different purpose to commit messages, which are generally wri
 project. News files will form part of the release notes so should be written to target the consumer of the package or
 tool.
 
-- At least, one news file should be added for each Merge/Pull request to the directory `/changes`.
-- The text of the file should be a single line describing the change and/or impact to the user.
-- The filename of the news file should take the form `<number>.<extension>`, e.g, `20191231.feature` where:
-  - The number is either the issue number or, if no issue exists, the date in the form `YYYYMMDDHHMM`.
-  - The extension should indicate the type of change as described in the following table:
+Add at least one news file to `changes/` for each pull request. Use a single line to describe the change and its
+impact on users.
+
+Prefer this format so readers can quickly find changes relevant to them:
+
+```text
+:emoji: `[module name]` Describe the change and its impact.
+```
+
+Choose an emoji shortcode that matches the change, such as `:bug:` for a fix or `:sparkles:` for a feature.
+Put the module name in square brackets and wrap the brackets and name together in backticks. For changes
+outside a Go module, use the action name or repository area instead. For example:
+
+```text
+:bug: `[subprocess]` Fixed a start-up race that could cause a process to start twice.
+:sparkles: `[go-multimodules]` Added configurable concurrency for independent Go modules.
+```
+
+Name the file `<number>.<extension>`, for example `202612181756.feature`. Use the issue number or, if there
+is no issue, the date and time in `YYYYMMDDHHMM` format. Choose the extension from the following table:
 
 | Change Type                                                                                                             | Extension  | Version Impact  |
 |-------------------------------------------------------------------------------------------------------------------------|------------|-----------------|
-| Backwards compatibility breakages or significant changes denoting a shift direction.                                    | `.major`   | Major increment |
+| Breaking changes, including API removals. Start the message with `:boom:` and explain how to migrate.                    | `.feature` | Minor increment |
 | New features and enhancements (non breaking).                                                                           | `.feature` | Minor increment |
 | Bug fixes or corrections (non breaking).                                                                                | `.bugfix`  | Patch increment |
 | Documentation impacting the consumer of the package (not repo documentation, such as this file, for this use `.misc`).  | `.doc`     | N/A             |
-| Deprecation of functionality or interfaces (not actual removal, for this use `.major`).                                 | `.removal` | None            |
+| Deprecation of functionality or interfaces that remain available.                                                       | `.removal` | None            |
 | Changes to the repository that do not impact functionality e.g. build scripts change.                                   | `.misc`    | None            |
+
+Do not use `.major` for Go releases. From v2 onwards,
+[Go requires a major version suffix](https://go.dev/ref/mod#major-version-suffix)
+on our module paths. The release automation cannot migrate module declarations
+and consumer imports. Prefer backwards-compatible changes. If a change must
+break callers, use a `.feature` file with a migration instruction, for example:
+
+```text
+:boom: `[collection]` Moved pagination mocks to `paginationtest`. Replace `pagination.MockItem` with `paginationtest.MockItem`.
+```
 
 You can also use the [continuous delivery tools](https://github.com/ARMmbed/continuous-delivery-scripts) to generate those files.
 ```bash

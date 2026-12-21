@@ -14,6 +14,31 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.180.0 (2026-12-18)
+
+## Features
+
+- :sparkles: `[go-multimodules]` Added configurable concurrency, live progress and timing summaries for independent Go modules, with sequential lint by default and results merged in module order. (#202612181652)
+- :sparkles: `[filesystemtest]` Added `GenerateTestFileTree` with configurable directory and file counts and isolated test dependencies from filesystem application builds. (#202612181840)
+
+## Bugfixes
+
+- :bug: `[subprocess]` Fixed a start-up race that could make `IsOn` report false immediately after `Start`, allowing duplicate starts and missed cleanup. (#202612181744)
+- Dependency upgrade: net-0.65.0 (#20261214112659089855373, #20261218165527265800827)
+- Dependency upgrade: text-0.45.0 (#20261215104929517586901)
+- Dependency upgrade: enumer-1.7.2 (#20261216111507222323222, #20261216111544625581174, #20261218164334559428207, #20261218164403761392521, #20261218165551628960645)
+- Dependency upgrade: go-keyring-0.2.9 (#20261216111531765758697)
+- Dependency upgrade: go_modules-76db2f5303 (#20261218163224321427607)
+
+## Improved Documentation
+
+- :robot: Added repository skills for developing and testing Go modules and a guide to loading them in a coding harness with `npx skills`. (#202612181542)
+
+## Misc
+
+- #202612181756, #20261218032105095229667, #20261218111236328407135
+
+
 # 1.179.0 (2026-12-16)
 
 ## Features

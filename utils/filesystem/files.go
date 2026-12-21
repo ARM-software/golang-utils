@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bmatcuk/doublestar/v3"
+	"github.com/bmatcuk/doublestar/v4"
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/afero"
 
@@ -184,7 +184,10 @@ func (fs *VFS) Lstat(name string) (fileInfo os.FileInfo, err error) {
 	return
 }
 
-func (fs *VFS) Open(name string) (doublestar.File, error) {
+// Open delegates to [VFS.GenericOpen] and preserves the doublestar v3 signature.
+//
+// Deprecated: Use [VFS.GenericOpen] instead.
+func (fs *VFS) Open(name string) (LegacyDoubleStarFile, error) {
 	return fs.GenericOpen(name)
 }
 
@@ -916,6 +919,7 @@ func (fs *VFS) findAllOfExtension(dir string, ext string) (files []string, err e
 }
 
 // Glob returns the names of all files matching pattern with support for "doublestar" (aka globstar: **) patterns
+// A valid pattern with no matches returns nil, nil.
 // You can find the children with patterns such as: **/child*, grandparent/**/child?, **/parent/*, or even just ** by itself (which will return all files and directories recursively).
 func Glob(pattern string) ([]string, error) {
 	return GetGlobalFileSystem().Glob(pattern)
@@ -926,11 +930,51 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 	if err != nil {
 		return
 	}
-	matches, err = doublestar.GlobOS(fs, pattern)
-	if commonerrors.Any(err, doublestar.ErrBadPattern) {
-		err = commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
+	if reflection.IsEmpty(pattern) {
+		return nil, nil
 	}
-	return
+	pattern = FilePathToSlash(fs, FilePathClean(fs, pattern))
+	if !doublestar.ValidatePattern(pattern) {
+		return nil, commonerrors.WrapError(commonerrors.ErrInvalid, doublestar.ErrBadPattern, "")
+	}
+	// A literal path can match a dangling symlink. Glob uses Stat, which
+	// follows the link and would lose that match.
+	if !strings.ContainsAny(pattern, `*?[{\`) {
+		name := FilePathFromSlash(fs, pattern)
+		if _, err := fs.Lstat(name); err != nil {
+			return nil, nil
+		}
+		return []string{name}, nil
+	}
+	// Glob uses slash-separated paths relative to an io/fs root. Keep the
+	// literal prefix on the injected filesystem, including any drive root.
+	base, relative := doublestar.SplitPattern(pattern)
+	// A terminal ** historically matched descendants, not the directory itself.
+	if relative == "**" || strings.HasSuffix(relative, "/**") {
+		relative += "/*"
+	}
+	if volume := FilePathVolumeName(fs, pattern); reflection.IsNotEmpty(volume) && FilePathToSlash(fs, volume) == base {
+		base += "/"
+	}
+	root := FilePathFromSlash(fs, base)
+	baseFS, err := NewBasePathFs(fs, root)
+	if err != nil {
+		return nil, err
+	}
+	view, err := ConvertToIOFilesystem(baseFS)
+	if err != nil {
+		return nil, err
+	}
+	matches, err = doublestar.Glob(view, relative)
+	if commonerrors.Any(err, doublestar.ErrBadPattern) {
+		return nil, commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
+	}
+	if err != nil || len(matches) == 0 {
+		return nil, err
+	}
+	return collection.Map(matches, func(name string) string {
+		return FilePathJoin(fs, root, FilePathFromSlash(fs, name))
+	}), nil
 }
 
 // Chmod changes the file mode of a filesystem item.

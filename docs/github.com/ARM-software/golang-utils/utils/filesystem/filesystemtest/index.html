@@ -25,10 +25,26 @@
 <pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/filesystem/filesystemtest&#34;</span></pre>
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
 <h3 id="pkg-index">Index</h3>
 <ul>
   <li><a href="#CreateTestFileTree">func CreateTestFileTree(t *testing.T, fs filesystem.FS, testDir string, fileModTime time.Time, ...) []string</a></li>
   <li><a href="#GenerateTestFile">func GenerateTestFile(t *testing.T, fs filesystem.FS, filePath string, desiredSizeInBytes int, ...)</a></li>
+  <li><a href="#GenerateTestFileTree">func GenerateTestFileTree(t *testing.T, fs filesystem.FS, dir, base string, links bool, ...) []string</a></li>
+  <li><a href="#NewTestFilesystem">func NewTestFilesystem(t *testing.T, separator rune) filesystem.FS</a></li>
+  <li><a href="#NewTestFs">func NewTestFs(t *testing.T, kind filesystem.FilesystemType) filesystem.FS</a></li>
+  <li><a href="#NewTestOSFilesystem">func NewTestOSFilesystem(t *testing.T) filesystem.FS</a></li>
+  <li><a href="#NewTestPermissionDeniedFS">func NewTestPermissionDeniedFS(t *testing.T) *filesystem.TestPermissionDeniedFS</a></li>
+  <li>
+      <a href="#TestFileTreeOption">type TestFileTreeOption</a>
+      <ul>
+          <li><a href="#WithTestTreeDirectoryRange">func WithTestTreeDirectoryRange(lower, upper int) TestFileTreeOption</a></li>
+          <li><a href="#WithTestTreeFileRange">func WithTestTreeFileRange(lower, upper int) TestFileTreeOption</a></li>
+          </ul>
+      </li>
   </ul><h3 id="pkg-functions">Functions</h3>
   
   <h4 id="CreateTestFileTree">func CreateTestFileTree</h4>
@@ -39,6 +55,45 @@ SPDX-License-Identifier: Apache-2.0
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">GenerateTestFile</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">filePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">desiredSizeInBytes</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">,</span><span class="w"> </span><span class="nx">blockSizeInBytes</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span></pre>
   <p>GenerateTestFile generates a file and writes zero-filled blocks until it reaches desiredSizeInBytes.
+<h4 id="GenerateTestFileTree">func GenerateTestFileTree</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">GenerateTestFileTree</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">dir</span><span class="p">,</span><span class="w"> </span><span class="nx">base</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">links</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">modified</span><span class="p">,</span><span class="w"> </span><span class="nx">accessed</span><span class="w"> </span><a href="https://pkg.go.dev/time"><span class="nx">time</span></a><span class="p">.</span><a href="https://pkg.go.dev/time#Time"><span class="nx">Time</span></a><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">...</span><a href="#TestFileTreeOption"><span class="nx">TestFileTreeOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>GenerateTestFileTree generates two directory levels under dir and returns
+the paths of all created entries. Each parent has one to ten children by
+default. Optional symbolic links are additional entries anchored at base.
+Later options override earlier ones.
+<h4 id="NewTestFilesystem">func NewTestFilesystem</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">separator</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#rune"><span class="kt">rune</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FS"><span class="nx">FS</span></a></pre>
+  <p>NewTestFilesystem returns an in-memory filesystem with the given separator.
+<h4 id="NewTestFs">func NewTestFs</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestFs</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">,</span><span class="w"> </span><span class="nx">kind</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FilesystemType"><span class="nx">FilesystemType</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FS"><span class="nx">FS</span></a></pre>
+  <p>NewTestFs returns a fixture of the requested type and registers its cleanup.
+<h4 id="NewTestOSFilesystem">func NewTestOSFilesystem</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestOSFilesystem</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#FS"><span class="nx">FS</span></a></pre>
+  <p>NewTestOSFilesystem returns a filesystem backed by the host OS.
+<h4 id="NewTestPermissionDeniedFS">func NewTestPermissionDeniedFS</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewTestPermissionDeniedFS</span><span class="p">(</span><span class="nx">t</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/testing"><span class="nx">testing</span></a><span class="p">.</span><a href="https://pkg.go.dev/testing#T"><span class="nx">T</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href=".."><span class="nx">filesystem</span></a><span class="p">.</span><a href="..#TestPermissionDeniedFS"><span class="nx">TestPermissionDeniedFS</span></a></pre>
+  <p>NewTestPermissionDeniedFS returns a fixture with configurable access failures.
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="TestFileTreeOption">type TestFileTreeOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">TestFileTreeOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><a href="../internal/testtree"><span class="nx">testtree</span></a><span class="p">.</span><a href="../internal/testtree#Bounds"><span class="nx">Bounds</span></a><span class="p">)</span></pre>
+    <p>TestFileTreeOption configures <a href="#GenerateTestFileTree">GenerateTestFileTree</a>.
+<h5 id="WithTestTreeDirectoryRange">func WithTestTreeDirectoryRange</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithTestTreeDirectoryRange</span><span class="p">(</span><span class="nx">lower</span><span class="p">,</span><span class="w"> </span><span class="nx">upper</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href="#TestFileTreeOption"><span class="nx">TestFileTreeOption</span></a></pre>
+  <p>WithTestTreeDirectoryRange sets the inclusive number of child directories
+per parent at both directory levels. The bounds must satisfy 1 &lt;= lower &lt;= upper.
+<h5 id="WithTestTreeFileRange">func WithTestTreeFileRange</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithTestTreeFileRange</span><span class="p">(</span><span class="nx">lower</span><span class="p">,</span><span class="w"> </span><span class="nx">upper</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href="#TestFileTreeOption"><span class="nx">TestFileTreeOption</span></a></pre>
+  <p>WithTestTreeFileRange sets the inclusive number of regular files in each
+leaf directory. The bounds must satisfy 1 &lt;= lower &lt;= upper.
 </main>
     <hr>
     <footer>
