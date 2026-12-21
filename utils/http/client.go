@@ -11,6 +11,7 @@ import (
 
 	headernames "github.com/go-http-utils/headers"
 	"github.com/hashicorp/go-cleanhttp"
+	"github.com/hashicorp/go-retryablehttp"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
@@ -143,18 +144,32 @@ func (c *GenericClient) Close() error {
 }
 
 func doRequest(client IClient, method, endpoint, contentType string, body any, opts ...RequestOptions) (*http.Response, error) {
-	reader, err := determineBodyReader(body)
+	bodyReader, err := determineBodyReader(body)
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequest(method, endpoint, reader)
+	if closer, ok := bodyReader.(io.Closer); ok {
+		defer closer.Close()
+	}
+	req, err := retryablehttp.NewRequest(method, endpoint, bodyReader)
 	if err != nil {
 		return nil, err
 	}
 	if method == http.MethodPost {
 		req.Header.Set(headernames.ContentType, contentType)
 	}
-	return client.Do(req, opts...)
+	// NewRequest sets GetBody, but only retryablehttp.Client.Do opens it.
+	// Other clients need the first body on the embedded HTTP request.
+	if retry, ok := client.(*RetryableClient); ok && len(opts) == 0 {
+		return retry.client.Do(req)
+	}
+	if bodyReader != nil {
+		req.Body, err = req.GetBody()
+		if err != nil {
+			return nil, err
+		}
+	}
+	return client.Do(req.Request, opts...)
 }
 
 func determineBodyReader(rawBody any) (reader io.Reader, err error) {
