@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/go-logr/logr"
 	"github.com/hashicorp/go-cleanhttp"
@@ -14,6 +15,7 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
+	"github.com/ARM-software/golang-utils/utils/http/headers"
 	"github.com/ARM-software/golang-utils/utils/reflection"
 )
 
@@ -161,20 +163,23 @@ func NewConfigurableRetryableClientWithLoggerFromClient(cfg *HTTPClientConfigura
 	return &RetryableClient{client: subClient}
 }
 
-func (c *RetryableClient) Head(url string) (*http.Response, error) {
-	return c.client.Head(url)
+func (c *RetryableClient) Head(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodHead, url, "", nil, opts...)
 }
 
-func (c *RetryableClient) Options(url string) (*http.Response, error) {
-	return c.doRetriableRequest(http.MethodOptions, url, nil)
+func (c *RetryableClient) Options(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodOptions, url, "", nil, opts...)
 }
 
-func (c *RetryableClient) Post(url, contentType string, body interface{}) (*http.Response, error) {
-	return c.client.Post(url, contentType, body)
+func (c *RetryableClient) Post(url, contentType string, body any, opts ...RequestOptions) (*http.Response, error) {
+	if len(opts) == 0 {
+		return c.client.Post(url, contentType, body)
+	}
+	return doRequest(c, http.MethodPost, url, contentType, body, opts...)
 }
 
-func (c *RetryableClient) PostForm(url string, data url.Values) (*http.Response, error) {
-	return c.client.PostForm(url, data)
+func (c *RetryableClient) PostForm(url string, data url.Values, opts ...RequestOptions) (*http.Response, error) {
+	return c.Post(url, headers.MIMEXWWWFormURLEncoded, strings.NewReader(data.Encode()), opts...)
 }
 
 func (c *RetryableClient) StandardClient() *http.Client {
@@ -185,11 +190,17 @@ func (c *RetryableClient) UnderlyingClient() *retryablehttp.Client {
 	return c.client
 }
 
-func (c *RetryableClient) Get(url string) (*http.Response, error) {
-	return c.client.Get(url)
+func (c *RetryableClient) Get(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodGet, url, "", nil, opts...)
 }
 
-func (c *RetryableClient) Do(req *http.Request) (*http.Response, error) {
+func (c *RetryableClient) Do(req *http.Request, opts ...RequestOptions) (*http.Response, error) {
+	if len(opts) != 0 {
+		return doWithOptions(c, req, opts)
+	}
+	if req == nil || req.URL == nil {
+		return nil, commonerrors.UndefinedVariable("HTTP request URL")
+	}
 	r, err := retryablehttp.FromRequest(req)
 	if err != nil {
 		return nil, err
@@ -197,12 +208,12 @@ func (c *RetryableClient) Do(req *http.Request) (*http.Response, error) {
 	return c.client.Do(r)
 }
 
-func (c *RetryableClient) Delete(url string) (*http.Response, error) {
-	return c.doRetriableRequest(http.MethodDelete, url, nil)
+func (c *RetryableClient) Delete(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodDelete, url, "", nil, opts...)
 }
 
-func (c *RetryableClient) Put(url string, body interface{}) (*http.Response, error) {
-	return c.doRetriableRequest(http.MethodPut, url, body)
+func (c *RetryableClient) Put(url string, body any, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodPut, url, "", body, opts...)
 }
 
 func (c *RetryableClient) Close() error {
@@ -210,35 +221,23 @@ func (c *RetryableClient) Close() error {
 	return nil
 }
 
-func (c *RetryableClient) doRetriableRequest(method, url string, body interface{}) (*http.Response, error) {
-	bodyReader, err := determineBodyReader(body)
-	if err != nil {
-		return nil, err
-	}
-	req, err := retryablehttp.NewRequest(method, url, bodyReader)
-	if err != nil {
-		return nil, err
-	}
-	return c.client.Do(req)
-}
-
 type leveledLogger struct {
 	logger logr.Logger
 }
 
-func (l *leveledLogger) Error(msg string, keysAndValues ...interface{}) {
+func (l *leveledLogger) Error(msg string, keysAndValues ...any) {
 	l.logger.Error(commonerrors.ErrUnexpected, msg, keysAndValues...)
 }
 
-func (l *leveledLogger) Info(msg string, keysAndValues ...interface{}) {
+func (l *leveledLogger) Info(msg string, keysAndValues ...any) {
 	l.logger.Info(msg, keysAndValues...)
 }
 
-func (l *leveledLogger) Debug(msg string, keysAndValues ...interface{}) {
+func (l *leveledLogger) Debug(msg string, keysAndValues ...any) {
 	l.logger.V(1).Info(msg, keysAndValues...)
 }
 
-func (l *leveledLogger) Warn(msg string, keysAndValues ...interface{}) {
+func (l *leveledLogger) Warn(msg string, keysAndValues ...any) {
 	l.logger.V(0).Info(fmt.Sprintf("WARNING: %v", msg), keysAndValues...)
 }
 

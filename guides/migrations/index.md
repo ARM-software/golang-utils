@@ -6,6 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 
 These guides describe transitions between supported APIs and import paths:
 
+- [HTTP request options](http-request-options.md): update `IClient` implementations,
+  mocks and method values for per-request options.
 - [Filesystem globbing](filesystem-glob.md): use `GenericOpen` and understand
   how the move to doublestar v4 preserves existing implementations.
 - [Replacing ozzo `validation.Required`](ozzo-required.md): preserve pre-v4.4

@@ -3,11 +3,9 @@
 package http
 
 import (
-	"io"
 	"net/http"
 	"net/url"
 	"slices"
-	"strings"
 
 	headers2 "github.com/go-http-utils/headers"
 
@@ -59,63 +57,51 @@ func NewHTTPClientWithUnderlyingClientWithEmptyHeaders(underlyingClient IClient)
 	return newClientWithHeaders(underlyingClient)
 }
 
-func (c *ClientWithHeaders) do(method string, url string, body io.Reader) (*http.Response, error) {
-	req, err := http.NewRequest(method, url, body)
-	if err != nil {
-		return nil, err
-	}
-	return c.Do(req)
+func (c *ClientWithHeaders) Head(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodHead, url, "", nil, opts...)
 }
 
-func (c *ClientWithHeaders) Head(url string) (*http.Response, error) {
-	return c.do(http.MethodHead, url, nil)
+func (c *ClientWithHeaders) Post(url, contentType string, rawBody any, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodPost, url, contentType, rawBody, opts...)
 }
 
-func (c *ClientWithHeaders) Post(url, contentType string, rawBody interface{}) (*http.Response, error) {
-	b, err := determineBodyReader(rawBody)
-	if err != nil {
-		return nil, err
-	}
-	req, err := http.NewRequest(http.MethodPost, url, b)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set(headers2.ContentType, contentType) // make sure to overwrite any in the headers
-	return c.client.Do(req)
-}
-
-func (c *ClientWithHeaders) PostForm(url string, data url.Values) (*http.Response, error) {
-	rawBody := strings.NewReader(data.Encode())
-	return c.Post(url, headers.MIMEXWWWFormURLEncoded, rawBody)
+func (c *ClientWithHeaders) PostForm(url string, data url.Values, opts ...RequestOptions) (*http.Response, error) {
+	return c.Post(url, headers.MIMEXWWWFormURLEncoded, data.Encode(), opts...)
 }
 
 func (c *ClientWithHeaders) StandardClient() *http.Client {
 	return c.client.StandardClient()
 }
 
-func (c *ClientWithHeaders) Get(url string) (*http.Response, error) {
-	return c.do(http.MethodGet, url, nil)
+func (c *ClientWithHeaders) Get(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodGet, url, "", nil, opts...)
 }
 
-func (c *ClientWithHeaders) Do(req *http.Request) (*http.Response, error) {
-	c.headers.AppendToRequest(req)
-	return c.client.Do(req)
-}
-
-func (c *ClientWithHeaders) Delete(url string) (*http.Response, error) {
-	return c.do(http.MethodDelete, url, nil)
-}
-
-func (c *ClientWithHeaders) Put(url string, rawBody interface{}) (*http.Response, error) {
-	b, err := determineBodyReader(rawBody)
-	if err != nil {
-		return nil, err
+func (c *ClientWithHeaders) Do(req *http.Request, opts ...RequestOptions) (*http.Response, error) {
+	if req == nil {
+		return nil, commonerrors.UndefinedVariable("request")
 	}
-	return c.do(http.MethodPut, url, b)
+	request := req.Clone(req.Context())
+	if request.Header == nil {
+		request.Header = make(http.Header)
+	}
+	c.headers.AppendToRequest(request)
+	if req.Method == http.MethodPost && req.Header.Values(headers2.ContentType) != nil {
+		request.Header.Set(headers2.ContentType, req.Header.Get(headers2.ContentType))
+	}
+	return c.client.Do(request, opts...)
 }
 
-func (c *ClientWithHeaders) Options(url string) (*http.Response, error) {
-	return c.do(http.MethodOptions, url, nil)
+func (c *ClientWithHeaders) Delete(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodDelete, url, "", nil, opts...)
+}
+
+func (c *ClientWithHeaders) Put(url string, rawBody any, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodPut, url, "", rawBody, opts...)
+}
+
+func (c *ClientWithHeaders) Options(url string, opts ...RequestOptions) (*http.Response, error) {
+	return doRequest(c, http.MethodOptions, url, "", nil, opts...)
 }
 
 func (c *ClientWithHeaders) Close() error {

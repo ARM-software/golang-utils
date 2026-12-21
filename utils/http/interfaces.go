@@ -28,28 +28,30 @@ import (
 //go:generate go tool mockgen -destination=./mocks/mock_$GOPACKAGE.go -package=mocks github.com/ARM-software/golang-utils/utils/$GOPACKAGE IClient,IRetryWaitPolicy,IClientWithHeaders
 
 // IClient defines an HTTP client similar to http.Client but without shared state with other clients used in the same program.
+// Request options apply to a single call. The last value for each option wins.
+// The caller owns the response body and must close it.
 // See https://github.com/hashicorp/go-cleanhttp for more details.
 type IClient interface {
 	io.Closer
 	// Get is a convenience helper for doing simple GET requests.
-	Get(url string) (*http.Response, error)
+	Get(url string, opts ...RequestOptions) (*http.Response, error)
 	// Head is a convenience method for doing simple HEAD requests.
-	Head(url string) (*http.Response, error)
+	Head(url string, opts ...RequestOptions) (*http.Response, error)
 	// Post is a convenience method for doing simple POST requests.
-	Post(url, contentType string, body interface{}) (*http.Response, error)
+	Post(url, contentType string, body any, opts ...RequestOptions) (*http.Response, error)
 	// PostForm is a convenience method for doing simple POST operations using
 	// pre-filled url.Values form data.
-	PostForm(url string, data url.Values) (*http.Response, error)
+	PostForm(url string, data url.Values, opts ...RequestOptions) (*http.Response, error)
 	// StandardClient returns a standard library *http.Client with a custom Transport layer.
 	StandardClient() *http.Client
 	// Put performs a PUT request.
-	Put(url string, body interface{}) (*http.Response, error)
+	Put(url string, body any, opts ...RequestOptions) (*http.Response, error)
 	// Delete performs a DELETE request.
-	Delete(url string) (*http.Response, error)
+	Delete(url string, opts ...RequestOptions) (*http.Response, error)
 	// Options performs an OPTIONS request.
-	Options(url string) (*http.Response, error)
+	Options(url string, opts ...RequestOptions) (*http.Response, error)
 	// Do performs a generic request.
-	Do(req *http.Request) (*http.Response, error)
+	Do(req *http.Request, opts ...RequestOptions) (*http.Response, error)
 }
 
 // IRetryWaitPolicy defines the policy which specifies how much wait/sleep should happen between retry attempts.
