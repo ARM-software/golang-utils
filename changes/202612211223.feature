@@ -1,1 +1,1 @@
-:sparkles: `[filesystem]` Upgraded globbing to doublestar v4 and added non-native separator support to `NewBasePathFs`. Existing `FS.Open` implementations remain compatible. Use `GenericOpen` instead of the deprecated `Open` method.
+:sparkles: `[filesystem]` Upgraded `Glob` to doublestar v4 while preserving existing `FS.Open` implementations and mocks.
