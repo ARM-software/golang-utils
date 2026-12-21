@@ -81,22 +81,7 @@ func (f *Fetcher) Fetch(ctx context.Context, request fetch.IRequest, opts ...fet
 	final := clean(*req.URL)
 	resp, err := f.client.Do(req, options...)
 	if err != nil {
-		if ctxErr := parallelisation.DetermineContextError(ctx); ctxErr != nil {
-			return nil, commonerrors.Join(ctxErr, ctx.Err())
-		}
-		if cause, ok := collection.FirstBy([]error{context.Canceled, context.DeadlineExceeded}, func(cause error) bool {
-			return commonerrors.Any(err, cause)
-		}); ok {
-			return nil, commonerrors.Join(commonerrors.ConvertContextError(cause), cause)
-		}
-		if commonerrors.Any(err, commonerrors.ErrUnauthorised) {
-			return nil, commonerrors.ErrUnauthorised
-		}
-		if commonerrors.Any(err, commonerrors.ErrOutOfRange) {
-			return nil, commonerrors.New(commonerrors.ErrOutOfRange, "HTTP redirect limit exceeded")
-		}
-		// Transport errors may include credentials or a signed query string.
-		return nil, commonerrors.Newf(commonerrors.ErrUnavailable, "GET %s failed", final)
+		return nil, convertError(ctx, err, final)
 	}
 	if resp.Request != nil && resp.Request.URL != nil {
 		final = clean(*resp.Request.URL)
@@ -110,4 +95,23 @@ func (f *Fetcher) Fetch(ctx context.Context, request fetch.IRequest, opts ...fet
 		return nil, commonerrors.Newf(cause, "GET %s: HTTP %d", final, resp.StatusCode)
 	}
 	return s.Result(ctx, resp.Body, &fetch.Source{URL: final}), nil
+}
+
+func convertError(ctx context.Context, err error, cleanURL string) error {
+	if ctxErr := parallelisation.DetermineContextError(ctx); ctxErr != nil {
+		return commonerrors.Join(ctxErr, ctx.Err())
+	}
+	if cause, ok := collection.FirstBy([]error{context.Canceled, context.DeadlineExceeded}, func(cause error) bool {
+		return commonerrors.Any(err, cause)
+	}); ok {
+		return commonerrors.Join(commonerrors.ConvertContextError(cause), cause)
+	}
+	if commonerrors.Any(err, commonerrors.ErrUnauthorised) {
+		return commonerrors.ErrUnauthorised
+	}
+	if commonerrors.Any(err, commonerrors.ErrOutOfRange) {
+		return commonerrors.New(commonerrors.ErrOutOfRange, "HTTP redirect limit exceeded")
+	}
+	// Transport errors may include credentials or a signed query string.
+	return commonerrors.Newf(commonerrors.ErrUnavailable, "GET %s failed", cleanURL)
 }
