@@ -86,7 +86,7 @@ means `golang-utils-paths`.
 | Check behaviour across platforms | `testing`, `test-helpers`, `platform`, `error-handling` |
 | Manage work and shutdown | `context`, `execution-groups`, `orchestration`, `resources`, `subprocess` |
 | Read and write files | `filesystem`, `paths`, `safe-io` |
-| Retrieve one file from a filesystem, HTTP(S) or Git with a size limit or digest check | `fetch` |
+| [Load one schema, configuration file or release asset](../utils/fetch/README.md) from disk, HTTP(S) or Git with the same size and integrity checks | `fetch` |
 | Connect to services | `git`, `http-clients`, `http-api` |
 | Set, parse and sanitise HTTP headers or handle authorisation on redirects | `http-headers`, `http-clients` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
@@ -94,3 +94,16 @@ means `golang-utils-paths`.
 | Convert numeric types, lengths and byte limits with `safecast` | `type-adapters` |
 | Check whether a string or pointer is blank, missing or set | `emptiness` |
 | Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |
+
+### When to choose `fetch`
+
+Ask what the application needs to do with the result. If it needs one
+file, `fetch` lets it apply the same byte limit and optional SHA-256 check
+whether the file lives on disk, behind a URL or in a Git repository.
+For example, use `fetch` to read a schema at a specific Git commit, then
+`json-schema` to validate a document against that schema.
+
+Choose `filesystem` to enumerate a directory, `http-clients` to inspect
+response headers or `git` to check out a working tree. The
+[fetch guide](../utils/fetch/README.md) shows how to choose a source,
+read a small file into memory or stream a download to temporary storage.

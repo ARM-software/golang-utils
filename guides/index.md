@@ -6,6 +6,9 @@ SPDX-License-Identifier: Apache-2.0
 
 Use these task guides alongside the generated Go API reference.
 
+- [Read one file from a filesystem, a URL or Git](../utils/fetch/README.md):
+  load a schema or release asset, limit how much you read, check its SHA-256
+  digest and record the Git commit or final URL for later use.
 - [Repository skills](skills.md): discover and load skills in a coding harness.
 - [Public API dependencies](public-api-dependencies.md): keep implementation
   choices out of exported Go contracts and preserve existing callers.
