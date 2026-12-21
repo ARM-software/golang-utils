@@ -1,0 +1,1 @@
+:boom: `[collection]` Removed mocks and fixture generators from `pagination`. Import `github.com/ARM-software/golang-utils/utils/collection/pagination/paginationtest` and use `paginationtest` for these helpers.
