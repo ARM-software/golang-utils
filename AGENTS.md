@@ -20,5 +20,5 @@ will recognise when to use it.
 - Run the relevant checks in [DEVELOPMENT.md](DEVELOPMENT.md) for each
   affected module. Report any checks you could not run.
 - Update documentation and skills where the change affects their guidance.
-  Use `golang-utils-versioning` for the pull request's [news entry](CONTRIBUTING.md#news-files).
+  Use `golang-utils-versioning` to write a separate [news file](CONTRIBUTING.md#news-files) for each distinct change.
   For breaking changes use `.feature` with `:boom:`, never `.major`.
