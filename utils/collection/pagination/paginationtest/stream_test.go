@@ -1,6 +1,6 @@
 // Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
-package pagination_test
+package paginationtest
 
 import (
 	"context"
@@ -12,78 +12,53 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/ARM-software/golang-utils/utils/collection/pagination"
-	"github.com/ARM-software/golang-utils/utils/collection/pagination/paginationtest"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 )
 
 func TestStreamPaginator(t *testing.T) {
 	tests := []struct {
-		paginator    func(context.Context, pagination.IStaticPageStream) (pagination.IGenericStreamPaginator, error)
+		paginator    func(context.Context, pagination.IStream) (pagination.IGenericStreamPaginator, error)
 		name         string
 		generateFunc func() (firstPage pagination.IStream, itemTotal int64, err error)
 		dryOut       bool
 	}{
 		{
-			paginator: func(ctx context.Context, collection pagination.IStaticPageStream) (pagination.IGenericStreamPaginator, error) {
+			paginator: func(ctx context.Context, collection pagination.IStream) (pagination.IGenericStreamPaginator, error) {
 				paginator, err := pagination.NewStaticPageStreamPaginator(ctx, time.Second, 10*time.Millisecond, func(context.Context) (pagination.IStaticPageStream, error) {
 					return collection, nil
-				}, func(fCtx context.Context, current pagination.IStaticPage) (pagination.IStaticPage, error) {
-					c, err := pagination.ToDynamicPage(current)
-					if err != nil {
-						return nil, err
-					}
-					return c.GetNext(fCtx)
-				}, func(fCtx context.Context, current pagination.IStaticPageStream) (pagination.IStaticPageStream, error) {
-					s, err := pagination.ToDynamicStream(current)
-					if err != nil {
-						return nil, err
-					}
-					return s.GetFuture(fCtx)
-				})
+				}, fetchNextPage, fetchFuturePage)
 				return paginator, err
 			},
-			generateFunc: paginationtest.GenerateMockStreamWithEnding,
+			generateFunc: GenerateMockStreamWithEnding,
 			name:         "stream paginator over a stream of static pages with known ending",
 		},
 		{
-			paginator: func(ctx context.Context, collection pagination.IStaticPageStream) (pagination.IGenericStreamPaginator, error) {
+			paginator: func(ctx context.Context, collection pagination.IStream) (pagination.IGenericStreamPaginator, error) {
 				paginator, err := pagination.NewStreamPaginator(ctx, time.Second, 10*time.Millisecond, func(context.Context) (pagination.IStream, error) {
-					return pagination.ToDynamicStream(collection)
+					return collection, nil
 				})
 				return paginator, err
 			},
-			generateFunc: paginationtest.GenerateMockStreamWithEnding,
+			generateFunc: GenerateMockStreamWithEnding,
 			name:         "stream paginator over a stream of dynamic pages but with a known ending",
 		},
 		{
-			paginator: func(ctx context.Context, collection pagination.IStaticPageStream) (pagination.IGenericStreamPaginator, error) {
+			paginator: func(ctx context.Context, collection pagination.IStream) (pagination.IGenericStreamPaginator, error) {
 				paginator, err := pagination.NewStreamPaginator(ctx, time.Second, 10*time.Millisecond, func(context.Context) (pagination.IStream, error) {
-					return pagination.ToDynamicStream(collection)
+					return collection, nil
 				})
 				return paginator, err
 			},
 			name:         "stream paginator over a running dry stream of dynamic pages",
-			generateFunc: paginationtest.GenerateMockStream,
+			generateFunc: GenerateMockStream,
 			dryOut:       true,
 		},
 		{
-			paginator: func(ctx context.Context, collection pagination.IStaticPageStream) (pagination.IGenericStreamPaginator, error) {
+			paginator: func(ctx context.Context, collection pagination.IStream) (pagination.IGenericStreamPaginator, error) {
 				paginator, err := pagination.NewStaticPageStreamPaginator(ctx, time.Second, 10*time.Millisecond, func(context.Context) (pagination.IStaticPageStream, error) {
 					return collection, nil
-				}, func(fCtx context.Context, current pagination.IStaticPage) (pagination.IStaticPage, error) {
-					c, err := pagination.ToDynamicPage(current)
-					if err != nil {
-						return nil, err
-					}
-					return c.GetNext(fCtx)
-				}, func(fCtx context.Context, current pagination.IStaticPageStream) (pagination.IStaticPageStream, error) {
-					s, err := pagination.ToDynamicStream(current)
-					if err != nil {
-						return nil, err
-					}
-					return s.GetFuture(fCtx)
-				})
+				}, fetchNextPage, fetchFuturePage)
 				if paginator != nil {
 					// Indicate the stream will run out.
 					err = paginator.DryUp()
@@ -91,7 +66,7 @@ func TestStreamPaginator(t *testing.T) {
 				return paginator, err
 			},
 			name:         "stream paginator over a running dry stream of static pages",
-			generateFunc: paginationtest.GenerateMockStream,
+			generateFunc: GenerateMockStream,
 			dryOut:       true,
 		},
 	}
@@ -113,7 +88,7 @@ func TestStreamPaginator(t *testing.T) {
 					item, err := paginator.GetNext()
 					require.NoError(t, err)
 					require.NotNil(t, item)
-					mockItem, ok := item.(*paginationtest.MockItem)
+					mockItem, ok := item.(*MockItem)
 					require.True(t, ok)
 					assert.Equal(t, int(count-1), mockItem.Index)
 					if count >= expectedCount%2 {
@@ -127,12 +102,12 @@ func TestStreamPaginator(t *testing.T) {
 }
 
 func TestEmptyStream(t *testing.T) {
-	mockPages, expectedCount, err := paginationtest.GenerateMockEmptyStream()
+	mockPages, expectedCount, err := GenerateMockEmptyStream()
 	require.NoError(t, err)
 	require.Zero(t, expectedCount)
 	require.NotNil(t, mockPages)
 	paginator, err := pagination.NewStreamPaginator(context.Background(), time.Second, 10*time.Millisecond, func(context.Context) (pagination.IStream, error) {
-		return pagination.ToDynamicStream(mockPages)
+		return mockPages, nil
 	})
 	require.NoError(t, err)
 	assert.False(t, paginator.HasNext())
@@ -143,12 +118,12 @@ func TestEmptyStream(t *testing.T) {
 }
 
 func TestDryOutStream(t *testing.T) {
-	mockPages, expectedCount, err := paginationtest.GenerateMockEmptyStream()
+	mockPages, expectedCount, err := GenerateMockEmptyStream()
 	require.NoError(t, err)
 	require.Zero(t, expectedCount)
 	require.NotNil(t, mockPages)
 	paginator, err := pagination.NewStreamPaginator(context.Background(), time.Millisecond, 10*time.Millisecond, func(context.Context) (pagination.IStream, error) {
-		return pagination.ToDynamicStream(mockPages)
+		return mockPages, nil
 	})
 	require.NoError(t, err)
 	require.NoError(t, paginator.DryUp())

@@ -122,8 +122,6 @@ replace github.com/ARM-software/golang-utils/utils/collection => ../collection
 
 replace github.com/ARM-software/golang-utils/utils/collection/pagination => ../collection/pagination
 
-replace github.com/ARM-software/golang-utils/utils/collection/pagination/paginationtest => ../collection/pagination/paginationtest
-
 replace github.com/ARM-software/golang-utils/utils/environment => ../environment
 
 replace github.com/ARM-software/golang-utils/utils/filesystem => ../filesystem

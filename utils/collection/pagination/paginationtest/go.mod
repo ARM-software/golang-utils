@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/ARM-software/golang-utils/utils/collection/pagination v1.180.0
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
 	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
 	github.com/go-faker/faker/v4 v4.12.1
