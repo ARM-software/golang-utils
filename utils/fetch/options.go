@@ -8,11 +8,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
+	"math"
 	"slices"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/reflection"
+	"github.com/ARM-software/golang-utils/utils/safecast"
 	"github.com/ARM-software/golang-utils/utils/units/size"
 )
 
@@ -92,12 +94,31 @@ func WithMaxBytes(n int64) FetchOption {
 // WithMaxSize sets the same inclusive limit as [WithMaxBytes]. Pass a byte
 // count such as 2*size.MiB or a string such as "1.5 MB" or "512 KiB".
 // The result must be a non-negative whole number of bytes that fits in int64.
+// Strings use size.ParseSize's float64 precision. Use [WithMaxBytes] for
+// exact integer limits above 2^53 bytes.
 func WithMaxSize[T int | int64 | float64 | string](limit T) FetchOption {
-	n, err := size.ParseBytes(limit)
-	if err != nil {
-		return func(*optionTarget) error { return err }
+	var bytes float64
+	switch n := any(limit).(type) {
+	case int:
+		return WithMaxBytes(safecast.ToInt64(n))
+	case int64:
+		return WithMaxBytes(n)
+	case float64:
+		bytes = n
+	case string:
+		parsed, err := size.ParseSize(n)
+		if err != nil {
+			return func(*optionTarget) error { return err }
+		}
+		bytes = parsed
 	}
-	return WithMaxBytes(n)
+	// Reject lossy conversions before safecast can truncate or clamp the limit.
+	if bytes < 0 || bytes >= 1<<63 || math.Trunc(bytes) != bytes {
+		return func(*optionTarget) error {
+			return commonerrors.New(commonerrors.ErrOutOfRange, "expected a non-negative whole byte count within int64 range")
+		}
+	}
+	return WithMaxBytes(safecast.ToInt64(bytes))
 }
 
 // WithSHA256 sets a trusted hexadecimal SHA-256 digest. An empty string clears it.

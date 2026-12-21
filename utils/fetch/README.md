@@ -108,7 +108,8 @@ constructor defaults intact.
 bytes. Import `github.com/ARM-software/golang-utils/utils/units/size` for
 the numeric constants. `"2 MB"` allows 2,000,000 bytes. The limit must be
 a non-negative whole number of bytes. `WithMaxBytes` and `WithMaxSize`
-set the same limit.
+set the same limit. Strings use `size.ParseSize` and have `float64`
+precision. Use `WithMaxBytes` for exact integer limits above 2⁵³ bytes.
 
 ### Stream and verify before publishing
 
