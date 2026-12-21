@@ -16,6 +16,7 @@ type wrappedFS struct {
 }
 
 func (w *wrappedFS) path(name string) string {
+	// Only the zero value means no prefix. A directory named " " is a literal path.
 	if w.root == "" {
 		return name
 	}

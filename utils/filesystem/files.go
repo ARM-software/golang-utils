@@ -929,7 +929,7 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 	if err != nil {
 		return
 	}
-	if pattern == "" {
+	if reflection.IsEmpty(pattern) {
 		return nil, nil
 	}
 	pattern = FilePathToSlash(fs, FilePathClean(fs, pattern))
@@ -952,7 +952,7 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 	if relative == "**" || strings.HasSuffix(relative, "/**") {
 		relative += "/*"
 	}
-	if volume := FilePathVolumeName(fs, pattern); volume != "" && FilePathToSlash(fs, volume) == base {
+	if volume := FilePathVolumeName(fs, pattern); reflection.IsNotEmpty(volume) && FilePathToSlash(fs, volume) == base {
 		base += "/"
 	}
 	root := FilePathFromSlash(fs, base)

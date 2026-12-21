@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	doublestarv3 "github.com/bmatcuk/doublestar/v3"
+	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -88,6 +89,22 @@ func TestGlobRelativeVirtualPaths(t *testing.T) {
 	got, err = fs.Glob("**/*.txt")
 	require.NoError(t, err)
 	assert.Equal(t, []string{file}, got)
+}
+
+func TestGlobBlankPattern(t *testing.T) {
+	// Seed the backend directly because Touch already rejects blank paths.
+	backend := afero.NewMemMapFs()
+	require.NoError(t, afero.WriteFile(backend, "   ", nil, 0o600))
+	fs := NewVirtualFileSystem(backend, InMemoryFS, IdentityPathConverterFunc)
+	got, err := fs.Glob("   ")
+	require.NoError(t, err)
+	assert.Empty(t, got)
+
+	name := " report.txt"
+	require.NoError(t, fs.Touch(name))
+	got, err = fs.Glob(" *.txt")
+	require.NoError(t, err)
+	assert.Equal(t, []string{name}, got)
 }
 
 func TestGlobEmbeddedPaths(t *testing.T) {

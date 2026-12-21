@@ -88,4 +88,5 @@ means `golang-utils-paths`.
 | Connect to services | `git`, `http-clients`, `http-api` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
 | Transform data | `collections`, `list-parsing`, `type-adapters` |
+| Check whether a string or pointer is blank, missing or set | `emptiness` |
 | Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |
