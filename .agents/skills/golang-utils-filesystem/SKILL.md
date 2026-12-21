@@ -24,7 +24,8 @@ can use a global filesystem and silently bypass the injected one.
 | Standard library integration | `ConvertToIOFilesystem` or `ConvertFromIOFilesystem` |
 
 Close a root you create. Views share the source's lifetime. `NewBasePathFs`
-only restricts paths lexically; use `NewOsBasePathFs` for OS symlink
+uses the source's separator, including slash paths on Windows, and only
+restricts paths lexically. Use `NewOsBasePathFs` for OS symlink
 containment. For ZIP and TAR readers inspect the archive constructors and
 limits before exposing a view. Check which operations an adapter supports
 instead of assuming every `io/fs.FS` can write or inspect links.

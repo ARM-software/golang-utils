@@ -919,6 +919,7 @@ func (fs *VFS) findAllOfExtension(dir string, ext string) (files []string, err e
 }
 
 // Glob returns the names of all files matching pattern with support for "doublestar" (aka globstar: **) patterns
+// A valid pattern with no matches returns nil, nil.
 // You can find the children with patterns such as: **/child*, grandparent/**/child?, **/parent/*, or even just ** by itself (which will return all files and directories recursively).
 func Glob(pattern string) ([]string, error) {
 	return GetGlobalFileSystem().Glob(pattern)
@@ -956,7 +957,14 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 		base += "/"
 	}
 	root := FilePathFromSlash(fs, base)
-	view := &wrappedFS{filesystem: fs, root: root}
+	baseFS, err := NewBasePathFs(fs, root)
+	if err != nil {
+		return nil, err
+	}
+	view, err := ConvertToIOFilesystem(baseFS)
+	if err != nil {
+		return nil, err
+	}
 	matches, err = doublestar.Glob(view, relative)
 	if commonerrors.Any(err, doublestar.ErrBadPattern) {
 		return nil, commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
@@ -964,7 +972,9 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 	if err != nil || len(matches) == 0 {
 		return nil, err
 	}
-	return collection.Map(matches, view.path), nil
+	return collection.Map(matches, func(name string) string {
+		return FilePathJoin(fs, root, FilePathFromSlash(fs, name))
+	}), nil
 }
 
 // Chmod changes the file mode of a filesystem item.

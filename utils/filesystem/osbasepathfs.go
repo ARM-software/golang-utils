@@ -33,12 +33,12 @@ type osBasePathFs struct {
 	basePath string
 }
 
-type osBasePathFile struct {
+type basePathFile struct {
 	afero.File
 	name string
 }
 
-func (f *osBasePathFile) Name() string {
+func (f *basePathFile) Name() string {
 	return f.name
 }
 
@@ -77,7 +77,7 @@ func (fs *osBasePathFs) Create(name string) (afero.File, error) {
 		return nil, err
 	}
 
-	return &osBasePathFile{File: file, name: displayOsBasePath(name)}, nil
+	return &basePathFile{File: file, name: displayOsBasePath(name)}, nil
 }
 
 func (fs *osBasePathFs) Mkdir(name string, perm os.FileMode) error {
@@ -98,7 +98,7 @@ func (fs *osBasePathFs) Open(name string) (afero.File, error) {
 		return nil, err
 	}
 
-	return &osBasePathFile{File: file, name: displayOsBasePath(name)}, nil
+	return &basePathFile{File: file, name: displayOsBasePath(name)}, nil
 }
 
 func (fs *osBasePathFs) OpenFile(name string, flag int, perm os.FileMode) (afero.File, error) {
@@ -109,7 +109,7 @@ func (fs *osBasePathFs) OpenFile(name string, flag int, perm os.FileMode) (afero
 		return nil, err
 	}
 
-	return &osBasePathFile{File: file, name: displayOsBasePath(name)}, nil
+	return &basePathFile{File: file, name: displayOsBasePath(name)}, nil
 }
 
 func (fs *osBasePathFs) Remove(name string) error {
@@ -252,7 +252,11 @@ func (fs *osBasePathFs) rootPath(name string) (string, error) {
 	return cleanName, nil
 }
 
-func pathErrorOp(fs *osBasePathFs, op, name string, fn func(string) error) error {
+type basePathResolver interface {
+	rootPath(string) (string, error)
+}
+
+func pathErrorOp(fs basePathResolver, op, name string, fn func(string) error) error {
 	cleanName, err := fs.rootPath(name)
 	if err != nil {
 		return &os.PathError{Op: op, Path: name, Err: err}
@@ -260,7 +264,7 @@ func pathErrorOp(fs *osBasePathFs, op, name string, fn func(string) error) error
 	return fn(cleanName)
 }
 
-func pathResultOp[T any](fs *osBasePathFs, op, name string, fn func(string) (T, error)) (string, T, error) {
+func pathResultOp[T any](fs basePathResolver, op, name string, fn func(string) (T, error)) (string, T, error) {
 	var zero T
 
 	cleanName, err := fs.rootPath(name)
@@ -276,7 +280,7 @@ func pathResultOp[T any](fs *osBasePathFs, op, name string, fn func(string) (T, 
 	return cleanName, value, nil
 }
 
-func linkErrorOp(fs *osBasePathFs, op, oldname, newname string, fn func(string, string) error) error {
+func linkErrorOp(fs basePathResolver, op, oldname, newname string, fn func(string, string) error) error {
 	cleanOldName, cleanNewName, err := cleanLinkPaths(fs, oldname, newname)
 	if err != nil {
 		return &os.LinkError{Op: op, Old: oldname, New: newname, Err: err}
@@ -285,7 +289,7 @@ func linkErrorOp(fs *osBasePathFs, op, oldname, newname string, fn func(string, 
 	return fn(cleanOldName, cleanNewName)
 }
 
-func cleanLinkPaths(fs *osBasePathFs, oldname, newname string) (string, string, error) {
+func cleanLinkPaths(fs basePathResolver, oldname, newname string) (string, string, error) {
 	cleanOldName, err := fs.rootPath(oldname)
 	if err != nil {
 		return "", "", err

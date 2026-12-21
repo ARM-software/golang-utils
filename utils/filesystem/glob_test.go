@@ -89,6 +89,11 @@ func TestGlobRelativeVirtualPaths(t *testing.T) {
 	got, err = fs.Glob("**/*.txt")
 	require.NoError(t, err)
 	assert.Equal(t, []string{file}, got)
+
+	// A missing extension must not stop the search for later extensions.
+	got, err = fs.FindAll("virtual", ".missing", ".txt")
+	require.NoError(t, err)
+	assert.Equal(t, []string{file}, got)
 }
 
 func TestGlobBlankPattern(t *testing.T) {

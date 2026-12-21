@@ -8,10 +8,56 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
+	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 )
+
+func TestBasePathNonNativeSeparator(t *testing.T) {
+	separator := '\\'
+	if os.PathSeparator == separator {
+		separator = '/'
+	}
+	source := NewTestFilesystem(t, separator)
+	require.NoError(t, source.MkDir("workspace"))
+	require.NoError(t, source.Touch("outside.txt"))
+	view, err := NewBasePathFs(source, "workspace")
+	require.NoError(t, err)
+	assert.Equal(t, separator, view.PathSeparator())
+	require.NoError(t, view.WriteFile("note.txt", []byte("inside"), 0o600))
+	data, err := source.ReadFile(FilePathJoin(source, "workspace", "note.txt"))
+	require.NoError(t, err)
+	assert.Equal(t, "inside", string(data))
+
+	file, err := view.GenericOpen("note.txt")
+	require.NoError(t, err)
+	assert.Equal(t, "note.txt", file.Name())
+	require.NoError(t, file.Close())
+
+	escape := FilePathFromSlash(view, "../outside.txt")
+	_, err = view.Stat(escape)
+	errortest.AssertError(t, err, commonerrors.ErrNotFound)
+	backend := view.(*VFS).vfs
+	assert.Error(t, backend.Rename("note.txt", escape))
+	assert.Error(t, backend.Rename(escape, "note.txt"))
+	assert.Error(t, backend.RemoveAll(escape))
+	assert.True(t, source.Exists("outside.txt"))
+	require.NoError(t, backend.Rename("note.txt", "moved.txt"))
+	assert.True(t, source.Exists(FilePathJoin(source, "workspace", "moved.txt")))
+}
+
+func TestBasePathEmbeddedGlob(t *testing.T) {
+	source, err := NewEmbedFileSystem(&testContent)
+	require.NoError(t, err)
+	view, err := NewBasePathFs(source, "testdata/embed")
+	require.NoError(t, err)
+	got, err := view.Glob("level1/*.txt")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"level1/test.txt"}, got)
+	assert.Error(t, view.Touch("new.txt"))
+}
 
 func TestAferoViews(t *testing.T) {
 	source := NewInMemoryFileSystem()

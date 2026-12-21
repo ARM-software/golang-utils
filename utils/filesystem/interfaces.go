@@ -210,6 +210,7 @@ type FS interface {
 	// ExcludeAll returns the list without the path matching the exclusion patterns.
 	ExcludeAll(files []string, exclusionPatterns ...string) ([]string, error)
 	// Glob returns the paths of all files matching pattern with support for "doublestar" (aka globstar: **) patterns.
+	// A valid pattern with no matches returns nil, nil.
 	Glob(pattern string) ([]string, error)
 	// FindAll finds all the files with extensions
 	FindAll(dir string, extensions ...string) (files []string, err error)

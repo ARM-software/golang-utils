@@ -12,23 +12,14 @@ import (
 
 type wrappedFS struct {
 	filesystem FS
-	root       string
-}
-
-func (w *wrappedFS) path(name string) string {
-	// Only the zero value means no prefix. A directory named " " is a literal path.
-	if w.root == "" {
-		return name
-	}
-	return FilePathJoin(w.filesystem, w.root, FilePathFromSlash(w.filesystem, name))
 }
 
 func (w *wrappedFS) Open(name string) (fs.File, error) {
-	return w.filesystem.GenericOpen(w.path(name))
+	return w.filesystem.GenericOpen(name)
 }
 
 func (w *wrappedFS) Stat(name string) (fs.FileInfo, error) {
-	return w.filesystem.Stat(w.path(name))
+	return w.filesystem.Stat(name)
 }
 
 // ConvertToIOFilesystem converts a filesystem FS to a io/fs FS
