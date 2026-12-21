@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
+	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 )
 
 type testItems []string
@@ -62,7 +63,7 @@ func TestCollectionSkipsEmptyPage(t *testing.T) {
 	assert.Same(t, last, page)
 
 	item, err := p.GetNext()
-	assert.ErrorIs(t, err, commonerrors.ErrNotFound)
+	errortest.AssertError(t, err, commonerrors.ErrNotFound)
 	assert.Nil(t, item)
 }
 
@@ -72,7 +73,7 @@ func TestCloseStopsIteration(t *testing.T) {
 	require.NoError(t, p.Close())
 	assert.False(t, p.HasNext())
 	_, err = p.GetNext()
-	assert.ErrorIs(t, err, commonerrors.ErrCancelled)
+	errortest.AssertError(t, err, commonerrors.ErrCancelled)
 }
 
 type testStaticStream struct{ testPage }
@@ -81,7 +82,7 @@ func (*testStaticStream) HasFuture() bool { return true }
 
 func TestStaticStreamCannotFetchFuturePages(t *testing.T) {
 	stream, err := toDynamicStream(&testStaticStream{})
-	assert.ErrorIs(t, err, commonerrors.ErrInvalid)
+	errortest.AssertError(t, err, commonerrors.ErrInvalid)
 	assert.Nil(t, stream)
 }
 

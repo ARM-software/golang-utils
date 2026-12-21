@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/atomic v1.12.0

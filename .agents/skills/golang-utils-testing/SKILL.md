@@ -33,14 +33,35 @@ and `github.com/stretchr/testify/assert` to hand-written `if` checks with
 - Use `require` when continuing would be unsafe or misleading, for example
   after a failed constructor or before indexing a slice.
 - Use `assert` for independent checks so one failure does not hide others.
-  Prefer specific assertions such as `assert.Equal`, `assert.False` and
-  `assert.ErrorIs` over checking a boolean expression with `assert.True`.
+  Prefer specific assertions such as `assert.Equal` and `assert.False`
+  over checking a boolean expression with `assert.True`.
 
 ```go
 item, err := p.GetNext()
 require.NoError(t, err)
 assert.Equal(t, "first", item)
 ```
+
+## Check expected errors with `errortest`
+
+For error classifications, import `github.com/ARM-software/golang-utils/utils/commonerrors/errortest`
+in `*_test.go`. Prefer `errortest.AssertError` to `assert.ErrorIs` and
+`errortest.RequireError` to `require.ErrorIs`. Use `RequireError` when later
+checks depend on the error matching. Keep `require.NoError` or `assert.NoError`
+for successful calls.
+
+```go
+item, err := p.GetNext()
+errortest.AssertError(t, err, commonerrors.ErrNotFound)
+assert.Nil(t, item)
+```
+
+Both helpers use `commonerrors.Any`: passing several errors accepts **any one**
+of them. For example, `errortest.RequireError(t, err, commonerrors.ErrCancelled,
+commonerrors.ErrTimeout)` accepts either outcome. If a test must verify both
+a package sentinel and its classification, check each in a separate call.
+
+## Manage fixtures and run tests
 
 Use `t.Helper()` for fixture failures and `t.Cleanup` for owned resources.
 Report goroutine failures to the test goroutine before calling fatal assertions.
