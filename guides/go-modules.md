@@ -10,7 +10,7 @@ This repository uses a single repository-wide `go.work` file at the repository r
 
 Depend on the specific submodule that provides the package you import.
 
-If you already use `pagination`, follow the [pagination migration guide](migrations/pagination.md).
+When upgrading, check the [migration guides](migrations/index.md) for any changes you may need to make.
 
 Examples:
 
