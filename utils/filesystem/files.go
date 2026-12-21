@@ -167,8 +167,11 @@ func Lstat(name string) (fileInfo os.FileInfo, err error) {
 	return globalFileSystem.Lstat(name)
 }
 
-// LstatIfPossible preserves the underlying filesystem's indication of whether
-// the final path component was inspected without following symbolic links.
+// LstatIfPossible reports whether the filesystem inspected the final path
+// component without following a symbolic link. If the backend only supports
+// Stat, the result describes the target and the boolean is false.
+// Callers that must reject links cannot rely on the mode alone in that case.
+// This check does not inspect parent components or protect a subsequent open.
 func (fs *VFS) LstatIfPossible(name string) (os.FileInfo, bool, error) {
 	if err := fs.checkWhetherUnderlyingResourceIsClosed(); err != nil {
 		return nil, false, err
