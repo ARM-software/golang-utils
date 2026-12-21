@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/mocks
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
+	github.com/ARM-software/golang-utils/utils/collection/pagination v1.180.0
 	github.com/ARM-software/golang-utils/utils/environment v1.180.0
 	github.com/ARM-software/golang-utils/utils/filesystem v1.180.0
 	github.com/ARM-software/golang-utils/utils/logs v1.180.0
@@ -17,7 +17,10 @@ require (
 	go.uber.org/mock v0.6.0
 )
 
-require github.com/stretchr/objx v0.5.3 // indirect
+require (
+	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
+	github.com/stretchr/objx v0.5.3 // indirect
+)
 
 require (
 	github.com/ARM-software/golang-utils/utils/charset v1.180.0 // indirect
@@ -60,7 +63,6 @@ require (
 	github.com/evanphx/hclogr v0.2.0 // indirect
 	github.com/fatih/color v1.16.0 // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
-	github.com/go-faker/faker/v4 v4.12.1 // indirect
 	github.com/go-http-utils/headers v0.0.0-20181008091004-fed159eddc2a // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-logr/zapr v1.3.0 // indirect
@@ -117,6 +119,8 @@ require (
 )
 
 replace github.com/ARM-software/golang-utils/utils/collection => ../collection
+
+replace github.com/ARM-software/golang-utils/utils/collection/pagination => ../collection/pagination
 
 replace github.com/ARM-software/golang-utils/utils/environment => ../environment
 

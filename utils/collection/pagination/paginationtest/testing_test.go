@@ -1,6 +1,6 @@
 // Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
-package pagination
+package paginationtest
 
 import (
 	"context"
@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/ARM-software/golang-utils/utils/collection/pagination"
 	"github.com/ARM-software/golang-utils/utils/safecast"
 )
 
@@ -51,7 +52,7 @@ func TestGenerateMockCollection(t *testing.T) {
 			require.NoError(t, err)
 			assert.True(t, cCount <= count)
 			size := safecast.ToInt64(cCount)
-			page := firstPage.(IPage)
+			page := firstPage.(pagination.IPage)
 			for {
 				if !page.HasNext() { //nolint:staticcheck
 					break
@@ -87,7 +88,7 @@ func TestGenerateMockStream(t *testing.T) {
 				if page.HasNext() {
 					nextPage, err := page.GetNext(context.Background())
 					require.NoError(t, err)
-					page = nextPage.(IStream)
+					page = nextPage.(pagination.IStream)
 				} else {
 					page, err = page.GetFuture(context.Background())
 					require.NoError(t, err)
@@ -109,7 +110,7 @@ func TestNewMockPageIterator(t *testing.T) {
 	tests := []struct {
 		name    string
 		args    args
-		want    IIterator
+		want    pagination.IIterator
 		wantErr assert.ErrorAssertionFunc
 	}{
 		// TODO: Add test cases.

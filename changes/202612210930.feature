@@ -1,0 +1,1 @@
+:boom: `[collection]` Split `pagination` into its own module. Upgrade `collection` and `collection/pagination` together, import fixtures from `collection/pagination/paginationtest` and use `collection/pagination/mocks` for generated pagination mocks.
