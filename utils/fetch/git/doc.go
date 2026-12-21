@@ -11,4 +11,21 @@
 // in memory; the content limit applies to the file, not the repository
 // transfer. Use [WithGitHubAuthentication] for GitHub tokens, [WithBasicAuth]
 // for other HTTPS credentials or [WithSSH] for SSH authentication.
+//
+// # Example
+//
+// Import this package as fetchgit. This example reads a file from the main
+// branch of a local repository and prints the commit ID. Use that ID in
+// place of "main" to retrieve the same revision later.
+//
+//	repos, err := fetchgit.New()
+//	if err != nil {
+//		return err
+//	}
+//	req := fetch.Git("./models", "main", "item.json")
+//	data, source, err := fetch.FetchBytes(ctx, repos, req)
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Printf("%s at %s: %d bytes\n", source.Path, source.Commit, len(data))
 package git

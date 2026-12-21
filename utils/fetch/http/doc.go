@@ -12,4 +12,21 @@
 // origin change, the fetcher strips forwarded headers on every subsequent
 // hop. The client's cookie jar supplies cookies for the initial request only.
 // The resolved source reports the final URL without query or fragment.
+//
+// # Example
+//
+// Import this package as fetchhttp and the standard library's net/http as
+// http. This example follows up to three redirects and prints the final
+// URL and the number of bytes downloaded.
+//
+//	web, err := fetchhttp.New(http.DefaultClient, fetchhttp.WithMaxRedirects(3))
+//	if err != nil {
+//		return err
+//	}
+//	req := fetch.URL("https://example.org/models/item.json")
+//	data, source, err := fetch.FetchBytes(ctx, web, req)
+//	if err != nil {
+//		return err
+//	}
+//	fmt.Printf("%s: %d bytes\n", source.URL, len(data))
 package http
