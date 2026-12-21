@@ -54,9 +54,6 @@ check for a helper that already expresses the operation:
 Return errors from the callback and check the helper's error. Choose the
 helper according to whether later items should still be processed:
 
-- `collection.Each` and `EachSlice` stop on the first error but treat EOF as
-  successful termination. Use `Enumerate` when the index is part of the
-  diagnostic and every error must be returned, including EOF.
 - `collection.MapWithError` stops at the first failed conversion. Check the
   error before using the result: the slice may be only partly populated.
 - `collection.ForAll` continues after ordinary failures and reports them

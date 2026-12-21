@@ -3,6 +3,8 @@
 package sharedcache
 
 import (
+	"fmt"
+
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 )
@@ -26,5 +28,5 @@ func NewCache(cacheType CacheType, fs filesystem.FS, cfg *Configuration) (IShare
 	case CacheImmutable:
 		return NewSharedImmutableCacheRepository(cfg, fs)
 	}
-	return nil, commonerrors.Newf(commonerrors.ErrNotFound, "unknown cache type [%v]", cacheType)
+	return nil, fmt.Errorf("%w: unknown cache type [%v]", commonerrors.ErrNotFound, cacheType)
 }

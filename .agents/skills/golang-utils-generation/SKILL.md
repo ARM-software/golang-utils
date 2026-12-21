@@ -16,12 +16,7 @@ version and existing flags before changing generated output. Declare tools in
 that module using `go get -tool package@version` when absent. Invoke them
 with `go tool` rather than depending on an executable installed globally.
 
-For a new closed set of choices such as request kinds or install methods,
-use a typed `iota` enum and generate its helpers with `go tool enumer`
-instead of declaring string constants or writing parsers by hand.
-Keep strings for open-ended values and preserve existing public types.
-
-Decide whether zero is a valid value, preserve established
+For an enum, decide whether zero is a valid value, preserve established
 numeric assignments and check the wire representation before adding `iota`
 members. See `utils/collection/parseLists.go`:
 
@@ -29,8 +24,7 @@ members. See `utils/collection/parseLists.go`:
 //go:generate go tool enumer -type=PairSplitMode -text -json -yaml
 ```
 
-Use `iota + 1` when zero means unset and `-linecomment` when external
-names differ from Go identifiers, as in `utils/agent/skills/types.go`. Test
+`utils/agent/skills/types.go` uses `-linecomment` for external names. Test
 round trips, unknown values and previous spellings. For interfaces check
 both mock destinations; for schema models change the schema first.
 

@@ -30,35 +30,35 @@ func TestCloneGitBomb(t *testing.T) {
 		// {
 		//	name:                  "git bomb small channel saturated",
 		//	url:                   "https://github.com/Katee/git-bomb.git",
-		//	err:                   commonerrors.New(commonerrors.ErrTooLarge, "entry channel saturated with tree entries"),
+		//	err:                   fmt.Errorf("%w: entry channel saturated with tree entries", commonerrors.ErrTooLarge),
 		//	limits:                NewLimits(10*units.GB, 10*units.GB, 1e10, 10, 1e10, 10*units.GB),
 		//	maxEntriesChannelSize: 1000,
 		// },
 		// {
 		//	name:                  "git bomb large channel",
 		//	url:                   "https://github.com/Katee/git-bomb.git",
-		//	err:                   commonerrors.New(commonerrors.ErrTooLarge, "maximum file count exceeded"),
+		//	err:                   fmt.Errorf("%w: maximum file count exceeded", commonerrors.ErrTooLarge),
 		//	limits:                NewLimits(100*units.KB, 1*units.MB, 1e2, 100, 1e6, 10*units.GB), // max file size: 100KB, max repo size: 1MB, max file count: 1 hundred, max tree depth 10, max entries 1 million, max true size: 10gb
 		//	maxEntriesChannelSize: 25000,
 		// },
 		// {
 		//	name:                  "git bomb seg fault",
 		//	url:                   "https://github.com/Katee/git-bomb-segfault.git",
-		//	err:                   commonerrors.New(commonerrors.ErrTooLarge, "maximum tree depth exceeded"),
+		//	err:                   fmt.Errorf("%w: maximum tree depth exceeded", commonerrors.ErrTooLarge),
 		//	limits:                NewLimits(100*units.KB, 1*units.MB, 1e4, 4, 1e6, 10*units.GB), // max file size: 100KB, max repo size: 1MB, max file count: 100 thousand, max tree depth 10, max entries 1 million, max true size: 10gb
 		//	maxEntriesChannelSize: 25000,
 		// },
 		{
 			name:                  "large file count",
 			url:                   "https://github.com/way2autotesting/DVLA_AutoTest.git",
-			err:                   commonerrors.New(commonerrors.ErrTooLarge, "maximum file count exceeded"),
+			err:                   fmt.Errorf("%w: maximum file count exceeded", commonerrors.ErrTooLarge),
 			limits:                NewLimits(size.GB, size.GB, 10, 4, multiplication.Giga, 10*size.GB),
 			maxEntriesChannelSize: 25000,
 		},
 		{
 			name:                  "max true size",
 			url:                   "https://github.com/way2autotesting/DVLA_AutoTest.git",
-			err:                   commonerrors.New(commonerrors.ErrTooLarge, "maximum true size exceeded"),
+			err:                   fmt.Errorf("%w: maximum true size exceeded", commonerrors.ErrTooLarge),
 			limits:                NewLimits(size.GB, size.GB, 10, 4, multiplication.Giga, 100*size.B),
 			maxEntriesChannelSize: 25000,
 		},
@@ -159,32 +159,32 @@ func TestValidationNormalReposErrors(t *testing.T) {
 	}{
 		{
 			name:   "too big file",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum individual file size exceeded"),
+			err:    fmt.Errorf("%w: maximum individual file size exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(size.B, 10*size.GB, 10*multiplication.Giga, 10*multiplication.Giga, 10*multiplication.Giga, 10*size.GB),
 		},
 		{
 			name:   "too big repo",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum repository size exceeded"),
+			err:    fmt.Errorf("%w: maximum repository size exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(10*size.GB, 1*size.B, 10*multiplication.Giga, 10*multiplication.Giga, 10*multiplication.Giga, 10*size.GB),
 		},
 		{
 			name:   "too many files",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum file count exceeded"),
+			err:    fmt.Errorf("%w: maximum file count exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(10*size.GB, 10*size.GB, 1, 10*multiplication.Giga, 10*multiplication.Giga, 10*size.GB),
 		},
 		{
 			name:   "too deep tree",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum tree depth exceeded"),
+			err:    fmt.Errorf("%w: maximum tree depth exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(10*size.GB, 10*size.GB, 10*multiplication.Giga, 1, 10*multiplication.Giga, 10*size.GB),
 		},
 		{
 			name:   "too many entries",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum entries count exceeded"),
+			err:    fmt.Errorf("%w: maximum entries count exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(10*size.GB, 10*size.GB, 10*multiplication.Giga, 10*multiplication.Giga, 10, 10*size.GB), // entries must be greater than MaxEntriesChannelSize
 		},
 		{
 			name:   "too large true size",
-			err:    commonerrors.New(commonerrors.ErrTooLarge, "maximum true size exceeded"),
+			err:    fmt.Errorf("%w: maximum true size exceeded", commonerrors.ErrTooLarge),
 			limits: NewLimits(10*size.GB, 10*size.GB, 10*multiplication.Giga, 10*multiplication.Giga, 10*multiplication.Giga, 10), // entries must be greater than MaxEntriesChannelSize
 		},
 	}

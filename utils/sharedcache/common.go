@@ -75,11 +75,11 @@ func TransferFiles(ctx context.Context, fs filesystem.FS, dst, src string) (dest
 		return
 	}
 	if !fs.Exists(src) {
-		err = commonerrors.Newf(commonerrors.ErrNotFound, "source path does not exist [%v]", src)
+		err = fmt.Errorf("%w: source path does not exist [%v]", commonerrors.ErrNotFound, src)
 		return
 	}
 	if result, suberr := fs.IsFile(src); !result || suberr != nil {
-		err = commonerrors.WrapErrorf(commonerrors.ErrInvalid, suberr, "source is expected to be a file [%v]", src)
+		err = fmt.Errorf("%w: source is expected to be a file [%v, (%v)]", commonerrors.ErrInvalid, src, suberr)
 		return
 	}
 
@@ -123,7 +123,7 @@ func TransferFiles(ctx context.Context, fs filesystem.FS, dst, src string) (dest
 	// check that hashes match
 	if !strings.EqualFold(hash1, hash2) {
 		_ = fs.Rm(destFile)
-		err = commonerrors.Newf(commonerrors.ErrInvalid, "error occurred during file transfer (hash mismatch) [%v]", src)
+		err = fmt.Errorf("%w: error occurred during file transfer (hash mismatch) [%v]", commonerrors.ErrInvalid, src)
 		return
 	}
 	return
@@ -239,7 +239,7 @@ func (c *AbstractSharedCacheRepository) getEntryAge(ctx context.Context, key str
 		return
 	}
 	if !remoteExists {
-		err = commonerrors.Newf(commonerrors.ErrNotFound, "no cache entry for key [%v]", key)
+		err = fmt.Errorf("no cache entry for key [%v]: %w", key, commonerrors.ErrNotFound)
 		return
 	}
 	dirTime, suberr := c.fs.StatTimes(remoteDir)
@@ -276,7 +276,7 @@ func (c *AbstractSharedCacheRepository) setEntryAge(ctx context.Context, key str
 		return
 	}
 	if !remoteExists {
-		err = commonerrors.Newf(commonerrors.ErrNotFound, "no cache entry for key [%v]", key)
+		err = fmt.Errorf("no cache entry for key [%v]: %w", key, commonerrors.ErrNotFound)
 		return
 	}
 	err = c.fs.Chtimes(remoteDir, modTime, modTime)
@@ -293,17 +293,17 @@ func (c *AbstractSharedCacheRepository) setEntryAge(ctx context.Context, key str
 
 func NewAbstractSharedCacheRepository(cfg *Configuration, fs filesystem.FS) (cache *AbstractSharedCacheRepository, err error) {
 	if cfg == nil {
-		err = commonerrors.New(commonerrors.ErrUndefined, "missing configuration")
+		err = fmt.Errorf("%w: missing configuration", commonerrors.ErrUndefined)
 		return
 	}
 	err = cfg.Validate()
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid configuration")
+		err = fmt.Errorf("%w: invalid configuration: %v", commonerrors.ErrInvalid, err.Error())
 		return
 	}
 	rawFs, ok := fs.(*filesystem.VFS)
 	if !ok {
-		err = commonerrors.New(commonerrors.ErrNotImplemented, "to work properly, cache needs a VFS filesystem implementation")
+		err = fmt.Errorf("%w: to work properly, cache needs a VFS filesystem implementation", commonerrors.ErrNotImplemented)
 		return
 	}
 	cache = &AbstractSharedCacheRepository{

@@ -4,6 +4,7 @@ package aesrsa
 
 import (
 	"encoding/base64"
+	"fmt"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 
@@ -37,19 +38,19 @@ func (p *HybridAESRSAEncryptedPayload) Validate() (err error) {
 func DecodeHybridAESRSAEncryptedPayload(p *HybridAESRSAEncryptedPayload) (cipher, key, nonce []byte, err error) {
 	key, err = base64.StdEncoding.DecodeString(p.EncryptedKey)
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrUnexpected, err, "could not decode base64 encoded encrypted key")
+		err = fmt.Errorf("%w: could not decode base64 encoded encrypted key %v", commonerrors.ErrUnexpected, err.Error())
 		return
 	}
 
 	nonce, err = base64.StdEncoding.DecodeString(p.Nonce)
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrUnexpected, err, "could not decode base64 encoded nonce")
+		err = fmt.Errorf("%w: could not decode base64 encoded nonce %v", commonerrors.ErrUnexpected, err.Error())
 		return
 	}
 
 	cipher, err = base64.StdEncoding.DecodeString(p.CipherText)
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrUnexpected, err, "could not decode base64 encoded ciphertext")
+		err = fmt.Errorf("%w: could not decode base64 encoded ciphertext %v", commonerrors.ErrUnexpected, err.Error())
 		return
 	}
 

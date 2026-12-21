@@ -15,7 +15,7 @@ import (
 const KeySize = 32
 
 var (
-	errKeySize = commonerrors.New(commonerrors.ErrInvalid, "recipient key has invalid size")
+	errKeySize = fmt.Errorf("%w: recipient key has invalid size", commonerrors.ErrInvalid)
 )
 
 type keyPair struct {
@@ -46,7 +46,7 @@ func (k *keyPair) GetPrivateKey() string {
 
 func newKeyPair(public, private *[32]byte) (IKeyPair, error) {
 	if public == nil || private == nil {
-		return nil, commonerrors.New(commonerrors.ErrUndefined, "missing key")
+		return nil, fmt.Errorf("%w: missing key", commonerrors.ErrUndefined)
 	}
 	return newBasicKeyPair(base64.StdEncoding.EncodeToString((*public)[:]), base64.StdEncoding.EncodeToString((*private)[:])), nil
 }
@@ -62,7 +62,7 @@ func newBasicKeyPair(public, private string) IKeyPair {
 func GenerateKeyPair() (pair IKeyPair, err error) {
 	pub, priv, err := box.GenerateKey(rand.Reader)
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrUnexpected, err, "could not generate keys")
+		err = fmt.Errorf("%w: could not generate keys: %v", commonerrors.ErrUnexpected, err.Error())
 		return
 	}
 
@@ -89,7 +89,7 @@ func EncryptWithPublicKey(base64EncodedPublicKey string, message string) (encryp
 
 	encryptedBytes, err := box.SealAnonymous([]byte{}, secretBytes, &recipientKey, rand.Reader)
 	if err != nil {
-		err = commonerrors.WrapError(commonerrors.ErrUnexpected, err, "box.SealAnonymous failed with error")
+		err = fmt.Errorf("%w: box.SealAnonymous failed with error: %v", commonerrors.ErrUnexpected, err.Error())
 		return
 	}
 
@@ -99,13 +99,13 @@ func EncryptWithPublicKey(base64EncodedPublicKey string, message string) (encryp
 }
 
 func base64DecodingError(err error) error {
-	return commonerrors.WrapError(commonerrors.ErrInvalid, err, "base64.StdEncoding.DecodeString was unable to decode string")
+	return fmt.Errorf("%w: base64.StdEncoding.DecodeString was unable to decode string: %v", commonerrors.ErrInvalid, err.Error())
 }
 
 // DecryptWithKeyPair decrypts small base64 encoded messages
 func DecryptWithKeyPair(keys IKeyPair, base64EncodedEncryptedMessage string) (decryptedMessage string, err error) {
 	if keys == nil {
-		err = commonerrors.New(commonerrors.ErrUndefined, "missing keys")
+		err = fmt.Errorf("%w: missing keys", commonerrors.ErrUndefined)
 		return
 	}
 	decodedPublicKey, err := base64.StdEncoding.DecodeString(keys.GetPublicKey())
@@ -141,7 +141,7 @@ func DecryptWithKeyPair(keys IKeyPair, base64EncodedEncryptedMessage string) (de
 
 	message, ok := box.OpenAnonymous([]byte{}, decodedMessage, &publicKey, &privateKey)
 	if !ok {
-		err = commonerrors.New(commonerrors.ErrInvalid, "message could not be decrypted")
+		err = fmt.Errorf("%w: message could not be decrypted", commonerrors.ErrInvalid)
 		return
 	}
 	decryptedMessage = string(message)

@@ -30,11 +30,6 @@ return parallelisation.WaitUntil(ctx, func(ctx context.Context) (bool, error) {
 }, interval)
 ```
 
-For an early cancellation check in a common-error API, prefer
-`if err := parallelisation.DetermineContextError(ctx); err != nil { return err }`
-over returning `ctx.Err()` directly. This preserves a classified cancellation
-cause supplied through `context.WithCancelCause`.
-
 `SleepWithContext` returns no error. Check `DetermineContextError(ctx)` before
 another attempt if the API uses common error classes. Preserve `ctx.Err()`
 when callers depend on standard cancellation identities. Test cancellation

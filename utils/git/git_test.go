@@ -78,10 +78,10 @@ func run(m *testing.M) (code int) {
 		log.Panic(err)
 	}
 	if tree == nil {
-		log.Panic(commonerrors.New(commonerrors.ErrUndefined, "tree undefined"))
+		log.Panic(fmt.Errorf("%w: tree undefined", commonerrors.ErrUndefined))
 	}
 	if len(tree.Entries) == 0 {
-		log.Panic(commonerrors.New(commonerrors.ErrEmpty, "tree entries empty"))
+		log.Panic(fmt.Errorf("%w: tree entries empty", commonerrors.ErrEmpty))
 	}
 
 	validTreeHash = tree.Hash

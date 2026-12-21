@@ -99,7 +99,7 @@ func TestLegacyJSONLoggerStdoutRemainsUnchanged(t *testing.T) {
 	payload, err := io.ReadAll(reader)
 	require.NoError(t, err)
 
-	lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(payload), "\r\n", "\n")), "\n")
+	lines := strings.Split(strings.TrimSpace(string(payload)), "\n")
 	require.Len(t, lines, 3)
 	assert.Equal(t, "Source: initial source", lines[0])
 	assert.Equal(t, "Source: changed source", lines[2])

@@ -6,6 +6,7 @@ package paginationtest
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/go-faker/faker/v4"
 
@@ -41,11 +42,11 @@ func (m *MockPageIterator) HasNext() bool {
 
 func (m *MockPageIterator) GetNext() (item interface{}, err error) {
 	if m.currentIndex < 0 {
-		err = commonerrors.New(commonerrors.ErrInvalid, "incorrect element index")
+		err = fmt.Errorf("%w: incorrect element index", commonerrors.ErrInvalid)
 		return
 	}
 	if !m.HasNext() {
-		err = commonerrors.New(commonerrors.ErrNotFound, "there are no more items")
+		err = fmt.Errorf("%w: there is no more items", commonerrors.ErrNotFound)
 		return
 	}
 	element := m.elements[m.currentIndex]
@@ -80,7 +81,7 @@ func (m *MockPage) GetNext(ctx context.Context) (page pagination.IPage, err erro
 		return
 	}
 	if !m.HasNext() {
-		err = commonerrors.New(commonerrors.ErrNotFound, "there are no more pages")
+		err = fmt.Errorf("%w: there is no more pages", commonerrors.ErrNotFound)
 	}
 	page = m.nextPage
 	return
@@ -142,7 +143,7 @@ func (m *MockPage) GetFuture(ctx context.Context) (future pagination.IStream, er
 		return
 	}
 	if !m.HasFuture() {
-		err = commonerrors.New(commonerrors.ErrNotFound, "there is no future page")
+		err = fmt.Errorf("%w: there is no future page", commonerrors.ErrNotFound)
 	}
 	future = m.futurePage
 	return
