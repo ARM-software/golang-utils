@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-faker/faker/v4"
+	"github.com/go-faker/faker/v4/pkg/options"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -150,11 +151,8 @@ type TestStruct6WithEmbeddedStructAndSquashTag struct {
 func TestToMap(t *testing.T) {
 	t.Run("generic", func(t *testing.T) {
 		testStruct := TestStruct1{}
-		require.NoError(t, faker.FakeData(&testStruct))
-		if len(testStruct.Array) == 0 {
-			// This is to avoid the case where the slice is empty and so the comparison may differ because the slice could be set to nil instead of an empty slice
-			testStruct.Array = []int{1212, 544}
-		}
+		// Empty slices can round-trip as nil, including in nested structs.
+		require.NoError(t, faker.FakeData(&testStruct, options.WithRandomMapAndSliceMinSize(1)))
 
 		structMap, err := ToMap[TestStruct1](&testStruct)
 		require.NoError(t, err)
