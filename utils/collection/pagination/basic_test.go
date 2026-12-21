@@ -7,6 +7,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 )
 
@@ -46,38 +49,30 @@ func TestCollectionSkipsEmptyPage(t *testing.T) {
 	last := &testPage{items: testItems{"second"}}
 	first := &testPage{items: testItems{"first"}, next: &testPage{next: last}}
 	p, err := newDynamicPagePaginator(t.Context(), first)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	t.Cleanup(p.Stop())
 
 	for _, want := range []string{"first", "second"} {
-		if item, err := p.GetNext(); err != nil || item != want {
-			t.Fatalf("expected %q, got %v, %v", want, item, err)
-		}
+		item, err := p.GetNext()
+		require.NoError(t, err)
+		assert.Equal(t, want, item)
 	}
-	if page, err := p.GetCurrentPage(); err != nil || page != last {
-		t.Fatalf("expected the last page, got %v, %v", page, err)
-	}
-	if item, err := p.GetNext(); item != nil || !commonerrors.Any(err, commonerrors.ErrNotFound) {
-		t.Fatalf("expected end of collection, got %v, %v", item, err)
-	}
+	page, err := p.GetCurrentPage()
+	require.NoError(t, err)
+	assert.Same(t, last, page)
+
+	item, err := p.GetNext()
+	assert.ErrorIs(t, err, commonerrors.ErrNotFound)
+	assert.Nil(t, item)
 }
 
 func TestCloseStopsIteration(t *testing.T) {
 	p, err := newDynamicPagePaginator(t.Context(), &testPage{items: testItems{"unread"}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := p.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if p.HasNext() {
-		t.Fatal("closed paginator still has items")
-	}
-	if _, err := p.GetNext(); !commonerrors.Any(err, commonerrors.ErrCancelled) {
-		t.Fatalf("expected cancellation after close, got %v", err)
-	}
+	require.NoError(t, err)
+	require.NoError(t, p.Close())
+	assert.False(t, p.HasNext())
+	_, err = p.GetNext()
+	assert.ErrorIs(t, err, commonerrors.ErrCancelled)
 }
 
 type testStaticStream struct{ testPage }
@@ -86,26 +81,19 @@ func (*testStaticStream) HasFuture() bool { return true }
 
 func TestStaticStreamCannotFetchFuturePages(t *testing.T) {
 	stream, err := toDynamicStream(&testStaticStream{})
-	if stream != nil || !commonerrors.Any(err, commonerrors.ErrInvalid) {
-		t.Fatalf("expected an invalid stream error, got %v, %v", stream, err)
-	}
+	assert.ErrorIs(t, err, commonerrors.ErrInvalid)
+	assert.Nil(t, stream)
 }
 
 func TestDryStreamSkipsFuturePagesAfterGracePeriod(t *testing.T) {
 	p, err := newAbstractStreamPaginator(t.Context(), 0, 0, func(context.Context) (IStaticPage, error) {
 		return &testStaticStream{}, nil
 	}, nil, func(context.Context, IStaticPageStream) (IStaticPageStream, error) {
-		t.Fatal("fetched a future page after the grace period expired")
+		assert.Fail(t, "fetched a future page after the grace period expired")
 		return nil, nil
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	t.Cleanup(p.Stop())
-	if err := p.DryUp(); err != nil {
-		t.Fatal(err)
-	}
-	if p.HasNext() {
-		t.Fatal("expected iteration to stop after the grace period")
-	}
+	require.NoError(t, p.DryUp())
+	assert.False(t, p.HasNext())
 }

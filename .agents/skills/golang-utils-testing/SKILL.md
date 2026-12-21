@@ -1,6 +1,6 @@
 ---
 name: golang-utils-testing
-description: Test Go APIs and portability across operating systems and architectures using local fixtures, GoMock, testify, errortest and the CI platform matrix.
+description: Write and review Go tests using Testify assert and require, local fixtures, GoMock and errortest. Check portability across the CI platform matrix.
 metadata:
   scope: repo
   references: >-
@@ -24,8 +24,25 @@ inputs that distinguish a failure without printing secrets.
 | Interface | The module's `mocks` package and `gomock.NewController(t)` |
 | Classified errors | `errortest.RequireError` for one of several classes; separate assertions for each required identity |
 
+## Use Testify assertions by default
+
+In both in-package and external tests, prefer `github.com/stretchr/testify/require`
+and `github.com/stretchr/testify/assert` to hand-written `if` checks with
+`t.Fatal` or `t.Errorf`. Import them in `*_test.go`, not production code.
+
+- Use `require` when continuing would be unsafe or misleading, for example
+  after a failed constructor or before indexing a slice.
+- Use `assert` for independent checks so one failure does not hide others.
+  Prefer specific assertions such as `assert.Equal`, `assert.False` and
+  `assert.ErrorIs` over checking a boolean expression with `assert.True`.
+
+```go
+item, err := p.GetNext()
+require.NoError(t, err)
+assert.Equal(t, "first", item)
+```
+
 Use `t.Helper()` for fixture failures and `t.Cleanup` for owned resources.
-Use `require` for prerequisites and `assert` for independent observations.
 Report goroutine failures to the test goroutine before calling fatal assertions.
 Coordinate concurrent operations with channels; avoid elapsed-time guesses.
 Isolate platform-dependent cases and record the reason for any skip.
