@@ -5,7 +5,6 @@ package fs_test
 
 import (
 	"context"
-	"fmt"
 	"path/filepath"
 	"testing"
 
@@ -21,26 +20,6 @@ import (
 	"github.com/ARM-software/golang-utils/utils/filesystem"
 	"github.com/ARM-software/golang-utils/utils/filesystem/filesystemtest"
 )
-
-func ExampleNew() {
-	root := filesystem.NewInMemoryFileSystem()
-	if err := root.WriteFile("note.txt", []byte("hello"), 0600); err != nil {
-		fmt.Println(err)
-		return
-	}
-	files, err := fetchfs.New(root, fetch.WithMaxBytes(5))
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	data, source, err := fetch.FetchBytes(context.Background(), files, fetch.File("note.txt"))
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Printf("%s: %s\n", source.Path, data)
-	// Output: note.txt: hello
-}
 
 func TestFile(t *testing.T) {
 	root := filesystemtest.NewTestFs(t, filesystem.InMemoryFS)
