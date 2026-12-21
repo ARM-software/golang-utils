@@ -12,10 +12,22 @@ import (
 
 type wrappedFS struct {
 	filesystem FS
+	root       string
+}
+
+func (w *wrappedFS) path(name string) string {
+	if w.root == "" {
+		return name
+	}
+	return FilePathJoin(w.filesystem, w.root, FilePathFromSlash(w.filesystem, name))
 }
 
 func (w *wrappedFS) Open(name string) (fs.File, error) {
-	return w.filesystem.GenericOpen(name)
+	return w.filesystem.GenericOpen(w.path(name))
+}
+
+func (w *wrappedFS) Stat(name string) (fs.FileInfo, error) {
+	return w.filesystem.Stat(w.path(name))
 }
 
 // ConvertToIOFilesystem converts a filesystem FS to a io/fs FS

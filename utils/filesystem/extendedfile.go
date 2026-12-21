@@ -3,10 +3,12 @@
 package filesystem
 
 import (
+	"io/fs"
 	"os"
 
 	"github.com/spf13/afero"
 
+	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 )
 
@@ -53,6 +55,12 @@ func (f *extendedFile) WriteAt(p []byte, off int64) (n int, err error) {
 
 func (f *extendedFile) Name() string {
 	return f.File.Name()
+}
+
+// ReadDir lets io/fs enumerate directories on backends that only implement Readdir.
+func (f *extendedFile) ReadDir(n int) ([]fs.DirEntry, error) {
+	infos, err := f.Readdir(n)
+	return collection.Map(infos, fs.FileInfoToDirEntry), err
 }
 
 func (f *extendedFile) Readdir(count int) (i []os.FileInfo, err error) {

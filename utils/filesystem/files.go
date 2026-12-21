@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bmatcuk/doublestar/v3"
+	"github.com/bmatcuk/doublestar/v4"
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/afero"
 
@@ -184,7 +184,7 @@ func (fs *VFS) Lstat(name string) (fileInfo os.FileInfo, err error) {
 	return
 }
 
-func (fs *VFS) Open(name string) (doublestar.File, error) {
+func (fs *VFS) Open(name string) (File, error) {
 	return fs.GenericOpen(name)
 }
 
@@ -926,11 +926,42 @@ func (fs *VFS) Glob(pattern string) (matches []string, err error) {
 	if err != nil {
 		return
 	}
-	matches, err = doublestar.GlobOS(fs, pattern)
-	if commonerrors.Any(err, doublestar.ErrBadPattern) {
-		err = commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
+	if pattern == "" {
+		return nil, nil
 	}
-	return
+	pattern = FilePathToSlash(fs, FilePathClean(fs, pattern))
+	if !doublestar.ValidatePattern(pattern) {
+		return nil, commonerrors.WrapError(commonerrors.ErrInvalid, doublestar.ErrBadPattern, "")
+	}
+	// A literal path can match a dangling symlink. Glob uses Stat, which
+	// follows the link and would lose that match.
+	if !strings.ContainsAny(pattern, `*?[{\`) {
+		name := FilePathFromSlash(fs, pattern)
+		if _, err := fs.Lstat(name); err != nil {
+			return nil, nil
+		}
+		return []string{name}, nil
+	}
+	// Glob uses slash-separated paths relative to an io/fs root. Keep the
+	// literal prefix on the injected filesystem, including any drive root.
+	base, relative := doublestar.SplitPattern(pattern)
+	// A terminal ** historically matched descendants, not the directory itself.
+	if relative == "**" || strings.HasSuffix(relative, "/**") {
+		relative += "/*"
+	}
+	if volume := FilePathVolumeName(fs, pattern); volume != "" && FilePathToSlash(fs, volume) == base {
+		base += "/"
+	}
+	root := FilePathFromSlash(fs, base)
+	view := &wrappedFS{filesystem: fs, root: root}
+	matches, err = doublestar.Glob(view, relative)
+	if commonerrors.Any(err, doublestar.ErrBadPattern) {
+		return nil, commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
+	}
+	if err != nil || len(matches) == 0 {
+		return nil, err
+	}
+	return collection.Map(matches, view.path), nil
 }
 
 // Chmod changes the file mode of a filesystem item.

@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/bmatcuk/doublestar/v3"
 	"github.com/spf13/afero"
 
 	"github.com/ARM-software/golang-utils/utils/config"
@@ -139,8 +138,8 @@ type ILock interface {
 // Note: When an API accepting exclusion patterns, it means its processing will not be applied on path matching an exclusion pattern
 // An exclusion pattern correspond to a regex string following the syntax defined in the [regexp](https://pkg.go.dev/regexp) module.
 type FS interface {
-	// Open opens a file. The following is for being able to use `doublestar`. Use GenericOpen instead.
-	Open(name string) (doublestar.File, error)
+	// Open opens a file for reading, like GenericOpen.
+	Open(name string) (File, error)
 	// GenericOpen opens a file for reading. It opens the named file with specified flag (O_RDONLY etc.).
 	// See os.Open()
 	GenericOpen(name string) (File, error)

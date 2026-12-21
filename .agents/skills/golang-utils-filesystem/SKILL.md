@@ -29,6 +29,11 @@ containment. For ZIP and TAR readers inspect the archive constructors and
 limits before exposing a view. Check which operations an adapter supports
 instead of assuming every `io/fs.FS` can write or inspect links.
 
+Use `fs.Glob(filesystem.FilePathJoin(fs, dir, "**", "*.go"))` for recursive
+matches on an injected filesystem. `doublestar.FilepathGlob` searches the host
+instead. Custom `FS` implementations should return `filesystem.File` from
+`Open` and can delegate to `GenericOpen`.
+
 Exercise the same behaviour with `filesystemtest.NewTestFs` on more than one
 backend. Use an OS-backed temporary root for concurrent access, permissions
 and link behaviour. Avoid changing process-wide filesystem state in tests.
