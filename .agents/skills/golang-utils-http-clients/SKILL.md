@@ -28,6 +28,14 @@ Check the difference between attempts and retries. Bound the total time
 with the caller's deadline and avoid stacking retries in the caller and
 transport. Review `utils/retry/options.go` for standalone retry policies.
 
+Pass `opts ...httputils.RequestOptions` to any request method, for example
+`client.Do(req, opts...)` or `client.Get(endpoint, opts...)`.
+`WithRedirects(false)` refuses redirects, `WithMaxRedirects(n)` caps hops
+after the first request and `WithAuthorisation(value)` sets or clears the
+complete header. With options, the cookie jar supplies initial cookies only.
+Custom implementations must accept the variadic options on all eight request methods.
+See `golang-utils-http-headers` for header construction and redaction.
+
 Keep per-call credentials on the request. Inspect client wrappers before
 calling `StandardClient()`: default headers can be applied in `Do`, and a
 retry transport can follow redirects internally. Never mutate a shared

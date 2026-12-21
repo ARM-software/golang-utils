@@ -91,7 +91,7 @@ func TestClientWithHeadersWithDifferentBodies(t *testing.T) {
 		bodyType string
 		uri      string
 		headers  map[string]string
-		body     interface{}
+		body     any
 	}{
 		{
 			bodyType: "nil",

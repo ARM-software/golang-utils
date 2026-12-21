@@ -18,9 +18,13 @@ require (
 
 require (
 	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/retry v1.180.0 // indirect
 	github.com/bmatcuk/doublestar/v3 v3.0.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
+	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
+	github.com/hashicorp/go-retryablehttp v0.7.8 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 )
 
 require (
@@ -31,6 +35,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/encoding v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/hashing v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/http v1.180.0
 	github.com/ARM-software/golang-utils/utils/http/headers v1.180.0
 	github.com/ARM-software/golang-utils/utils/http/schemes v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/idgen v1.180.0 // indirect

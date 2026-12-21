@@ -240,7 +240,7 @@ func TestClientWithDifferentBodies(t *testing.T) {
 	tests := []struct {
 		bodyType string
 		uri      string
-		body     interface{}
+		body     any
 	}{
 		{
 			bodyType: "nil",
