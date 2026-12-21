@@ -23,6 +23,8 @@ Check the Go version, tool requirements and the selected versions in other
 consumers. Test both the isolated module and the workspace.
 
 Add at least one single-line news file under `changes/` per pull request.
+Use `golang-utils-versioning` to choose the extension. For a breaking change,
+use `.feature` with `:boom:` and migration instructions. Do not use `.major`.
 Follow the categories and filename convention in the
 [news file guide](https://github.com/ARM-software/golang-utils/blob/master/CONTRIBUTING.md#news-files).
 Prefer an emoji shortcode followed by the bracketed module name in backticks
