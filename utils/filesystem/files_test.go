@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/go-faker/faker/v4"
+	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -29,6 +30,40 @@ import (
 	"github.com/ARM-software/golang-utils/utils/safeio"
 	sizeUnits "github.com/ARM-software/golang-utils/utils/units/size"
 )
+
+func TestVFSLstatIfPossible(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "target")
+	require.NoError(t, os.WriteFile(target, []byte("data"), 0600))
+
+	// Expose only the required methods, hiding the OS backend's Lstat support.
+	statOnly := struct{ afero.Fs }{afero.NewOsFs()}
+	fallback := NewVirtualFileSystem(statOnly, StandardFS, IdentityPathConverterFunc)
+	check := func(t *testing.T, fs FS, path string, inspected, link bool) {
+		t.Helper()
+		stater, ok := fs.(IStater)
+		require.True(t, ok)
+		info, actual, err := stater.LstatIfPossible(path)
+		require.NoError(t, err)
+		assert.Equal(t, inspected, actual)
+		assert.Equal(t, link, info.Mode()&os.ModeSymlink != 0)
+		legacy, err := fs.Lstat(path)
+		require.NoError(t, err)
+		assert.Equal(t, info.Mode(), legacy.Mode())
+	}
+	standard := NewStandardFileSystem()
+	check(t, standard, target, true, false)
+	check(t, fallback, target, false, false)
+
+	t.Run("symbolic link", func(t *testing.T) {
+		link := filepath.Join(dir, "link")
+		if err := os.Symlink(target, link); err != nil {
+			t.Skipf("cannot create a symbolic link: %v", err)
+		}
+		check(t, standard, link, true, true)
+		check(t, fallback, link, false, false)
+	})
+}
 
 func TestCurrentDirectory(t *testing.T) {
 	for _, fsType := range GeneralPurposeTestFileSystemTypes {

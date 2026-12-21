@@ -167,21 +167,29 @@ func Lstat(name string) (fileInfo os.FileInfo, err error) {
 	return globalFileSystem.Lstat(name)
 }
 
-func (fs *VFS) Lstat(name string) (fileInfo os.FileInfo, err error) {
-	err = fs.checkWhetherUnderlyingResourceIsClosed()
-	if err != nil {
-		return
+// LstatIfPossible reports whether the filesystem inspected the final path
+// component without following a symbolic link. If the backend only supports
+// Stat, the result describes the target and the boolean is false.
+// Callers that must reject links cannot rely on the mode alone in that case.
+// This check does not inspect parent components or protect a subsequent open.
+func (fs *VFS) LstatIfPossible(name string) (os.FileInfo, bool, error) {
+	if err := fs.checkWhetherUnderlyingResourceIsClosed(); err != nil {
+		return nil, false, err
 	}
-	if correctobj, ok := fs.vfs.(IStater); ok {
-		fileInfo, _, err = correctobj.LstatIfPossible(name)
-		err = ConvertFileSystemError(err)
-		return
+	if stater, ok := fs.vfs.(IStater); ok {
+		info, inspected, err := stater.LstatIfPossible(name)
+		return info, inspected, ConvertFileSystemError(err)
 	}
-	fileInfo, err = fs.Stat(name)
+	info, err := fs.Stat(name)
 	if err != nil {
 		err = commonerrors.WrapError(commonerrors.ErrNotImplemented, err, "")
 	}
-	return
+	return info, false, err
+}
+
+func (fs *VFS) Lstat(name string) (os.FileInfo, error) {
+	info, _, err := fs.LstatIfPossible(name)
+	return info, err
 }
 
 // Open delegates to [VFS.GenericOpen] and preserves the doublestar v3 signature.

@@ -30,6 +30,11 @@ containment. For ZIP and TAR readers inspect the archive constructors and
 limits before exposing a view. Check which operations an adapter supports
 instead of assuming every `io/fs.FS` can write or inspect links.
 
+When a policy requires rejecting symbolic links, check for `IStater` and
+require `LstatIfPossible` to return no error and `true` for each component.
+With `false`, a regular file mode may describe a link target. A metadata
+check alone cannot prevent the path from changing before it is opened.
+
 Use `fs.Glob(filesystem.FilePathJoin(fs, dir, "**", "*.go"))` for recursive
 matches on an injected filesystem. `doublestar.FilepathGlob` searches the host
 instead. Use `GenericOpen` for reading files. Custom `FS` implementations
