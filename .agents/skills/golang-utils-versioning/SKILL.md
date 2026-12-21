@@ -23,8 +23,9 @@ as a separate project, including sibling requirements and consumer upgrades.
 
 ## Write the news file
 
-Add at least one single-line file per pull request in `changes/`. Use the
-issue number or, without an issue, a timestamp in `YYYYMMDDHHMM` format.
+Add one single-line file to `changes/` per distinct change, even within the
+same module or pull request. Use the issue number or, if there is no issue
+or the filename is taken, a unique timestamp in `YYYYMMDDHHMM` format.
 Choose the extension by impact:
 
 | Impact | Extension | Increment |
