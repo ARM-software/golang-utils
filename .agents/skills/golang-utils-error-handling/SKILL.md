@@ -80,7 +80,10 @@ at the filesystem boundary, reuse `filesystem.ConvertFileSystemError`.
 ## Create, propagate or wrap
 
 - For a new error, prefer `commonerrors.New` or `Newf` to `errors.New` or
-  `fmt.Errorf`. Supply the classification and a useful description. Include
+  `fmt.Errorf`. Instead of `fmt.Errorf("%w: unsupported body %T", commonerrors.ErrInvalid, body)`,
+  use `commonerrors.Newf(commonerrors.ErrInvalid, "unsupported body %T", body)`.
+  Pass an existing cause directly to `WrapError` or `WrapErrorf` when
+  mapping it to a classification, rather than formatting `err.Error()`. Include
   the operation and a safe identifier when they help locate the failure.
 - Return an existing error unchanged when no additional context is useful.
   Check `err != nil` before wrapping: several helpers create an error even
@@ -140,8 +143,14 @@ Check `utils/safeio/read.go` for the reader's exact contract.
 
 ## Inspect errors and protect diagnostics
 
-Use `commonerrors.Any(err, ...)` or `None` for classification and `errors.Is`
-for directional identity checks. Use `commonerrors.Ignore` only for a known
+Use `commonerrors.Any` and `commonerrors.None` for classification, **even
+for a single sentinel**. For example, write `commonerrors.Any(err, commonerrors.ErrEmpty)`
+and `commonerrors.None(err, commonerrors.ErrNotFound)`.
+
+Reserve `errors.Is(err, cause)` for directional identity checks where the
+reverse match would be wrong. `Any` checks both directions, so it cannot tell
+you whether a joined error already contains a particular wrapped cause.
+Use `commonerrors.Ignore` only for a known
 non-fatal condition. Applying it to a joined error can discard other failures.
 Avoid matching message text when a stable class exists.
 

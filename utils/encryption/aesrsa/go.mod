@@ -13,7 +13,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/safeio v1.180.0
 	github.com/ARM-software/golang-utils/utils/validation v1.180.0
 	github.com/go-faker/faker/v4 v4.12.1
-	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
+	github.com/go-ozzo/ozzo-validation/v4 v4.6.0
 	github.com/stretchr/testify v1.12.1
 )
 

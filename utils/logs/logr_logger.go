@@ -115,7 +115,7 @@ func NewPlainLogrLoggerFromLoggers(loggers Loggers) logr.Logger {
 func GetLogrLoggerFromContext(ctx context.Context) (logger logr.Logger, err error) {
 	logger, err = logr.FromContext(ctx)
 	if err != nil {
-		err = fmt.Errorf("%w: %v", commonerrors.ErrNoLogger, err.Error())
+		err = commonerrors.WrapError(commonerrors.ErrNoLogger, err, "")
 		return
 	}
 	if logger.IsZero() {

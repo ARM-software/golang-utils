@@ -4,7 +4,6 @@ package filesystem
 
 import (
 	"archive/zip"
-	"fmt"
 
 	"github.com/spf13/afero"
 	"github.com/spf13/afero/zipfs"
@@ -14,14 +13,14 @@ import (
 
 func newZipFSAdapterFromReader(reader *zip.Reader) (afero.Fs, error) {
 	if reader == nil {
-		return nil, fmt.Errorf("%w: missing reader", commonerrors.ErrUndefined)
+		return nil, commonerrors.New(commonerrors.ErrUndefined, "missing reader")
 	}
 	return afero.NewReadOnlyFs(zipfs.New(reader)), nil
 }
 
 func newZipFSAdapterFromFilePath(fs FS, zipFilePath string, limits ILimits) (zipFs afero.Fs, zipFile File, err error) {
 	if fs == nil {
-		err = fmt.Errorf("%w: missing filesystem to use for finding the zip file", commonerrors.ErrUndefined)
+		err = commonerrors.New(commonerrors.ErrUndefined, "missing filesystem to use for finding the zip file")
 		return
 	}
 	zipReader, zipFile, err := newZipReader(fs, zipFilePath, limits, 0)

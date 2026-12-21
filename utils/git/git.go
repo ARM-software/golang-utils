@@ -4,7 +4,6 @@ package git
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -116,7 +115,7 @@ func (c *CloneObject) handleEntry(entry Entry) (err error) {
 		if c.processNonTreeOnly.Load() {
 			seenIdentifier := c.treeSeenIdentifier.Load()
 			if entry.Seen == seenIdentifier {
-				err = fmt.Errorf("%w: entry channel saturated with tree entries", commonerrors.ErrTooLarge)
+				err = commonerrors.New(commonerrors.ErrTooLarge, "entry channel saturated with tree entries")
 				return
 			}
 			entry.Seen = seenIdentifier
@@ -182,12 +181,12 @@ func (c *CloneObject) handleBlobEntry(entry Entry, totalSize *atomic.Int64, tota
 
 	totalSize.Add(blob.Size)
 	if totalSize.Load() > c.cfg.GetMaxTotalSize() {
-		err = fmt.Errorf("%w: maximum repository size exceeded [%d > %d]", commonerrors.ErrTooLarge, totalSize.Load(), c.cfg.GetMaxTotalSize())
+		err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum repository size exceeded [%d > %d]", totalSize.Load(), c.cfg.GetMaxTotalSize())
 		return
 	}
 
 	if blob.Size > c.cfg.GetMaxFileSize() {
-		err = fmt.Errorf("%w: maximum individual file size exceeded [%d > %d]", commonerrors.ErrTooLarge, blob.Size, c.cfg.GetMaxFileSize())
+		err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum individual file size exceeded [%d > %d]", blob.Size, c.cfg.GetMaxFileSize())
 		return
 	}
 
@@ -195,14 +194,14 @@ func (c *CloneObject) handleBlobEntry(entry Entry, totalSize *atomic.Int64, tota
 		c.seen.Add(entry.TreeEntry.Hash)
 		trueSize.Add(blob.Size)
 		if trueSize.Load() > c.cfg.GetMaxTrueSize() {
-			err = fmt.Errorf("%w: maximum true size exceeded [%d > %d]", commonerrors.ErrTooLarge, trueSize.Load(), c.cfg.GetMaxTrueSize())
+			err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum true size exceeded [%d > %d]", trueSize.Load(), c.cfg.GetMaxTrueSize())
 			return
 		}
 	}
 
 	totalFileCount.Inc()
 	if totalFileCount.Load() > c.cfg.GetMaxFileCount() {
-		err = fmt.Errorf("%w: maximum file count exceeded [%d > %d]", commonerrors.ErrTooLarge, totalFileCount.Load(), c.cfg.GetMaxFileCount())
+		err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum file count exceeded [%d > %d]", totalFileCount.Load(), c.cfg.GetMaxFileCount())
 		return
 	}
 	c.resetNonTreeOnlyMode()
@@ -224,12 +223,12 @@ func (c *CloneObject) handleSymlinkEntry(entry Entry) (err error) {
 func (c *CloneObject) checkDepthAndTotalEntries(entry Entry, totalEntries *atomic.Int64) (err error) {
 	totalEntries.Inc()
 	if totalEntries.Load() > c.cfg.GetMaxEntries() {
-		err = fmt.Errorf("%w: maximum entries count exceeded [%d > %d]", commonerrors.ErrTooLarge, totalEntries.Load(), c.cfg.GetMaxEntries())
+		err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum entries count exceeded [%d > %d]", totalEntries.Load(), c.cfg.GetMaxEntries())
 		return
 	}
 
 	if entry.TreeDepth > c.cfg.GetMaxTreeDepth() {
-		err = fmt.Errorf("%w: maximum tree depth exceeded [%d > %d]", commonerrors.ErrTooLarge, entry.TreeDepth, c.cfg.GetMaxTreeDepth())
+		err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum tree depth exceeded [%d > %d]", entry.TreeDepth, c.cfg.GetMaxTreeDepth())
 		return
 	}
 	return
@@ -263,11 +262,11 @@ func (c *CloneObject) populateInitialEntries(ctx context.Context) (err error) {
 			}
 			entriesCount := len(c.allEntries)
 			if entriesCount > int(c.cfg.GetMaxEntries()) {
-				err = fmt.Errorf("%w: maximum entries count exceeded [%d >= %d]", commonerrors.ErrTooLarge, entriesCount, c.cfg.GetMaxEntries())
+				err = commonerrors.Newf(commonerrors.ErrTooLarge, "maximum entries count exceeded [%d >= %d]", entriesCount, c.cfg.GetMaxEntries())
 				return
 			}
 			if entriesCount == cap(c.allEntries) {
-				err = fmt.Errorf("%w: entry channel saturated before initialisation complete [%d >= %d]", commonerrors.ErrTooLarge, entriesCount, MaxEntriesChannelSize)
+				err = commonerrors.Newf(commonerrors.ErrTooLarge, "entry channel saturated before initialisation complete [%d >= %d]", entriesCount, MaxEntriesChannelSize)
 				return
 			}
 		}
@@ -277,7 +276,7 @@ func (c *CloneObject) populateInitialEntries(ctx context.Context) (err error) {
 
 func (c *CloneObject) SetupLimits(cfg ILimits) (err error) {
 	if cfg == nil {
-		return fmt.Errorf("%w: limits config undefined", commonerrors.ErrUndefined)
+		return commonerrors.New(commonerrors.ErrUndefined, "limits config undefined")
 	}
 	c.cfg = cfg
 	c.allEntries = make(chan Entry, MaxEntriesChannelSize)
