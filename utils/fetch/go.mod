@@ -7,10 +7,12 @@ require (
 	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
 	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
 	github.com/ARM-software/golang-utils/utils/safeio v1.180.0
+	github.com/ARM-software/golang-utils/utils/units/size v1.180.0
 	go.uber.org/mock v0.6.0
 )
 
 require (
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
 	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -57,6 +59,10 @@ replace github.com/ARM-software/golang-utils/utils/value => ../value
 replace github.com/ARM-software/golang-utils/utils/safeio => ../safeio
 
 replace github.com/ARM-software/golang-utils/utils/safecast => ../safecast
+
+replace github.com/ARM-software/golang-utils/utils/units/size => ../units/size
+
+replace github.com/ARM-software/golang-utils/utils/units/multiplication => ../units/multiplication
 
 replace github.com/ARM-software/golang-utils/utils/parallelisation => ../parallelisation
 

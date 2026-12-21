@@ -16,17 +16,23 @@
 // # Example
 //
 // Import this package as fetchhttp and the standard library's net/http as
-// http. This example follows up to three redirects and prints the final
-// URL and the number of bytes downloaded.
+// http. This example streams up to 2 MiB to a temporary file. Supply a
+// trusted, non-empty SHA-256 digest in expected. The reader compares the
+// computed hash with that digest at EOF, so discard the temporary file if
+// the copy fails, even if all the bytes appear to have arrived.
 //
 //	web, err := fetchhttp.New(http.DefaultClient, fetchhttp.WithMaxRedirects(3))
 //	if err != nil {
 //		return err
 //	}
 //	req := fetch.URL("https://example.org/models/item.json")
-//	data, source, err := fetch.FetchBytes(ctx, web, req)
+//	result, err := web.Fetch(ctx, req, fetch.WithMaxSize("2 MiB"), fetch.WithSHA256(expected))
 //	if err != nil {
 //		return err
 //	}
-//	fmt.Printf("%s: %d bytes\n", source.URL, len(data))
+//	n, copyErr := io.Copy(temp, result.Content)
+//	if err := errors.Join(copyErr, result.Content.Close()); err != nil {
+//		return err
+//	}
+//	fmt.Printf("%s: %d bytes\n", result.Source.URL, n)
 package http

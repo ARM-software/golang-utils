@@ -104,10 +104,37 @@ An empty group has no effect. A nil option or an option for a different
 backend returns `fetch.ErrUnsupportedOption`. Failed overrides leave the
 constructor defaults intact.
 
-For streaming, call `result, err := files.Fetch(ctx, fetch.File("item.json"))`.
-After checking `err`, defer `result.Content.Close()`. Read through successful
-EOF (for example, check the error from `io.Copy`) before trusting the size or
-digest. Closing early does not verify the stream.
+`WithMaxSize("2 MiB")` and `WithMaxSize(2 * size.MiB)` both allow 2,097,152
+bytes. Import `github.com/ARM-software/golang-utils/utils/units/size` for
+the numeric constants. `"2 MB"` allows 2,000,000 bytes. The limit must be
+a non-negative whole number of bytes. `WithMaxBytes` and `WithMaxSize`
+set the same limit.
+
+### Stream and verify before publishing
+
+Use `Fetch` to stream into a temporary file without buffering the entire
+file in memory. Obtain `expected` from a trusted source such as a signed
+manifest. An empty digest disables verification.
+
+```go
+result, err := files.Fetch(ctx, fetch.File("item.json"),
+    fetch.WithMaxSize("2 MiB"), fetch.WithSHA256(expected))
+if err != nil {
+    return err
+}
+_, copyErr := io.Copy(temp, result.Content)
+if err := errors.Join(copyErr, result.Content.Close()); err != nil {
+    return err
+}
+```
+
+The reader computes SHA-256 incrementally. At EOF it compares the computed
+hash with the expected hexadecimal digest. `io.Copy` reports `fetch.ErrDigest`
+on mismatch or `fetch.ErrTooLarge` if the stream exceeds the limit. The
+destination may already contain unverified bytes. Discard it on failure;
+close it successfully before publishing it. Closing the input early skips
+verification. A matching digest detects changes relative to the trusted
+value; it cannot authenticate a file if someone can replace both values.
 
 To add a backend, define a private configuration type `config`, construct
 defaults with `fetch.NewSettings(config{}, opts...)`, and define options with

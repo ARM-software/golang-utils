@@ -15,6 +15,9 @@
 //
 // Import this package as fetchfs. This example reads a five-byte file from
 // an in-memory filesystem and prints "note.txt: hello".
+// FetchBytes buffers the file. To stream it instead, call files.Fetch,
+// read result.Content through EOF and close it. With fetch.WithSHA256,
+// a digest mismatch is reported on the final read, not when opening the file.
 //
 //	root := filesystem.NewInMemoryFileSystem()
 //	if err := root.WriteFile("note.txt", []byte("hello"), 0600); err != nil {

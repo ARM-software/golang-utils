@@ -8,11 +8,17 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
+	"math"
+	"math/big"
+	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/reflection"
+	"github.com/ARM-software/golang-utils/utils/safecast"
+	"github.com/ARM-software/golang-utils/utils/units/size"
 )
 
 const DefaultMaxBytes int64 = 16 << 20
@@ -88,7 +94,53 @@ func WithMaxBytes(n int64) FetchOption {
 	}
 }
 
-// WithSHA256 sets the expected hexadecimal digest. An empty string clears it.
+// WithMaxSize sets the same inclusive limit as [WithMaxBytes]. Pass a byte
+// count such as 2*size.MiB or a string such as "1.5 MB" or "512 KiB".
+// The result must be a non-negative whole number of bytes that fits in int64.
+func WithMaxSize[T int | int64 | float64 | string](limit T) FetchOption {
+	switch n := any(limit).(type) {
+	case int:
+		return WithMaxBytes(safecast.ToInt64(n))
+	case int64:
+		return WithMaxBytes(n)
+	case float64:
+		if n >= 0 && n < 1<<63 && math.Trunc(n) == n {
+			return WithMaxBytes(safecast.ToInt64(n))
+		}
+	case string:
+		return maxSizeString(n)
+	}
+	return invalidSize
+}
+
+func invalidSize(*optionTarget) error {
+	return commonerrors.New(commonerrors.ErrOutOfRange, "expected a non-negative whole byte count within int64 range")
+}
+
+// Match the entire input: a valid prefix must not silently set a different limit.
+var sizePattern = regexp.MustCompile(`^([+-]?[0-9]+(?:\.[0-9]+)?)\s*([a-zA-Z]*)$`)
+
+func maxSizeString(text string) FetchOption {
+	parts := sizePattern.FindStringSubmatch(strings.TrimSpace(text))
+	if parts != nil {
+		unit, _, err := size.FindUnit(strings.ToUpper(parts[2]))
+		// Keep decimal quantities exact: rounding up could admit an extra byte.
+		if count, ok := new(big.Rat).SetString(parts[1]); ok && err == nil {
+			count.Mul(count, new(big.Rat).SetFloat64(unit))
+			if !count.IsInt() || !count.Num().IsInt64() {
+				return invalidSize
+			}
+			return WithMaxBytes(count.Num().Int64())
+		}
+	}
+	return func(*optionTarget) error {
+		return commonerrors.New(commonerrors.ErrInvalid, "expected a byte count or a size such as 2 MiB")
+	}
+}
+
+// WithSHA256 sets a trusted hexadecimal SHA-256 digest. An empty string clears it.
+// The stream hashes bytes as they are read and reports [ErrDigest] instead of
+// EOF on mismatch. Earlier reads can return data before verification completes.
 func WithSHA256(expected string) FetchOption {
 	return func(p *optionTarget) error {
 		b, err := hex.DecodeString(expected)

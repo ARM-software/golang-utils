@@ -7,15 +7,33 @@
 //
 // # Reading content
 //
-// [FetchBytes] reads and closes the stream, returning the bytes and [Source].
-// For streaming, call [IFetcher.Fetch] and close [Result.Content] after use.
-// Size and digest checks complete only when the stream reaches EOF without
-// error. Closing early does not verify the content.
+// [FetchBytes] buffers the file in memory, closes the stream and returns no
+// bytes on failure. To stream instead, call [IFetcher.Fetch]. For example,
+// copy to a temporary destination using an expected digest from a trusted
+// source, such as a signed release manifest:
+//
+//	result, err := f.Fetch(ctx, req, fetch.WithMaxSize("2 MiB"), fetch.WithSHA256(expected))
+//	if err != nil {
+//		return err
+//	}
+//	_, copyErr := io.Copy(temp, result.Content)
+//	if err := errors.Join(copyErr, result.Content.Close()); err != nil {
+//		return err
+//	}
+//
+// The reader hashes each chunk with SHA-256 and compares the final hash
+// with the expected hexadecimal digest at EOF. A mismatch returns [ErrDigest].
+// Reading beyond the limit returns [ErrTooLarge], even if the destination
+// already contains the allowed prefix. Closing early verifies neither check.
+// Discard the temporary output on failure. Only publish it after a successful
+// copy and close. A digest from the same untrusted source cannot establish
+// authenticity: an attacker could replace both the file and its digest.
 //
 // # Options
 //
-// The default limit is 16 MiB and digest verification is off. [WithMaxBytes]
-// and [WithSHA256] apply to all backends. Per-call options override constructor
+// The default limit is 16 MiB and digest verification is off. [WithMaxSize]
+// accepts "2 MiB" or 2*size.MiB from utils/units/size. [WithMaxBytes] accepts
+// an integer byte count. Per-call options override constructor
 // defaults, with the last value taking precedence. [WithOptions] groups
 // reusable options in the order supplied. Use commonerrors.Any to check for
 // [ErrTooLarge], [ErrDigest] and [ErrUnsupportedOption].

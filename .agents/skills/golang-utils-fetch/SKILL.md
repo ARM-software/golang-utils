@@ -38,7 +38,11 @@ func readSchema(ctx context.Context, root filesystem.FS) ([]byte, error) {
 - Pair `fetch.Git` with `utils/fetch/git`. Save `Source.Commit` to pin a
   later request. The file limit does not bound an in-memory repository clone.
   For GitHub over HTTPS, pass `fetchgit.WithGitHubAuthentication(token)`.
+- Use `WithMaxSize("2 MiB")` or `WithMaxSize(2 * size.MiB)` for unit-based
+  limits. Use `WithMaxBytes` for an integer byte count.
 - `FetchBytes` closes the stream and discards partial data on failure.
+  Supply `WithSHA256` with a trusted digest. Stage streamed output until
+  verification succeeds; a mismatch can arrive after the last byte.
   For streaming, close `Result.Content` and check the read error through EOF
   before trusting a digest. Use `commonerrors.Any(err, fetch.ErrTooLarge)`
   or `commonerrors.Any(err, fetch.ErrDigest)` to distinguish policy failures.

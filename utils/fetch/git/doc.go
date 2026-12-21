@@ -16,14 +16,18 @@
 //
 // Import this package as fetchgit. This example reads a file from the main
 // branch of a local repository and prints the commit ID. Use that ID in
-// place of "main" to retrieve the same revision later.
+// place of "main" to retrieve the same revision later. The commit ID
+// identifies a revision; it is not the SHA-256 digest of the file.
+// FetchBytes buffers the file and returns no bytes if its hash differs
+// from the trusted digest in expected. Import size from utils/units/size.
 //
 //	repos, err := fetchgit.New()
 //	if err != nil {
 //		return err
 //	}
 //	req := fetch.Git("./models", "main", "item.json")
-//	data, source, err := fetch.FetchBytes(ctx, repos, req)
+//	data, source, err := fetch.FetchBytes(ctx, repos, req,
+//		fetch.WithMaxSize(2*size.MiB), fetch.WithSHA256(expected))
 //	if err != nil {
 //		return err
 //	}

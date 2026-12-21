@@ -5,6 +5,7 @@ package fetch_test
 
 import (
 	"io"
+	"math"
 	"strings"
 	"testing"
 
@@ -13,10 +14,49 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
+	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 	"github.com/ARM-software/golang-utils/utils/fetch"
 	"github.com/ARM-software/golang-utils/utils/fetch/mocks"
+	"github.com/ARM-software/golang-utils/utils/units/size"
 )
+
+func TestMaxSize(t *testing.T) {
+	for _, tc := range []struct {
+		option fetch.FetchOption
+		bytes  int
+	}{
+		{fetch.WithMaxSize(1.5 * size.KiB), 1536},
+		{fetch.WithMaxSize("1.5 KiB"), 1536},
+		{fetch.WithMaxSize("0.001 MB"), 1000},
+		{fetch.WithMaxSize("0 B"), 0},
+	} {
+		settings, err := fetch.NewSettings(struct{}{}, tc.option)
+		require.NoError(t, err)
+		for _, n := range []int{tc.bytes, tc.bytes + 1} {
+			body := io.NopCloser(strings.NewReader(strings.Repeat("a", n)))
+			result := settings.Result(t.Context(), body, &fetch.Source{})
+			data, err := io.ReadAll(result.Content)
+			require.NoError(t, result.Content.Close())
+			assert.Len(t, data, tc.bytes)
+			if n == tc.bytes {
+				require.NoError(t, err)
+			} else {
+				errortest.AssertError(t, err, fetch.ErrTooLarge)
+			}
+		}
+	}
+	collection.ForEachValues(func(opt fetch.FetchOption) {
+		_, err := fetch.NewSettings(struct{}{}, opt)
+		errortest.AssertError(t, err, commonerrors.ErrOutOfRange)
+	}, fetch.WithMaxSize(-1), fetch.WithMaxSize(0.5), fetch.WithMaxSize(math.NaN()),
+		fetch.WithMaxSize(math.Inf(1)), fetch.WithMaxSize(8*size.EiB),
+		fetch.WithMaxSize("0.1 KiB"), fetch.WithMaxSize("9223372036854775808 B"))
+	collection.ForEachValues(func(text string) {
+		_, err := fetch.NewSettings(struct{}{}, fetch.WithMaxSize(text))
+		errortest.AssertError(t, err, commonerrors.ErrInvalid)
+	}, "", "10 unknown", "1 MiB extra", "invalid 2 MB")
+}
 
 func TestOptionGroupIsolation(t *testing.T) {
 	type config struct{ enabled bool }

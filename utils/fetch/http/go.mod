@@ -13,6 +13,11 @@ require (
 )
 
 require (
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/size v1.180.0 // indirect
+)
+
+require (
 	github.com/ARM-software/golang-utils/utils/collection v1.180.0
 	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
 	github.com/ARM-software/golang-utils/utils/config v1.180.0 // indirect
