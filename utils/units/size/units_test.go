@@ -36,6 +36,21 @@ func TestSizes(t *testing.T) {
 	assert.Equal(t, MiB, float64(1<<20))
 }
 
+func TestParseSizeCompleteInput(t *testing.T) {
+	for input, expected := range map[string]float64{
+		"42": 42, " 0 B ": 0, "1.5 MiB": 1.5 * MiB, "2kb": 2 * KB,
+		"-0.5 KiB": -512, "1e-3KB": 1, "1 EB": EB,
+	} {
+		got, err := ParseSize(input)
+		require.NoError(t, err, input)
+		assert.Equal(t, expected, got, input)
+	}
+	for _, input := range []string{"", "before 2 MB", "2 MiB extra", "10 unknown", "1.2.3", "1 KB 2 B", "1e308 MiB"} {
+		_, err := ParseSize(input)
+		assert.Error(t, err, input)
+	}
+}
+
 func TestParseSize(t *testing.T) {
 	tests := []struct {
 		name       string

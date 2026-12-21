@@ -63,29 +63,29 @@ var (
 	}
 )
 
-var sizeRegex = regexp.MustCompile(`\s*(?P<value>[+-]?\s*[0-9]+[0-9,]*[.]?[0-9]*)\s*(?P<unit>[KkMmGgTtPpEeZzYy]i?[Bb]?)?`)
+var sizeRegex = regexp.MustCompile(`(?i)^([+-]?[0-9]+(?:\.[0-9]*)?(?:e[+-]?[0-9]+)?)\s*([kmgtpezy]i?b?|b)?$`)
 
-func ParseSize(s string) (value float64, err error) {
-	matches := sizeRegex.FindStringSubmatch(s)
+// ParseSize parses a complete size such as "1.5 MiB" or "20 KB" into bytes.
+// A missing unit means bytes. The result has float64 precision and may be
+// negative or fractional. Surrounding whitespace is ignored.
+func ParseSize(s string) (float64, error) {
+	matches := sizeRegex.FindStringSubmatch(strings.TrimSpace(s))
 	if len(matches) == 0 {
 		return 0, commonerrors.New(commonerrors.ErrInvalid, "string does not represent a size")
 	}
-	valueIndex := sizeRegex.SubexpIndex("value")
-	valuePart, err := strconv.ParseFloat(matches[valueIndex], 64)
+	valuePart, err := strconv.ParseFloat(matches[1], 64)
 	if err != nil {
 		return 0, commonerrors.WrapError(commonerrors.ErrMarshalling, err, "failed parsing the size")
 	}
-	unitIndex := sizeRegex.SubexpIndex("unit")
-	unitValue := 1.0
-	if unitIndex >= 0 {
-		unitValue, _, err = FindUnit(matches[unitIndex])
-		if err != nil {
-			err = commonerrors.WrapError(commonerrors.ErrMarshalling, err, "failed parsing the size")
-			return
-		}
+	unitValue, _, err := FindUnit(strings.ToUpper(matches[2]))
+	if err != nil {
+		return 0, commonerrors.WrapError(commonerrors.ErrMarshalling, err, "failed parsing the size")
 	}
-	value = valuePart * unitValue
-	return
+	value := valuePart * unitValue
+	if math.IsInf(value, 0) {
+		return 0, commonerrors.New(commonerrors.ErrOutOfRange, "size exceeds float64 range")
+	}
+	return value, nil
 }
 
 func FindUnit(unitStr string) (value float64, canonicalUnit string, err error) {
