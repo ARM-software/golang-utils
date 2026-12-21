@@ -3,37 +3,37 @@ module github.com/ARM-software/golang-utils/utils/fetch/http
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
-	github.com/ARM-software/golang-utils/utils/fetch v1.180.0
-	github.com/ARM-software/golang-utils/utils/http v1.180.0
-	github.com/ARM-software/golang-utils/utils/http/headers v1.180.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
-	github.com/ARM-software/golang-utils/utils/validation v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.181.0
+	github.com/ARM-software/golang-utils/utils/fetch v1.181.0
+	github.com/ARM-software/golang-utils/utils/http v1.181.0
+	github.com/ARM-software/golang-utils/utils/http/headers v1.181.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.181.0
+	github.com/ARM-software/golang-utils/utils/validation v1.181.0
 	github.com/stretchr/testify v1.12.1
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/size v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/size v1.181.0 // indirect
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
-	github.com/ARM-software/golang-utils/utils/config v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/encoding v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/http/schemes v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/keyring v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/maps v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
-	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/retry v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
-	github.com/ARM-software/golang-utils/utils/safeio v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/serialisation v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.181.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.181.0
+	github.com/ARM-software/golang-utils/utils/config v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/http/schemes v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/keyring v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/maps v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.181.0
+	github.com/ARM-software/golang-utils/utils/ptr v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/retry v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.181.0
+	github.com/ARM-software/golang-utils/utils/safeio v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/serialisation v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.181.0 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/avast/retry-go/v4 v4.7.0 // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect

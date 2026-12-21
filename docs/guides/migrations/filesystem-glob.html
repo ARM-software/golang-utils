@@ -1,0 +1,51 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrating filesystem globbing to doublestar v4</title>
+  <meta name="description" content="Migrating filesystem globbing to doublestar v4 — Golang Utilities.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Migrating filesystem globbing to doublestar v4", "description": "Migrating filesystem globbing to doublestar v4 \u2014 Golang Utilities.", "url": "https://arm-software.github.io/golang-utils/guides/migrations/filesystem-glob.html"}</script>
+</head>
+<body>
+  <nav><a href="../../index.html">Overview</a> · <a href="../../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Migrating filesystem globbing to doublestar v4</h1>
+<p><code>filesystem.Glob</code> and <code>FS.Glob</code> keep their signatures. Continue to call
+<code>fs.Glob</code> on the filesystem you want to search. Use <code>filesystem.FilePathJoin</code>
+to build patterns with that filesystem's separator.</p>
+<h2>Why <code>Open</code> still uses a v3 type</h2>
+<p>Existing implementations and mocks need no changes. Doublestar v3's
+<code>GlobOS</code> required an <code>Open</code> method returning <code>doublestar.File</code> so it could
+list directories on an injected filesystem. Version 4 uses <code>io/fs</code> instead.</p>
+<p>Go requires identical return types for a method to satisfy an interface.
+<code>filesystem.LegacyDoubleStarFile</code> is an alias for v3's <code>doublestar.File</code>,
+so both names refer to exactly the same type. Defining a new interface with
+the same methods would break existing implementations. The alias is why v3
+remains a dependency even though all globbing now uses v4.</p>
+<p><code>Open</code> and the alias are deprecated. Use <code>fs.GenericOpen(name)</code> to read files.
+It returns <code>filesystem.File</code>. When implementing <code>FS</code>, keep the original
+<code>Open</code> signature or use the alias to avoid importing v3 directly:</p>
+<pre><code class="language-go">func (f *MyFS) Open(name string) (filesystem.LegacyDoubleStarFile, error) {
+    return f.GenericOpen(name)
+}
+</code></pre>
+<h2>Calling doublestar directly</h2>
+<p>If you previously passed <code>fs</code> to <code>doublestar.GlobOS</code>, use <code>fs.Glob(pattern)</code>
+for native paths. For v4 options, use <code>filesystem.ConvertToIOFilesystem(fs)</code>
+and pass the result to <code>doublestar.Glob</code> with a relative, slash-separated
+pattern. <code>doublestar.FilepathGlob</code> always searches the host filesystem.</p></main>
+</body>
+</html>

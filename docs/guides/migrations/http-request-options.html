@@ -1,0 +1,55 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP request options</title>
+  <meta name="description" content="HTTP request options — Golang Utilities.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "HTTP request options", "description": "HTTP request options \u2014 Golang Utilities.", "url": "https://arm-software.github.io/golang-utils/guides/migrations/http-request-options.html"}</script>
+</head>
+<body>
+  <nav><a href="../../index.html">Overview</a> · <a href="../../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>HTTP request options</h1>
+<p>Calls such as <code>client.Get(endpoint)</code> and <code>client.Do(req)</code> still work.
+To override defaults for one request, pass options after the existing arguments:</p>
+<pre><code class="language-go">resp, err := client.Do(req, httputils.WithMaxRedirects(2))
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+</code></pre>
+<p>Here <code>httputils</code> is <code>github.com/ARM-software/golang-utils/utils/http</code>.
+<code>WithMaxRedirects</code> counts hops after the initial request. Zero stops at the
+first redirect. <code>WithRedirects(false)</code> takes precedence over the limit.
+<code>WithAuthorisation</code> accepts a complete header value; an empty value clears
+the client's default. The last value for each option wins.</p>
+<h2>Custom implementations and mocks</h2>
+<p>Add <code>opts ...httputils.RequestOptions</code> to <code>Get</code>, <code>Head</code>, <code>Post</code>, <code>PostForm</code>,
+<code>Put</code>, <code>Delete</code>, <code>Options</code> and <code>Do</code>. Forward <code>opts...</code> to the underlying
+client, for example:</p>
+<pre><code class="language-go">func (c *Client) Do(req *http.Request, opts ...httputils.RequestOptions) (*http.Response, error) {
+    return c.client.Do(req, opts...)
+}
+</code></pre>
+<p>Use <code>httputils.NewGenericClient</code> to adapt a standard <code>*http.Client</code>. The
+standard client's <code>Do</code> method has a different signature. When passing a
+method value to code that expects <code>func(*http.Request) (*http.Response, error)</code>,
+wrap the call in a function with that signature.</p>
+<p>Regenerate mocks for <code>IClient</code> and interfaces that embed it. Update mock
+expectations for calls that supply options. <code>Close</code> and <code>StandardClient</code>
+retain their existing signatures.</p></main>
+</body>
+</html>

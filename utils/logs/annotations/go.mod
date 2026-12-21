@@ -10,30 +10,30 @@ tool (
 replace github.com/ARM-software/golang-utils/utils => ../../
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
-	github.com/ARM-software/golang-utils/utils/field v1.180.0
-	github.com/ARM-software/golang-utils/utils/logs v1.180.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
+	github.com/ARM-software/golang-utils/utils/collection v1.181.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.181.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.181.0
+	github.com/ARM-software/golang-utils/utils/field v1.181.0
+	github.com/ARM-software/golang-utils/utils/logs v1.181.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.181.0
 	github.com/stretchr/testify v1.12.1
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/diodes v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/encoding v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/platform v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/proc v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/subprocess/command v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/size v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/validation v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/diodes v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/logs/logrimp v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/platform v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/proc v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/subprocess/command v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/size v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/validation v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.181.0 // indirect
 	github.com/DeRuina/timberjack v1.4.11 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20210307081110-f21760c49a8d // indirect
 	github.com/bombsimon/logrusr/v4 v4.2.0 // indirect
@@ -46,7 +46,7 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-logr/zapr v1.3.0 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
-	github.com/go-ozzo/ozzo-validation/v4 v4.5.0 // indirect
+	github.com/go-ozzo/ozzo-validation/v4 v4.6.0 // indirect
 	github.com/google/cabbie v1.0.2 // indirect
 	github.com/google/glazier v0.0.0-20211029225403-9f766cca891d // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect

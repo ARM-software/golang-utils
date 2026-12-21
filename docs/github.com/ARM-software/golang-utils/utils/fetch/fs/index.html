@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="doc2go">
+    <link href="../../../../../../_/css/main.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../../../_/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../../../_/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../../../../_/icons/favicon-16x16.png">
+    <link rel="shortcut icon" href="../../../../../../_/icons/favicon.ico"><title>fs</title>
+</head>
+  <body>
+    <nav><a href="../../../../../../guides/index.html">Task guides</a> · 
+        <a href="../../../../..">github.com</a>/<a href="../../../..">ARM-software</a>/<a href="../../..">golang-utils</a>/<a href="../..">utils</a>/<a href="..">fetch</a>/fs<span class="navbar-right">
+          <a href="../../../../../..">Root</a> | <a href="#pkg-index">Index</a></span>
+      </nav>
+    <main>
+<h2 id="pkg-overview">package fs</h2>
+
+<pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/fetch/fs&#34;</span></pre>
+<p>Package fs retrieves files from a caller-owned filesystem.FS.
+Pass the filesystem to <a href="#New">New</a> and use fetch.File with a slash-separated
+path relative to its root.
+<p>Symbolic links are rejected by default. To follow links within an OS
+directory, use filesystem.NewOsBasePathFs and <a href="#WithSymlinks">WithSymlinks</a> with true.
+The OS root confines access even if the tree changes during retrieval.
+Rejecting links relies on the tree remaining stable between inspection
+and opening. If the policy cannot be enforced, Fetch returns <a href="#ErrPolicy">ErrPolicy</a>.
+<h3 id="hdr-Example">Example</h3>
+<p>Import this package as fetchfs. This example reads a five-byte file from
+an in-memory filesystem and prints &quot;note.txt: hello&quot;.
+FetchBytes buffers the file. To stream it instead, call files.Fetch,
+read result.Content through EOF and close it. With fetch.WithSHA256,
+a digest mismatch is reported on the final read, not when opening the file.
+<pre>root := filesystem.NewInMemoryFileSystem()
+if err := root.WriteFile(&quot;note.txt&quot;, []byte(&quot;hello&quot;), 0600); err != nil {
+	return err
+}
+files, err := fetchfs.New(root, fetch.WithMaxBytes(5))
+if err != nil {
+	return err
+}
+data, source, err := fetch.FetchBytes(ctx, files, fetch.File(&quot;note.txt&quot;))
+if err != nil {
+	return err
+}
+fmt.Printf(&quot;%s: %s\n&quot;, source.Path, data)
+</pre>
+<h3 id="pkg-index">Index</h3>
+<ul>
+  <li><a href="#pkg-variables">Variables</a></li><li><a href="#WithSymlinks">func WithSymlinks(follow bool) fetch.FetchOption</a></li>
+  <li>
+      <a href="#Fetcher">type Fetcher</a>
+      <ul>
+          <li><a href="#New">func New(root filesystem.FS, opts ...fetch.FetchOption) (*Fetcher, error)</a></li>
+          <li><a href="#Fetcher.Fetch">func (f *Fetcher) Fetch(ctx context.Context, request fetch.IRequest, opts ...fetch.FetchOption) (*fetch.Result, error)</a></li>
+          </ul>
+      </li>
+  </ul><h3 id="pkg-variables">Variables</h3>
+  
+  
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span id="ErrPolicy"><span class="nx">ErrPolicy</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="../../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../../commonerrors#New"><span class="nf">New</span></a><span class="p">(</span><a href="../../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../../commonerrors#ErrUnsupported"><span class="nx">ErrUnsupported</span></a><span class="p">,</span><span class="w"> </span><span class="s">&#34;cannot enforce symlink policy on this filesystem&#34;</span><span class="p">)</span></pre>
+  <p>ErrPolicy indicates that the filesystem cannot enforce the requested symlink policy.
+<h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="WithSymlinks">func WithSymlinks</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSymlinks</span><span class="p">(</span><span class="nx">follow</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithSymlinks permits following links only on an OS root which enforces containment.
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="Fetcher">type Fetcher</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Fetcher</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// contains filtered or unexported fields</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Fetcher opens regular files on a caller-owned filesystem.
+<h5 id="New">func New</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">New</span><span class="p">(</span><span class="nx">root</span><span class="w"> </span><a href="../../filesystem"><span class="nx">filesystem</span></a><span class="p">.</span><a href="../../filesystem#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>New rejects links by default. Use NewOsBasePathFs for mutable OS trees.
+<h5 id="Fetcher.Fetch">func (*Fetcher) Fetch</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="w"> </span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Fetch</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#Result"><span class="nx">Result</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>Fetch opens a relative file after checking the symlink policy.
+</main>
+    <hr>
+    <footer>
+      <small id="generated-by-footer">
+        Generated with <a href="https://abhinav.github.io/doc2go/">doc2go</a>
+      </small>
+    </footer>
+    <script src="../../../../../../_/js/permalink.js"></script></body>
+</html>

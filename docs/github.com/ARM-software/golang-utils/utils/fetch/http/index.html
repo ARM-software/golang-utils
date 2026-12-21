@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="doc2go">
+    <link href="../../../../../../_/css/main.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../../../_/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../../../_/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../../../../_/icons/favicon-16x16.png">
+    <link rel="shortcut icon" href="../../../../../../_/icons/favicon.ico"><title>http</title>
+</head>
+  <body>
+    <nav><a href="../../../../../../guides/index.html">Task guides</a> · 
+        <a href="../../../../..">github.com</a>/<a href="../../../..">ARM-software</a>/<a href="../../..">golang-utils</a>/<a href="../..">utils</a>/<a href="..">fetch</a>/http<span class="navbar-right">
+          <a href="../../../../../..">Root</a> | <a href="#pkg-index">Index</a></span>
+      </nav>
+    <main>
+<h2 id="pkg-overview">package http</h2>
+
+<pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/fetch/http&#34;</span></pre>
+<p>Package http retrieves files over HTTP and HTTPS using a caller-supplied
+HTTP client. Use <a href="#NewWithClient">NewWithClient</a> for a golang-utils HTTP client or <a href="#New">New</a>
+for a standard library client. Identify the file with fetch.URL and supply
+credentials with <a href="#WithAuth">WithAuth</a> or <a href="#WithAuthorisation">WithAuthorisation</a> rather than URL user information.
+<p>Redirects follow the client&apos;s policy by default. <a href="#WithMaxRedirects">WithMaxRedirects</a> limits
+the number of hops after the initial request. <a href="#WithRedirects">WithRedirects</a> can
+disable redirects but cannot override a refusal by the client. After an
+origin change, the fetcher strips forwarded headers on every subsequent
+hop. The client&apos;s cookie jar supplies cookies for the initial request only.
+The resolved source reports the final URL without query or fragment.
+<h3 id="hdr-Example">Example</h3>
+<p>Import this package as fetchhttp and the standard library&apos;s net/http as
+http. This example streams up to 2 MiB to a temporary file. Supply a
+trusted, non-empty SHA-256 digest in expected. The reader compares the
+computed hash with that digest at EOF, so discard the temporary file if
+the copy fails, even if all the bytes appear to have arrived.
+<pre>web, err := fetchhttp.New(http.DefaultClient, fetchhttp.WithMaxRedirects(3))
+if err != nil {
+	return err
+}
+req := fetch.URL(&quot;https://example.org/models/item.json&quot;)
+result, err := web.Fetch(ctx, req, fetch.WithMaxSize(&quot;2 MiB&quot;), fetch.WithSHA256(expected))
+if err != nil {
+	return err
+}
+n, copyErr := io.Copy(temp, result.Content)
+if err := errors.Join(copyErr, result.Content.Close()); err != nil {
+	return err
+}
+fmt.Printf(&quot;%s: %d bytes\n&quot;, result.Source.URL, n)
+</pre>
+<h3 id="pkg-index">Index</h3>
+<ul>
+  <li><a href="#WithAuth">func WithAuth(auth httputils.Auth) fetch.FetchOption</a></li>
+  <li><a href="#WithAuthorisation">func WithAuthorisation(value string) fetch.FetchOption</a></li>
+  <li><a href="#WithMaxRedirects">func WithMaxRedirects(maxRedirects int) fetch.FetchOption</a></li>
+  <li><a href="#WithRedirects">func WithRedirects(allow bool) fetch.FetchOption</a></li>
+  <li>
+      <a href="#Fetcher">type Fetcher</a>
+      <ul>
+          <li><a href="#New">func New(client *http.Client, opts ...fetch.FetchOption) (*Fetcher, error)</a></li>
+          <li><a href="#NewWithClient">func NewWithClient(client httputils.IClient, opts ...fetch.FetchOption) (*Fetcher, error)</a></li>
+          <li><a href="#Fetcher.Fetch">func (f *Fetcher) Fetch(ctx context.Context, request fetch.IRequest, opts ...fetch.FetchOption) (*fetch.Result, error)</a></li>
+          </ul>
+      </li>
+  </ul><h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="WithAuth">func WithAuth</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithAuth</span><span class="p">(</span><span class="nx">auth</span><span class="w"> </span><a href="../../http"><span class="nx">httputils</span></a><span class="p">.</span><a href="../../http#Auth"><span class="nx">Auth</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithAuth uses the repository&apos;s authentication configuration. An unenforced
+configuration clears any authorisation supplied by the client or constructor.
+<h4 id="WithAuthorisation">func WithAuthorisation</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithAuthorisation</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithAuthorisation sets the complete Authorization header, or clears it if empty.
+<h4 id="WithMaxRedirects">func WithMaxRedirects</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithMaxRedirects</span><span class="p">(</span><span class="nx">maxRedirects</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithMaxRedirects caps redirects after the initial request. Zero disables
+redirects. By default the client&apos;s policy or Go&apos;s standard limit applies.
+<h4 id="WithRedirects">func WithRedirects</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithRedirects</span><span class="p">(</span><span class="nx">allow</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithRedirects(false) refuses all redirects, regardless of the redirect limit.
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="Fetcher">type Fetcher</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Fetcher</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// contains filtered or unexported fields</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Fetcher retrieves HTTP(S) resources with a caller-owned client.
+<h5 id="New">func New</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">New</span><span class="p">(</span><span class="nx">client</span><span class="w"> </span><span class="o">*</span><a href="https://pkg.go.dev/net/http"><span class="nx">http</span></a><span class="p">.</span><a href="https://pkg.go.dev/net/http#Client"><span class="nx">Client</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>New follows redirects by default. The client and transport stay caller-owned.
+Jar cookies are read for the initial URL only; responses do not update the jar.
+<h5 id="NewWithClient">func NewWithClient</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewWithClient</span><span class="p">(</span><span class="nx">client</span><span class="w"> </span><a href="../../http"><span class="nx">httputils</span></a><span class="p">.</span><a href="../../http#IClient"><span class="nx">IClient</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewWithClient uses a caller-owned golang-utils HTTP client. Its default
+headers are applied before constructor and per-call authorisation options.
+<h5 id="Fetcher.Fetch">func (*Fetcher) Fetch</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="w"> </span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Fetch</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#Result"><span class="nx">Result</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>Fetch returns the response body and the final URL without query or fragment.
+</main>
+    <hr>
+    <footer>
+      <small id="generated-by-footer">
+        Generated with <a href="https://abhinav.github.io/doc2go/">doc2go</a>
+      </small>
+    </footer>
+    <script src="../../../../../../_/js/permalink.js"></script></body>
+</html>

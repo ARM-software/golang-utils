@@ -53,6 +53,8 @@ SPDX-License-Identifier: Apache-2.0
 SPDX-License-Identifier: Apache-2.0
 <p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
+<p>Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
 <h3 id="pkg-index">Index</h3>
 <ul>
   <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#AcquireMemoryLock">func AcquireMemoryLock(ctx context.Context, fs FS, path string) (release func(), err error)</a></li>
@@ -275,6 +277,9 @@ SPDX-License-Identifier: Apache-2.0
       <a href="#ISymLinker">type ISymLinker</a>
       </li>
   <li>
+      <a href="#LegacyDoubleStarFile">type LegacyDoubleStarFile</a> <span class="deprecated-tag">deprecated</span>
+      </li>
+  <li>
       <a href="#Limits">type Limits</a>
       <ul>
           <li><a href="#Limits.Apply">func (l *Limits) Apply() bool</a></li>
@@ -379,14 +384,15 @@ SPDX-License-Identifier: Apache-2.0
           <li><a href="#VFS.LsRecursiveWithExclusionPatterns">func (fs *VFS) LsRecursiveWithExclusionPatterns(ctx context.Context, dir string, includeDirectories bool, ...) (files []string, err error)</a></li>
           <li><a href="#VFS.LsRecursiveWithExclusionPatternsAndLimits">func (fs *VFS) LsRecursiveWithExclusionPatternsAndLimits(ctx context.Context, dir string, limits ILimits, includeDirectories bool, ...) (files []string, err error)</a></li>
           <li><a href="#VFS.LsWithExclusionPatterns">func (fs *VFS) LsWithExclusionPatterns(dir string, exclusionPatterns ...string) (names []string, err error)</a></li>
-          <li><a href="#VFS.Lstat">func (fs *VFS) Lstat(name string) (fileInfo os.FileInfo, err error)</a></li>
+          <li><a href="#VFS.Lstat">func (fs *VFS) Lstat(name string) (os.FileInfo, error)</a></li>
+          <li><a href="#VFS.LstatIfPossible">func (fs *VFS) LstatIfPossible(name string) (os.FileInfo, bool, error)</a></li>
           <li><a href="#VFS.MkDir">func (fs *VFS) MkDir(dir string) (err error)</a></li>
           <li><a href="#VFS.MkDirAll">func (fs *VFS) MkDirAll(dir string, perm os.FileMode) (err error)</a></li>
           <li><a href="#VFS.MkDirExclusive">func (fs *VFS) MkDirExclusive(dir string, perm os.FileMode) error</a></li>
           <li><a href="#VFS.Move">func (fs *VFS) Move(src string, dest string) error</a></li>
           <li><a href="#VFS.MoveWithContext">func (fs *VFS) MoveWithContext(ctx context.Context, src string, dest string) (err error)</a></li>
           <li><a href="#VFS.NewRemoteLockFile">func (fs *VFS) NewRemoteLockFile(id string, dirToLock string) ILock</a></li>
-          <li><a href="#VFS.Open">func (fs *VFS) Open(name string) (doublestar.File, error)</a></li>
+          <li><a href="#VFS.Open">func (fs *VFS) Open(name string) (LegacyDoubleStarFile, error)</a> <span class="deprecated-tag">deprecated</span></li>
           <li><a href="#VFS.OpenFile">func (fs *VFS) OpenFile(name string, flag int, perm os.FileMode) (File, error)</a></li>
           <li><a href="#VFS.PathSeparator">func (fs *VFS) PathSeparator() rune</a></li>
           <li><a href="#VFS.ReadFile">func (fs *VFS) ReadFile(filename string) (content []byte, err error)</a></li>
@@ -685,6 +691,7 @@ set the modification and access times of the generated entries.
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Glob</span><span class="p">(</span><span class="nx">pattern</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <p>Glob returns the names of all files matching pattern with support for &quot;doublestar&quot; (aka globstar: **) patterns
+A valid pattern with no matches returns nil, nil.
 You can find the children with patterns such as: **/child*, grandparent/**/child?, **/parent/*, or even just ** by itself (which will return all files and directories recursively).
 <h4 id="IdentityPathConverterFunc">func IdentityPathConverterFunc</h4>
   
@@ -774,40 +781,40 @@ You can find the children with patterns such as: **/child*, grandparent/**/child
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewExtendedOsFs</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1"><span class="nx">afero</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/spf13/afero@v1.16.1#Fs"><span class="nx">Fs</span></a></pre>
   <h4 id="NewOSPathExistRule">func NewOSPathExistRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathExistRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathExistRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewOSPathExistRule returns a validation rule to use in configuration.
 The rule checks whether a string is a valid path for the operating system&apos;s
 filesystem and actually exists.
 `when` describes whether the rule is enforced or not.
 <h4 id="NewOSPathExtensionRule">func NewOSPathExtensionRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathExtensionRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathExtensionRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewOSPathExtensionRule returns a validation rule that checks whether a path
 on the global filesystem has an extension present in the supplied list.
 `when` describes whether the rule is enforced or not.
 <h4 id="NewOSPathValidationRule">func NewOSPathValidationRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathValidationRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewOSPathValidationRule</span><span class="p">(</span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewOSPathValidationRule returns a validation rule to use in configuration.
 The rule checks whether a string is a valid path for the operating system&apos;s
 filesystem.
 `when` describes whether the rule is enforced or not.
 <h4 id="NewPathExistRule">func NewPathExistRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathExistRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathExistRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewPathExistRule returns a validation rule to use in configuration.
 The rule checks whether a string is a valid not empty path and actually
 exists.
 `when` describes whether the rule is enforced or not.
 <h4 id="NewPathExtensionRule">func NewPathExtensionRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathExtensionRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathExtensionRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewPathExtensionRule returns a validation rule that checks whether a path has
 an extension present in the supplied list.
 `when` describes whether the rule is enforced or not.
 <h4 id="NewPathValidationRule">func NewPathValidationRule</h4>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathValidationRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.5.0#Rule"><span class="nx">Rule</span></a></pre>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewPathValidationRule</span><span class="p">(</span><span class="nx">filesystem</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0"><span class="nx">validation</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/go-ozzo/ozzo-validation/v4@v4.6.0#Rule"><span class="nx">Rule</span></a></pre>
   <p>NewPathValidationRule returns a validation rule to use in configuration.
 The rule checks whether a string is a valid not empty path.
 `when` describes whether the rule is enforced or not.
@@ -974,8 +981,10 @@ traversal starts and before each non-excluded callback invocation.
   <h4 id="FS">type FS</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">FS</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
-</span><span class="w">	</span><span class="c1">// Open opens a file. The following is for being able to use `doublestar`. Use GenericOpen instead.</span><span class="w">
-</span><span class="w">	</span><span id="FS.Open"><span class="nf">Open</span></span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0"><span class="nx">doublestar</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0#File"><span class="nx">File</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
+</span><span class="w">	</span><span class="c1">// Open retains the signature required by doublestar v3.</span><span class="w">
+</span><span class="w">	</span><span class="c1">//
+</span><span class="c1">	// Deprecated: Use [FS.GenericOpen] to open files for reading.</span><span class="w">
+</span><span class="w">	</span><span id="FS.Open"><span class="nf">Open</span></span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#LegacyDoubleStarFile"><span class="nx">LegacyDoubleStarFile</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// GenericOpen opens a file for reading. It opens the named file with specified flag (O_RDONLY etc.).</span><span class="w">
 </span><span class="w">	</span><span class="c1">// See os.Open()</span><span class="w">
 </span><span class="w">	</span><span id="FS.GenericOpen"><span class="nf">GenericOpen</span></span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#File"><span class="nx">File</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
@@ -1034,6 +1043,7 @@ traversal starts and before each non-excluded callback invocation.
 </span><span class="w">	</span><span class="c1">// ExcludeAll returns the list without the path matching the exclusion patterns.</span><span class="w">
 </span><span class="w">	</span><span id="FS.ExcludeAll"><span class="nf">ExcludeAll</span></span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// Glob returns the paths of all files matching pattern with support for &#34;doublestar&#34; (aka globstar: **) patterns.</span><span class="w">
+</span><span class="w">	</span><span class="c1">// A valid pattern with no matches returns nil, nil.</span><span class="w">
 </span><span class="w">	</span><span id="FS.Glob"><span class="nf">Glob</span></span><span class="p">(</span><span class="nx">pattern</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
 </span><span class="w">	</span><span class="c1">// FindAll finds all the files with extensions</span><span class="w">
 </span><span class="w">	</span><span id="FS.FindAll"><span class="nf">FindAll</span></span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">extensions</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">files</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
@@ -1244,7 +1254,8 @@ An exclusion pattern correspond to a regex string following the syntax defined i
   <h5 id="NewBasePathFs">func NewBasePathFs</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewBasePathFs</span><span class="p">(</span><span class="nx">source</span><span class="w"> </span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><span class="nx">basePath</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#FS"><span class="nx">FS</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <p>NewBasePathFs returns a view rooted at basePath on an existing VFS.
+  <p>NewBasePathFs returns a view rooted at basePath using the source VFS&apos;s
+path separator, even when it differs from the host&apos;s separator.
 Pass paths relative to the new root. The restriction is lexical; use
 <a href="#NewOsBasePathFs">NewOsBasePathFs</a> when OS symlinks must also stay within the root.
 The view shares the source&apos;s lifetime.
@@ -1555,7 +1566,16 @@ filesystems saying so.
 </span><span class="p">}</span></pre>
     <p>ISymLinker is an Optional interface. It is only implemented by the
 filesystems saying so.
-<h4 id="Limits">type Limits</h4>
+<details class="deprecated"><summary><h4 id="LegacyDoubleStarFile">type LegacyDoubleStarFile <span class="deprecated-tag">deprecated</span></h4></summary>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">LegacyDoubleStarFile</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0"><span class="nx">doublestarv3</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0#File"><span class="nx">File</span></a></pre>
+    <p>LegacyDoubleStarFile preserves the return type that doublestar v3 required
+from <a href="#FS.Open">FS.Open</a> so that GlobOS could read directories on virtual filesystems.
+Globbing now uses v4 and io/fs. Go requires identical method return types,
+so only an alias keeps existing implementations and mocks compatible.
+A new interface with the same methods would be a distinct type.
+<p>Deprecated: Use <a href="#File">File</a> with <a href="#FS.GenericOpen">FS.GenericOpen</a> for new code.
+</details><h4 id="Limits">type Limits</h4>
     
     <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Limits</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
 </span><span class="w">	</span><span id="Limits.MaxFileSize"><span class="nx">MaxFileSize</span></span><span class="w">  </span><a href="https://pkg.go.dev/builtin#int64"><span class="kt">int64</span></a><span class="w">  </span><span class="s">`mapstructure:&#34;max_file_size&#34;`</span><span class="w">
@@ -1865,8 +1885,16 @@ errors are propagated as-is.
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">LsWithExclusionPatterns</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">exclusionPatterns</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">names</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h5 id="VFS.Lstat">func (*VFS) Lstat</h5>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Lstat</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">fileInfo</span><span class="w"> </span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileInfo"><span class="nx">FileInfo</span></a><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h5 id="VFS.MkDir">func (*VFS) MkDir</h5>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Lstat</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileInfo"><span class="nx">FileInfo</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <h5 id="VFS.LstatIfPossible">func (*VFS) LstatIfPossible</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">LstatIfPossible</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileInfo"><span class="nx">FileInfo</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>LstatIfPossible reports whether the filesystem inspected the final path
+component without following a symbolic link. If the backend only supports
+Stat, the result describes the target and the boolean is false.
+Callers that must reject links cannot rely on the mode alone in that case.
+This check does not inspect parent components or protect a subsequent open.
+<h5 id="VFS.MkDir">func (*VFS) MkDir</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MkDir</span><span class="p">(</span><span class="nx">dir</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h5 id="VFS.MkDirAll">func (*VFS) MkDirAll</h5>
@@ -1884,10 +1912,12 @@ errors are propagated as-is.
   <h5 id="VFS.NewRemoteLockFile">func (*VFS) NewRemoteLockFile</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">NewRemoteLockFile</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">dirToLock</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#ILock"><span class="nx">ILock</span></a></pre>
-  <h5 id="VFS.Open">func (*VFS) Open</h5>
+  <details class="deprecated"><summary><h5 id="VFS.Open">func (*VFS) Open <span class="deprecated-tag">deprecated</span></h5></summary>
   
-  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Open</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0"><span class="nx">doublestar</span></a><span class="p">.</span><a href="https://pkg.go.dev/github.com/bmatcuk/doublestar/v3@v3.0.0#File"><span class="nx">File</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
-  <h5 id="VFS.OpenFile">func (*VFS) OpenFile</h5>
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Open</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#LegacyDoubleStarFile"><span class="nx">LegacyDoubleStarFile</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>Open delegates to <a href="#VFS.GenericOpen">VFS.GenericOpen</a> and preserves the doublestar v3 signature.
+<p>Deprecated: Use <a href="#VFS.GenericOpen">VFS.GenericOpen</a> instead.
+</details><h5 id="VFS.OpenFile">func (*VFS) OpenFile</h5>
   
   <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">fs</span><span class="w"> </span><span class="o">*</span><a href="#VFS"><span class="nx">VFS</span></a><span class="p">)</span><span class="w"> </span><span class="nf">OpenFile</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">,</span><span class="w"> </span><span class="nx">flag</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="p">,</span><span class="w"> </span><span class="nx">perm</span><span class="w"> </span><a href="https://pkg.go.dev/os"><span class="nx">os</span></a><span class="p">.</span><a href="https://pkg.go.dev/os#FileMode"><span class="nx">FileMode</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#File"><span class="nx">File</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
   <h5 id="VFS.PathSeparator">func (*VFS) PathSeparator</h5>

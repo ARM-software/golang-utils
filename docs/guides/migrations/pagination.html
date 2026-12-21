@@ -1,0 +1,37 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrating pagination</title>
+  <meta name="description" content="Migrating pagination — Golang Utilities.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Migrating pagination", "description": "Migrating pagination \u2014 Golang Utilities.", "url": "https://arm-software.github.io/golang-utils/guides/migrations/pagination.html"}</script>
+</head>
+<body>
+  <nav><a href="../../index.html">Overview</a> · <a href="../../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Migrating pagination</h1>
+<p><code>utils/collection/pagination</code> has its own module. Keep the existing Go import
+path. Upgrade <code>collection</code> and <code>pagination</code> together so an older <code>collection</code>
+does not also provide the <code>pagination</code> package:</p>
+<pre><code class="language-bash">go get github.com/ARM-software/golang-utils/utils/collection@latest github.com/ARM-software/golang-utils/utils/collection/pagination@latest
+</code></pre>
+<p>For tests, move fixture calls such as <code>pagination.GenerateMockPage()</code> to
+<code>paginationtest.GenerateMockPage()</code> from <code>utils/collection/pagination/paginationtest</code>.
+Import generated pagination mocks from <code>utils/collection/pagination/mocks</code>
+instead of <code>utils/collection/mocks</code>. The shared <code>utils/mocks</code> path is unchanged.
+Run <code>go mod tidy</code> after updating imports.</p></main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keeping implementation dependencies out of public Go APIs</title>
+  <meta name="description" content="Keeping implementation dependencies out of public Go APIs — Golang Utilities.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Keeping implementation dependencies out of public Go APIs", "description": "Keeping implementation dependencies out of public Go APIs \u2014 Golang Utilities.", "url": "https://arm-software.github.io/golang-utils/guides/public-api-dependencies.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a> · <a href="../api.html">API reference</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Keeping implementation dependencies out of public Go APIs</h1>
+<p>Before exporting a type or function, ask: <strong>If we replaced this dependency
+tomorrow, would callers have to change their code, mocks or imports?</strong>
+If so, decide whether supporting that dependency is part of the package's
+purpose or just how the package works today.</p>
+<h2>Choose a contract the caller needs</h2>
+<table>
+<thead>
+<tr>
+<th>Caller needs</th>
+<th>Prefer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read bytes or traverse files</td>
+<td>A standard contract such as <code>io.Reader</code> or <code>io/fs.FS</code></td>
+</tr>
+<tr>
+<td>Supply a few operations</td>
+<td>A narrow interface defined by the consuming package</td>
+</tr>
+<tr>
+<td>Pass configuration or receive results</td>
+<td>Package-owned options or values, converted at the point of use</td>
+</tr>
+<tr>
+<td>Interoperate with a particular SDK</td>
+<td>An explicit adapter package, or a separate module if the dependency should be optional</td>
+</tr>
+</tbody>
+</table>
+<p>Use the simplest contract that preserves the required behaviour. For example,
+<code>io.Reader</code> alone is insufficient if the caller must close the resource.
+Document ownership, cancellation and which errors callers can inspect.</p>
+<p>Suppose a new API needs to open a stream for reading. Returning <code>backend.File</code>
+would require every implementation to use that exact return type. If callers
+only need to read and close the stream, the contract could be:</p>
+<pre><code class="language-go">type Opener interface {
+    Open(name string) (io.ReadCloser, error)
+}
+</code></pre>
+<p>Give the adapter that exact signature and delegate to the backend inside it.
+A backend method returning <code>backend.File</code> does <strong>not</strong> implement <code>Opener</code>
+automatically, even if its result implements <code>io.ReadCloser</code>. Go requires
+<a href="https://go.dev/ref/spec#Type_identity">identical method signatures</a>.
+This is a design choice for a new API, not a compatible edit to a published one.</p>
+<h2>Check for indirect exposure</h2>
+<p>Review <code>go doc -all .</code> in the owning package alongside the source diff.
+Look beyond direct parameters and results:</p>
+<ul>
+<li>Follow embedded types and interfaces. They can expose backend methods
+  through a package-owned type, even when its name looks independent.</li>
+<li>Check exported fields, aliases, callbacks, generic constraints and options.
+  An option accepting <code>backend.Config</code> still binds callers to that backend.</li>
+<li>Check whether callers must import a dependency to classify an error.
+  Prefer a stable package error contract and preserve documented identities.</li>
+<li>If exposing a dependency is intentional, document which versions callers
+  must use and why the integration requires that type.</li>
+</ul>
+<h2>When a dependency type is already public</h2>
+<p><code>filesystem.FS.Open</code> originally returned <code>doublestar/v3.File</code> because v3's
+<code>GlobOS</code> required that signature. Globbing now uses v4 through an <code>io/fs</code>
+adapter. Changing <code>Open</code> to return <code>filesystem.File</code> would still break
+external implementations, even though the new globber no longer calls it.</p>
+<p>The <a href="migrations/filesystem-glob.html">filesystem migration guide</a> shows the
+compatibility approach:</p>
+<ol>
+<li>Direct new callers to <code>GenericOpen</code>, which already supplies the required
+   operation. Prefer an existing method over adding a requirement to <code>FS</code>.</li>
+<li>Keep the old signature. <code>type LegacyDoubleStarFile = doublestarv3.File</code>
+   preserves type identity. Omitting <code>=</code> creates a distinct type.</li>
+<li>Document the reason for the alias and the preferred replacement with
+   <code>Deprecated:</code> comments. <strong>The alias still requires v3.</strong> It preserves an
+   existing contract; it does not isolate a new API from a dependency.</li>
+<li>Check both sides of the contract. Compile an implementation with the
+   original signature against the current interface, and compile a current
+   implementation against the old caller's interface. Exercise the behaviour
+   through both entry points and regenerate affected mocks.</li>
+</ol>
+<p>See <a href="../utils/filesystem/glob_test.go">the glob compatibility tests</a>. Run
+the owning module's tests with <code>GOWORK=off</code> and test affected consumers in
+the workspace. A successful build of the new implementation alone cannot
+prove that an external implementation still compiles.</p></main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="doc2go">
+    <link href="../../../../../../_/css/main.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../../../_/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../../../_/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../../../../_/icons/favicon-16x16.png">
+    <link rel="shortcut icon" href="../../../../../../_/icons/favicon.ico"><title>git</title>
+</head>
+  <body>
+    <nav><a href="../../../../../../guides/index.html">Task guides</a> · 
+        <a href="../../../../..">github.com</a>/<a href="../../../..">ARM-software</a>/<a href="../../..">golang-utils</a>/<a href="../..">utils</a>/<a href="..">fetch</a>/git<span class="navbar-right">
+          <a href="../../../../../..">Root</a> | <a href="#pkg-index">Index</a></span>
+      </nav>
+    <main>
+<h2 id="pkg-overview">package git</h2>
+
+<pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/fetch/git&#34;</span></pre>
+<p>Package git retrieves regular files from Git repositories without checking
+out a working tree. Use <a href="#New">New</a> with fetch.Git to specify a local directory
+or remote URL, a branch, tag or full commit ID, and a repository-relative
+file path. The resolved source includes the commit ID so callers can
+repeat a fetch after a branch or tag moves.
+<p>Local repositories are opened directly. Remote repositories are cloned
+in memory; the content limit applies to the file, not the repository
+transfer. Use <a href="#WithGitHubAuthentication">WithGitHubAuthentication</a> for GitHub tokens, <a href="#WithBasicAuth">WithBasicAuth</a>
+for other HTTPS credentials or <a href="#WithSSH">WithSSH</a> for SSH authentication.
+<h3 id="hdr-Example">Example</h3>
+<p>Import this package as fetchgit. This example reads a file from the main
+branch of a local repository and prints the commit ID. Use that ID in
+place of &quot;main&quot; to retrieve the same revision later. The commit ID
+identifies a revision; it is not the SHA-256 digest of the file.
+FetchBytes buffers the file and returns no bytes if its hash differs
+from the trusted digest in expected. Import size from utils/units/size.
+<pre>repos, err := fetchgit.New()
+if err != nil {
+	return err
+}
+req := fetch.Git(&quot;./models&quot;, &quot;main&quot;, &quot;item.json&quot;)
+data, source, err := fetch.FetchBytes(ctx, repos, req,
+	fetch.WithMaxSize(2*size.MiB), fetch.WithSHA256(expected))
+if err != nil {
+	return err
+}
+fmt.Printf(&quot;%s at %s: %d bytes\n&quot;, source.Path, source.Commit, len(data))
+</pre>
+<h3 id="pkg-index">Index</h3>
+<ul>
+  <li><a href="#WithBasicAuth">func WithBasicAuth(username, password string) fetch.FetchOption</a></li>
+  <li><a href="#WithGitHubAuthentication">func WithGitHubAuthentication(token string) fetch.FetchOption</a></li>
+  <li><a href="#WithSSH">func WithSSH(ssh gitutil.SSHAuthConfig) fetch.FetchOption</a></li>
+  <li>
+      <a href="#Fetcher">type Fetcher</a>
+      <ul>
+          <li><a href="#New">func New(opts ...fetch.FetchOption) (*Fetcher, error)</a></li>
+          <li><a href="#Fetcher.Fetch">func (f *Fetcher) Fetch(ctx context.Context, request fetch.IRequest, opts ...fetch.FetchOption) (*fetch.Result, error)</a></li>
+          </ul>
+      </li>
+  </ul><h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="WithBasicAuth">func WithBasicAuth</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithBasicAuth</span><span class="p">(</span><span class="nx">username</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithBasicAuth supplies HTTPS credentials. Two empty values clear authentication.
+<h4 id="WithGitHubAuthentication">func WithGitHubAuthentication</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithGitHubAuthentication</span><span class="p">(</span><span class="nx">token</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithGitHubAuthentication supplies a GitHub access token for HTTPS repositories.
+It uses &quot;x-access-token&quot; as the username and the token as the password.
+See <a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation#about-authentication-as-a-github-app-installation">GitHub&apos;s installation access token example</a>.
+<h4 id="WithSSH">func WithSSH</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSSH</span><span class="p">(</span><span class="nx">ssh</span><span class="w"> </span><a href="../../git"><span class="nx">gitutil</span></a><span class="p">.</span><a href="../../git#SSHAuthConfig"><span class="nx">SSHAuthConfig</span></a><span class="p">)</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithSSH supplies key or agent authentication for ssh:// repositories.
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="Fetcher">type Fetcher</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Fetcher</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span class="c1">// contains filtered or unexported fields</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Fetcher reads files from Git without checking out a working tree.
+<h5 id="New">func New</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">New</span><span class="p">(</span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>New defaults to anonymous access. Local repositories are opened directly.
+Remote clones use memory; the file limit does not bound repository transfer.
+<h5 id="Fetcher.Fetch">func (*Fetcher) Fetch</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">f</span><span class="w"> </span><span class="o">*</span><a href="#Fetcher"><span class="nx">Fetcher</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Fetch</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href=".."><span class="nx">fetch</span></a><span class="p">.</span><a href="..#Result"><span class="nx">Result</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>Fetch opens the requested file and records the resolved commit in its source.
+</main>
+    <hr>
+    <footer>
+      <small id="generated-by-footer">
+        Generated with <a href="https://abhinav.github.io/doc2go/">doc2go</a>
+      </small>
+    </footer>
+    <script src="../../../../../../_/js/permalink.js"></script></body>
+</html>

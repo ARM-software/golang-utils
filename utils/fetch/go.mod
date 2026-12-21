@@ -3,16 +3,16 @@ module github.com/ARM-software/golang-utils/utils/fetch
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
-	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
-	github.com/ARM-software/golang-utils/utils/safeio v1.180.0
-	github.com/ARM-software/golang-utils/utils/units/size v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.181.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.181.0
+	github.com/ARM-software/golang-utils/utils/safecast v1.181.0
+	github.com/ARM-software/golang-utils/utils/safeio v1.181.0
+	github.com/ARM-software/golang-utils/utils/units/size v1.181.0
 	go.uber.org/mock v0.6.0
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.181.0 // indirect
 	github.com/dmarkham/enumer v1.7.2 // indirect
 	github.com/pascaldekloe/name v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -24,12 +24,12 @@ tool (
 )
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
-	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
-	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.181.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.181.0
+	github.com/ARM-software/golang-utils/utils/field v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.181.0
+	github.com/ARM-software/golang-utils/utils/ptr v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.181.0 // indirect
 	github.com/deckarep/golang-set/v2 v2.9.0 // indirect
 	github.com/dolmen-go/contextio v1.0.0 // indirect
 	github.com/hashicorp/errwrap v1.0.0 // indirect

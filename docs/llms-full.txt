@@ -12,7 +12,12 @@ SPDX-License-Identifier: Apache-2.0
 
 Use these task guides alongside the generated Go API reference.
 
+- [Read one file from a filesystem, a URL or Git](../utils/fetch/README.md):
+  load a schema or release asset, limit how much you read, check its SHA-256
+  digest and record the Git commit or final URL for later use.
 - [Repository skills](https://arm-software.github.io/golang-utils/guides/skills.html): discover and load skills in a coding harness.
+- [Public API dependencies](https://arm-software.github.io/golang-utils/guides/public-api-dependencies.html): keep implementation
+  choices out of exported Go contracts and preserve existing callers.
 
 - [Go modules](https://arm-software.github.io/golang-utils/guides/go-modules.html): consuming individual modules, developing with
   the repository workspace, running checks, and preparing [CDS](https://github.com/ARMmbed/continuous-delivery-scripts) releases.
@@ -243,6 +248,8 @@ This repository uses a single repository-wide `go.work` file at the repository r
 
 Depend on the specific submodule that provides the package you import.
 
+When upgrading, check the [migration guides](https://arm-software.github.io/golang-utils/guides/migrations/index.html) for any changes you may need to make.
+
 Examples:
 
 ```bash
@@ -404,6 +411,93 @@ between `$` and a repository-qualified `uses:` reference.
 [CDS]: https://github.com/ARMmbed/continuous-delivery-scripts
 
 
+## Migrating filesystem globbing to doublestar v4
+
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+`filesystem.Glob` and `FS.Glob` keep their signatures. Continue to call
+`fs.Glob` on the filesystem you want to search. Use `filesystem.FilePathJoin`
+to build patterns with that filesystem's separator.
+
+### Why `Open` still uses a v3 type
+
+Existing implementations and mocks need no changes. Doublestar v3's
+`GlobOS` required an `Open` method returning `doublestar.File` so it could
+list directories on an injected filesystem. Version 4 uses `io/fs` instead.
+
+Go requires identical return types for a method to satisfy an interface.
+`filesystem.LegacyDoubleStarFile` is an alias for v3's `doublestar.File`,
+so both names refer to exactly the same type. Defining a new interface with
+the same methods would break existing implementations. The alias is why v3
+remains a dependency even though all globbing now uses v4.
+
+`Open` and the alias are deprecated. Use `fs.GenericOpen(name)` to read files.
+It returns `filesystem.File`. When implementing `FS`, keep the original
+`Open` signature or use the alias to avoid importing v3 directly:
+
+```go
+func (f *MyFS) Open(name string) (filesystem.LegacyDoubleStarFile, error) {
+    return f.GenericOpen(name)
+}
+```
+
+### Calling doublestar directly
+
+If you previously passed `fs` to `doublestar.GlobOS`, use `fs.Glob(pattern)`
+for native paths. For v4 options, use `filesystem.ConvertToIOFilesystem(fs)`
+and pass the result to `doublestar.Glob` with a relative, slash-separated
+pattern. `doublestar.FilepathGlob` always searches the host filesystem.
+
+
+## HTTP request options
+
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Calls such as `client.Get(endpoint)` and `client.Do(req)` still work.
+To override defaults for one request, pass options after the existing arguments:
+
+```go
+resp, err := client.Do(req, httputils.WithMaxRedirects(2))
+if err != nil {
+    return err
+}
+defer resp.Body.Close()
+```
+
+Here `httputils` is `github.com/ARM-software/golang-utils/utils/http`.
+`WithMaxRedirects` counts hops after the initial request. Zero stops at the
+first redirect. `WithRedirects(false)` takes precedence over the limit.
+`WithAuthorisation` accepts a complete header value; an empty value clears
+the client's default. The last value for each option wins.
+
+### Custom implementations and mocks
+
+Add `opts ...httputils.RequestOptions` to `Get`, `Head`, `Post`, `PostForm`,
+`Put`, `Delete`, `Options` and `Do`. Forward `opts...` to the underlying
+client, for example:
+
+```go
+func (c *Client) Do(req *http.Request, opts ...httputils.RequestOptions) (*http.Response, error) {
+    return c.client.Do(req, opts...)
+}
+```
+
+Use `httputils.NewGenericClient` to adapt a standard `*http.Client`. The
+standard client's `Do` method has a different signature. When passing a
+method value to code that expects `func(*http.Request) (*http.Response, error)`,
+wrap the call in a function with that signature.
+
+Regenerate mocks for `IClient` and interfaces that embed it. Update mock
+expectations for calls that supply options. `Close` and `StandardClient`
+retain their existing signatures.
+
+
 ## Migration guides
 
 <!--
@@ -413,8 +507,14 @@ SPDX-License-Identifier: Apache-2.0
 
 These guides describe transitions between supported APIs and import paths:
 
+- [HTTP request options](https://arm-software.github.io/golang-utils/guides/migrations/http-request-options.html): update `IClient` implementations,
+  mocks and method values for per-request options.
+- [Filesystem globbing](https://arm-software.github.io/golang-utils/guides/migrations/filesystem-glob.html): use `GenericOpen` and understand
+  how the move to doublestar v4 preserves existing implementations.
 - [Replacing ozzo `validation.Required`](https://arm-software.github.io/golang-utils/guides/migrations/ozzo-required.html): preserve pre-v4.4
   zero-valued struct semantics with `utils/validation.IsRequired`.
+- [Migrating pagination](https://arm-software.github.io/golang-utils/guides/migrations/pagination.html): upgrade the collection and pagination
+  modules together and update test fixture and mock imports.
 - [Refactoring Go modules without breaking imports](https://arm-software.github.io/golang-utils/guides/migrations/refactoring-go-modules.html):
   split modules, preserve old paths, and verify compatibility.
 - [Serialisation packages](https://arm-software.github.io/golang-utils/guides/migrations/serialisation.html): new import paths and existing
@@ -534,6 +634,28 @@ to be rejected, such as:
   and `false` should still count as present.
 - Use `utils/validation.IsRequired` to preserve pre-v4.4 ozzo behavior for
   zero-valued structs.
+
+
+## Migrating pagination
+
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+`utils/collection/pagination` has its own module. Keep the existing Go import
+path. Upgrade `collection` and `pagination` together so an older `collection`
+does not also provide the `pagination` package:
+
+```bash
+go get github.com/ARM-software/golang-utils/utils/collection@latest github.com/ARM-software/golang-utils/utils/collection/pagination@latest
+```
+
+For tests, move fixture calls such as `pagination.GenerateMockPage()` to
+`paginationtest.GenerateMockPage()` from `utils/collection/pagination/paginationtest`.
+Import generated pagination mocks from `utils/collection/pagination/mocks`
+instead of `utils/collection/mocks`. The shared `utils/mocks` path is unchanged.
+Run `go mod tidy` after updating imports.
 
 
 ## Refactor Go modules without breaking imports
@@ -682,6 +804,89 @@ Both module paths are listed in `go.work` and participate in one [CDS](https://g
 release.
 
 
+## Keeping implementation dependencies out of public Go APIs
+
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Before exporting a type or function, ask: **If we replaced this dependency
+tomorrow, would callers have to change their code, mocks or imports?**
+If so, decide whether supporting that dependency is part of the package's
+purpose or just how the package works today.
+
+### Choose a contract the caller needs
+
+| Caller needs | Prefer |
+| --- | --- |
+| Read bytes or traverse files | A standard contract such as `io.Reader` or `io/fs.FS` |
+| Supply a few operations | A narrow interface defined by the consuming package |
+| Pass configuration or receive results | Package-owned options or values, converted at the point of use |
+| Interoperate with a particular SDK | An explicit adapter package, or a separate module if the dependency should be optional |
+
+Use the simplest contract that preserves the required behaviour. For example,
+`io.Reader` alone is insufficient if the caller must close the resource.
+Document ownership, cancellation and which errors callers can inspect.
+
+Suppose a new API needs to open a stream for reading. Returning `backend.File`
+would require every implementation to use that exact return type. If callers
+only need to read and close the stream, the contract could be:
+
+```go
+type Opener interface {
+    Open(name string) (io.ReadCloser, error)
+}
+```
+
+Give the adapter that exact signature and delegate to the backend inside it.
+A backend method returning `backend.File` does **not** implement `Opener`
+automatically, even if its result implements `io.ReadCloser`. Go requires
+[identical method signatures](https://go.dev/ref/spec#Type_identity).
+This is a design choice for a new API, not a compatible edit to a published one.
+
+### Check for indirect exposure
+
+Review `go doc -all .` in the owning package alongside the source diff.
+Look beyond direct parameters and results:
+
+- Follow embedded types and interfaces. They can expose backend methods
+  through a package-owned type, even when its name looks independent.
+- Check exported fields, aliases, callbacks, generic constraints and options.
+  An option accepting `backend.Config` still binds callers to that backend.
+- Check whether callers must import a dependency to classify an error.
+  Prefer a stable package error contract and preserve documented identities.
+- If exposing a dependency is intentional, document which versions callers
+  must use and why the integration requires that type.
+
+### When a dependency type is already public
+
+`filesystem.FS.Open` originally returned `doublestar/v3.File` because v3's
+`GlobOS` required that signature. Globbing now uses v4 through an `io/fs`
+adapter. Changing `Open` to return `filesystem.File` would still break
+external implementations, even though the new globber no longer calls it.
+
+The [filesystem migration guide](https://arm-software.github.io/golang-utils/guides/migrations/filesystem-glob.html) shows the
+compatibility approach:
+
+1. Direct new callers to `GenericOpen`, which already supplies the required
+   operation. Prefer an existing method over adding a requirement to `FS`.
+2. Keep the old signature. `type LegacyDoubleStarFile = doublestarv3.File`
+   preserves type identity. Omitting `=` creates a distinct type.
+3. Document the reason for the alias and the preferred replacement with
+   `Deprecated:` comments. **The alias still requires v3.** It preserves an
+   existing contract; it does not isolate a new API from a dependency.
+4. Check both sides of the contract. Compile an implementation with the
+   original signature against the current interface, and compile a current
+   implementation against the old caller's interface. Exercise the behaviour
+   through both entry points and regenerate affected mocks.
+
+See [the glob compatibility tests](../utils/filesystem/glob_test.go). Run
+the owning module's tests with `GOWORK=off` and test affected consumers in
+the workspace. A successful build of the new implementation alone cannot
+prove that an external implementation still compiles.
+
+
 ## Use repository skills in a coding harness
 
 ### What is a skill?
@@ -763,15 +968,34 @@ means `golang-utils-paths`.
 | Task | Skills |
 | --- | --- |
 | Design and maintain packages | `api-design`, `interfaces`, `functional-options`, `generation` |
+| Keep third-party types out of public APIs | `api-design`, `interfaces`, `compatibility`, `releases` |
 | Choose module boundaries and create modules | `modules`, `new-module` |
 | Modernise APIs without breaking existing callers | `compatibility`, `releases` |
+| Choose a version increment or write and review one news file per distinct change | `versioning`, `releases` |
 | Check behaviour across platforms | `testing`, `test-helpers`, `platform`, `error-handling` |
 | Manage work and shutdown | `context`, `execution-groups`, `orchestration`, `resources`, `subprocess` |
 | Read and write files | `filesystem`, `paths`, `safe-io` |
+| [Load one schema, configuration file or release asset](../utils/fetch/README.md) from disk, HTTP(S) or Git with the same size and integrity checks | `fetch` |
 | Connect to services | `git`, `http-clients`, `http-api` |
+| Set, parse and sanitise HTTP headers or handle authorisation on redirects | `http-headers`, `http-clients` |
 | Load and validate settings | `configuration`, `environment`, `validation` |
 | Transform data | `collections`, `list-parsing`, `type-adapters` |
+| Convert numeric types, lengths and byte limits with `safecast` | `type-adapters` |
+| Check whether a string or pointer is blank, missing or set | `emptiness` |
 | Work with structured documents | `serialisation`, `frontmatter`, `json-schema`, `agent-skills` |
+
+#### When to choose `fetch`
+
+Ask what the application needs to do with the result. If it needs one
+file, `fetch` lets it apply the same byte limit and optional SHA-256 check
+whether the file lives on disk, behind a URL or in a Git repository.
+For example, use `fetch` to read a schema at a specific Git commit, then
+`json-schema` to validate a document against that schema.
+
+Choose `filesystem` to enumerate a directory, `http-clients` to inspect
+response headers or `git` to check out a working tree. The
+[fetch guide](../utils/fetch/README.md) shows how to choose a source,
+read a small file into memory or stream a download to temporary storage.
 
 
 

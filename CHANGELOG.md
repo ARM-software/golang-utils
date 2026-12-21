@@ -14,6 +14,52 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.181.0 (2026-12-21)
+
+## Features
+
+- :boom: `[collection]` Split `pagination` into its own module. Upgrade `collection` and `collection/pagination` together, import fixtures from `collection/pagination/paginationtest` and use `collection/pagination/mocks` for generated pagination mocks. (#202612210930)
+- :sparkles: `[filesystem]` Upgraded `Glob` to doublestar v4 while preserving existing `FS.Open` implementations and mocks. (#202612211223)
+- :sparkles: `[filesystem]` Added support for non-native path separators to `NewBasePathFs`, including slash-separated paths in embedded filesystems on Windows. (#202612211435)
+- :sparkles: `[filesystem]` Added directory enumeration through `io/fs.ReadDir` for filesystems adapted with `ConvertToIOFilesystem`. (#202612211436)
+- :sparkles: `[git]` Open a regular file at a Git revision without checkout and retrieve its resolved commit ID with `GitActionConfig.OpenRevisionFile`. (#202612211526)
+- :sparkles: `[filesystem]` Use `VFS.LstatIfPossible` to check whether the filesystem inspected a path without following its final symbolic link. (#202612211527)
+- :boom: `[http]` All eight `IClient` request methods now support per-call options. Add `opts ...http.RequestOptions` to custom implementations, forward the options and regenerate mocks. (#202612211528)
+- :sparkles: `[fetch]` Create source-specific requests with `File`, `URL` or `Git`, or use `NewRequest` to validate a request selected at runtime. (#202612211608)
+- :sparkles: `[http]` Set a per-request redirect limit with `WithMaxRedirects`. (#202612211633)
+- :sparkles: `[git]` Use `GitActionConfig.WithGitHubAuthentication` to supply a GitHub token for HTTPS access. (#202612211634)
+- :sparkles: `[fetch]` Set an inclusive file size limit with `WithMaxSize("2 MiB")` or `WithMaxSize(2 * size.MiB)`. (#202612211804)
+- :sparkles: `[fetch]` Stream or read a single file from a filesystem, HTTP(S) or Git with a byte limit, source metadata and optional SHA-256 verification. (#20261218120500000000000)
+
+## Bugfixes
+
+- :bug: `[commonerrors]` `Join` now prints identical messages once while keeping distinct errors available to `errors.Is` and `errors.As`. (#202612211448)
+- :bug: `[validation]` Nested rules no longer repeat `invalid value` before the reason for a failure. (#202612211507)
+- :bug: `[validation]` Property rules now name unexpected and forbidden fields without displaying their values. (#202612211508)
+- :bug: `[validation]` Collection rules now distinguish forbidden item keys from keys outside the allowed set. (#202612211509)
+- :bug: `[validation]` Logical rules now explain how many conditions a value must satisfy. (#202612211510)
+- :bug: `[fetch]` Preserve common cancellation causes when checking the context before accessing a file, repository or HTTP resource. (#202612211635)
+- :bug: `[sharedcache]` Put the error classification first in cache miss messages and omit a nil cause when a source is not a file. (#202612211642)
+- :bug: `[http]` Preserve request bodies supplied as seekable readers and apply client header defaults to POST requests. (#202612211644)
+- :bug: `[units/size]` `ParseSize` now validates the entire input, including the unit, and rejects overflow instead of returning an infinite byte count. (#202612211815)
+- Dependency upgrade: go_modules-09dec89f08 (#20261221112534027484406)
+- Dependency upgrade: v5-5.19.5 (#20261221112623407497041)
+- Dependency upgrade: v4-4.10.7 (#20261221112632448333013)
+
+## Improved Documentation
+
+- :books: `[filesystem]` Added a migration guide explaining why existing doublestar v3 implementations remain compatible and how to use v4 with an injected filesystem. (#202612211438)
+- :books: `[guides]` Added guidance on keeping third-party types out of public Go APIs and checking compatibility for callers and implementers. (#202612211439)
+
+## Deprecations and Removals
+
+- :warning: `[filesystem]` Deprecated `FS.Open`, `VFS.Open` and the `LegacyDoubleStarFile` compatibility alias. Use `GenericOpen` to obtain a `filesystem.File`. (#202612211437)
+
+## Misc
+
+- #202612210945, #202612211440, #202612211441, #202612211511, #202612211512, #202612211602, #202612211605, #202612211616, #202612211636, #202612211641, #202612211643, #202612211645, #202612211825, #202612211846, #20261221164621106978240, #20261221172818802498735
+
+
 # 1.180.0 (2026-12-18)
 
 ## Features

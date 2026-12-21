@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="doc2go">
+    <link href="../../../../../_/css/main.css" rel="stylesheet" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../../_/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../../_/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../../../_/icons/favicon-16x16.png">
+    <link rel="shortcut icon" href="../../../../../_/icons/favicon.ico"><title>fetch</title>
+</head>
+  <body>
+    <nav><a href="../../../../../guides/index.html">Task guides</a> · 
+        <a href="../../../..">github.com</a>/<a href="../../..">ARM-software</a>/<a href="../..">golang-utils</a>/<a href="..">utils</a>/fetch<span class="navbar-right">
+          <a href="../../../../..">Root</a> | <a href="#pkg-index">Index</a></span>
+      </nav>
+    <main>
+<h2 id="pkg-overview">package fetch</h2>
+
+<pre class="chroma"><span class="kn">import</span><span class="w"> </span><span class="s">&#34;github.com/ARM-software/golang-utils/utils/fetch&#34;</span></pre>
+<p>Package fetch defines a common interface for retrieving one file and its
+resolved source metadata. Construct an <a href="#IRequest">IRequest</a> with <a href="#File">File</a>, <a href="#URL">URL</a> or <a href="#Git">Git</a>
+and pass it to an <a href="#IFetcher">IFetcher</a> from the fs, http or git submodule.
+<h3 id="hdr-Reading_content">Reading content</h3>
+<p><a href="#FetchBytes">FetchBytes</a> buffers the file in memory, closes the stream and returns no
+bytes on failure. To stream instead, call <a href="#IFetcher.Fetch">IFetcher.Fetch</a>. For example,
+copy to a temporary destination using an expected digest from a trusted
+source, such as a signed release manifest:
+<pre>result, err := f.Fetch(ctx, req, fetch.WithMaxSize(&quot;2 MiB&quot;), fetch.WithSHA256(expected))
+if err != nil {
+	return err
+}
+_, copyErr := io.Copy(temp, result.Content)
+if err := errors.Join(copyErr, result.Content.Close()); err != nil {
+	return err
+}
+</pre>
+<p>The reader hashes each chunk with SHA-256 and compares the final hash
+with the expected hexadecimal digest at EOF. A mismatch returns <a href="#ErrDigest">ErrDigest</a>.
+Reading beyond the limit returns <a href="#ErrTooLarge">ErrTooLarge</a>, even if the destination
+already contains the allowed prefix. Closing early verifies neither check.
+Discard the temporary output on failure. Only publish it after a successful
+copy and close. A digest from the same untrusted source cannot establish
+authenticity: an attacker could replace both the file and its digest.
+<h3 id="hdr-Options">Options</h3>
+<p>The default limit is 16 MiB and digest verification is off. <a href="#WithMaxSize">WithMaxSize</a>
+accepts &quot;2 MiB&quot; or 2*size.MiB from utils/units/size. <a href="#WithMaxBytes">WithMaxBytes</a> accepts
+an integer byte count. Per-call options override constructor
+defaults, with the last value taking precedence. <a href="#WithOptions">WithOptions</a> groups
+reusable options in the order supplied. Use commonerrors.Any to check for
+<a href="#ErrTooLarge">ErrTooLarge</a>, <a href="#ErrDigest">ErrDigest</a> and <a href="#ErrUnsupportedOption">ErrUnsupportedOption</a>.
+<p>Backend authors can define options with <a href="#Option">Option</a>, initialise defaults with
+<a href="#NewSettings">NewSettings</a>, apply per-call overrides with <a href="#Settings.Apply">Settings.Apply</a> and wrap the
+opened stream with <a href="#Settings.Result">Settings.Result</a>.
+<h3 id="pkg-index">Index</h3>
+<ul>
+  <li><a href="#pkg-constants">Constants</a></li><li><a href="#pkg-variables">Variables</a></li><li><a href="#RequestAs">func RequestAs(request IRequest) (T, error)</a></li>
+  <li><a href="#RequestKindStrings">func RequestKindStrings() []string</a></li>
+  <li>
+      <a href="#FetchOption">type FetchOption</a>
+      <ul>
+          <li><a href="#Option">func Option(apply func(*T) error) FetchOption</a></li>
+          <li><a href="#WithMaxBytes">func WithMaxBytes(n int64) FetchOption</a></li>
+          <li><a href="#WithMaxSize">func WithMaxSize(limit T) FetchOption</a></li>
+          <li><a href="#WithOptions">func WithOptions(opts ...FetchOption) FetchOption</a></li>
+          <li><a href="#WithSHA256">func WithSHA256(expected string) FetchOption</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#FileRequest">type FileRequest</a>
+      <ul>
+          <li><a href="#File">func File(path string) *FileRequest</a></li>
+          <li><a href="#FileRequest.Kind">func (*FileRequest) Kind() RequestKind</a></li>
+          <li><a href="#FileRequest.Validate">func (r *FileRequest) Validate() error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#GitRequest">type GitRequest</a>
+      <ul>
+          <li><a href="#Git">func Git(repository, revision, path string) *GitRequest</a></li>
+          <li><a href="#GitRequest.Kind">func (*GitRequest) Kind() RequestKind</a></li>
+          <li><a href="#GitRequest.Validate">func (r *GitRequest) Validate() error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#IFetcher">type IFetcher</a>
+      </li>
+  <li>
+      <a href="#IRequest">type IRequest</a>
+      <ul>
+          <li><a href="#NewRequest">func NewRequest(kind RequestKind, args ...string) (IRequest, error)</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#RequestKind">type RequestKind</a>
+      <ul>
+          <li><a href="#RequestKindString">func RequestKindString(s string) (RequestKind, error)</a></li>
+          <li><a href="#RequestKindValues">func RequestKindValues() []RequestKind</a></li>
+          <li><a href="#RequestKind.IsARequestKind">func (i RequestKind) IsARequestKind() bool</a></li>
+          <li><a href="#RequestKind.MarshalJSON">func (i RequestKind) MarshalJSON() ([]byte, error)</a></li>
+          <li><a href="#RequestKind.MarshalText">func (i RequestKind) MarshalText() ([]byte, error)</a></li>
+          <li><a href="#RequestKind.MarshalYAML">func (i RequestKind) MarshalYAML() (interface{}, error)</a></li>
+          <li><a href="#RequestKind.String">func (i RequestKind) String() string</a></li>
+          <li><a href="#RequestKind.UnmarshalJSON">func (i *RequestKind) UnmarshalJSON(data []byte) error</a></li>
+          <li><a href="#RequestKind.UnmarshalText">func (i *RequestKind) UnmarshalText(text []byte) error</a></li>
+          <li><a href="#RequestKind.UnmarshalYAML">func (i *RequestKind) UnmarshalYAML(unmarshal func(interface{}) error) error</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#Result">type Result</a>
+      </li>
+  <li>
+      <a href="#Settings">type Settings</a>
+      <ul>
+          <li><a href="#NewSettings">func NewSettings(defaults T, opts ...FetchOption) (*Settings[T], error)</a></li>
+          <li><a href="#Settings.Apply">func (s *Settings[T]) Apply(opts ...FetchOption) (*Settings[T], error)</a></li>
+          <li><a href="#Settings.Result">func (s *Settings[T]) Result(ctx context.Context, body io.ReadCloser, source *Source) *Result</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#Source">type Source</a>
+      <ul>
+          <li><a href="#FetchBytes">func FetchBytes(ctx context.Context, f IFetcher, r IRequest, opts ...FetchOption) ([]byte, *Source, error)</a></li>
+          </ul>
+      </li>
+  <li>
+      <a href="#URLRequest">type URLRequest</a>
+      <ul>
+          <li><a href="#URL">func URL(url string) *URLRequest</a></li>
+          <li><a href="#URLRequest.Kind">func (*URLRequest) Kind() RequestKind</a></li>
+          <li><a href="#URLRequest.Validate">func (r *URLRequest) Validate() error</a></li>
+          </ul>
+      </li>
+  </ul><h3 id="pkg-constants">Constants</h3>
+  
+  
+  
+  <pre class="chroma"><span class="kd">const</span><span class="w"> </span><span id="DefaultMaxBytes"><span class="nx">DefaultMaxBytes</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int64"><span class="kt">int64</span></a><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span></pre>
+  <h3 id="pkg-variables">Variables</h3>
+  
+  
+  
+  <pre class="chroma"><span class="kd">var</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span><span class="w">	</span><span id="ErrTooLarge"><span class="nx">ErrTooLarge</span></span><span class="w">          </span><span class="p">=</span><span class="w"> </span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#New"><span class="nf">New</span></a><span class="p">(</span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#ErrTooLarge"><span class="nx">ErrTooLarge</span></a><span class="p">,</span><span class="w"> </span><span class="s">&#34;fetch: maximum content size exceeded&#34;</span><span class="p">)</span><span class="w">
+</span><span class="w">	</span><span id="ErrDigest"><span class="nx">ErrDigest</span></span><span class="w">            </span><span class="p">=</span><span class="w"> </span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#New"><span class="nf">New</span></a><span class="p">(</span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#ErrInvalid"><span class="nx">ErrInvalid</span></a><span class="p">,</span><span class="w"> </span><span class="s">&#34;fetch: SHA-256 digest mismatch&#34;</span><span class="p">)</span><span class="w">
+</span><span class="w">	</span><span id="ErrUnsupportedOption"><span class="nx">ErrUnsupportedOption</span></span><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#New"><span class="nf">New</span></a><span class="p">(</span><a href="../commonerrors"><span class="nx">commonerrors</span></a><span class="p">.</span><a href="../commonerrors#ErrUnsupported"><span class="nx">ErrUnsupported</span></a><span class="p">,</span><span class="w"> </span><span class="s">&#34;fetch: unsupported option&#34;</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span></pre>
+  <h3 id="pkg-functions">Functions</h3>
+  
+  <h4 id="RequestAs">func RequestAs</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">RequestAs</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="#IRequest"><span class="nx">IRequest</span></a><span class="p">](</span><span class="nx">request</span><span class="w"> </span><a href="#IRequest"><span class="nx">IRequest</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>RequestAs checks that a backend received its expected request type and validates it.
+<h4 id="RequestKindStrings">func RequestKindStrings</h4>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">RequestKindStrings</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <p>RequestKindStrings returns a slice of all String values of the enum
+<h3 id="pkg-types">Types</h3>
+  
+  <h4 id="FetchOption">type FetchOption</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">FetchOption</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><span class="nx">optionTarget</span><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+    <p>FetchOption configures a backend default or a single fetch. Use <a href="#Option">Option</a>
+to define an option for a backend outside this module.
+<h5 id="Option">func Option</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">Option</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">](</span><span class="nx">apply</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="o">*</span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><a href="#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>Option defines a backend option. T should be a backend-private value type.
+Only modify the supplied copy; do not mutate shared maps, pointers or slices.
+<h5 id="WithMaxBytes">func WithMaxBytes</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithMaxBytes</span><span class="p">(</span><span class="nx">n</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int64"><span class="kt">int64</span></a><span class="p">)</span><span class="w"> </span><a href="#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithMaxBytes sets the inclusive content limit. Zero permits only empty files.
+<h5 id="WithMaxSize">func WithMaxSize</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">WithMaxSize</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int"><span class="kt">int</span></a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#int64"><span class="kt">int64</span></a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#float64"><span class="kt">float64</span></a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">](</span><span class="nx">limit</span><span class="w"> </span><span class="nx">T</span><span class="p">)</span><span class="w"> </span><a href="#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithMaxSize sets the same inclusive limit as <a href="#WithMaxBytes">WithMaxBytes</a>. Pass a byte
+count such as 2*size.MiB or a string such as &quot;1.5 MB&quot; or &quot;512 KiB&quot;.
+The result must be a non-negative whole number of bytes that fits in int64.
+Strings use size.ParseSize&apos;s float64 precision. Use <a href="#WithMaxBytes">WithMaxBytes</a> for
+exact integer limits above 2^53 bytes.
+<h5 id="WithOptions">func WithOptions</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithOptions</span><span class="p">(</span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href="#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><a href="#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithOptions groups options for reuse. The group is applied in order at
+its position in the option list. An empty group has no effect.
+<h5 id="WithSHA256">func WithSHA256</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">WithSHA256</span><span class="p">(</span><span class="nx">expected</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><a href="#FetchOption"><span class="nx">FetchOption</span></a></pre>
+  <p>WithSHA256 sets a trusted hexadecimal SHA-256 digest. An empty string clears it.
+The stream hashes bytes as they are read and reports <a href="#ErrDigest">ErrDigest</a> instead of
+EOF on mismatch. Earlier reads can return data before verification completes.
+<h4 id="FileRequest">type FileRequest</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">FileRequest</span><span class="w"> </span><span class="kd">struct</span><span class="p">{</span><span class="w"> </span><span id="FileRequest.Path"><span class="nx">Path</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="p">}</span></pre>
+    <p>FileRequest identifies a file relative to a filesystem root.
+<h5 id="File">func File</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">File</span><span class="p">(</span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#FileRequest"><span class="nx">FileRequest</span></a></pre>
+  <p>File selects a slash-separated path relative to the supplied filesystem.
+<h5 id="FileRequest.Kind">func (*FileRequest) Kind</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#FileRequest"><span class="nx">FileRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Kind</span><span class="p">()</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a></pre>
+  <p>Kind returns <a href="#RequestKindFile">RequestKindFile</a>.
+<h5 id="FileRequest.Validate">func (*FileRequest) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><a href="#FileRequest"><span class="nx">FileRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate checks the relative file path.
+<h4 id="GitRequest">type GitRequest</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">GitRequest</span><span class="w"> </span><span class="kd">struct</span><span class="p">{</span><span class="w"> </span><span id="GitRequest.Repository"><span class="nx">Repository</span></span><span class="p">,</span><span class="w"> </span><span id="GitRequest.Revision"><span class="nx">Revision</span></span><span class="p">,</span><span class="w"> </span><span id="GitRequest.Path"><span class="nx">Path</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="p">}</span></pre>
+    <p>GitRequest identifies a file in a repository at a particular revision.
+<h5 id="Git">func Git</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">Git</span><span class="p">(</span><span class="nx">repository</span><span class="p">,</span><span class="w"> </span><span class="nx">revision</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#GitRequest"><span class="nx">GitRequest</span></a></pre>
+  <p>Git selects a repository-relative file at a branch, tag or full commit ID.
+<h5 id="GitRequest.Kind">func (*GitRequest) Kind</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#GitRequest"><span class="nx">GitRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Kind</span><span class="p">()</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a></pre>
+  <p>Kind returns <a href="#RequestKindGit">RequestKindGit</a>.
+<h5 id="GitRequest.Validate">func (*GitRequest) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><a href="#GitRequest"><span class="nx">GitRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate checks that the repository, revision and relative file path are set.
+<h4 id="IFetcher">type IFetcher</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">IFetcher</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="IFetcher.Fetch"><span class="nf">Fetch</span></span><span class="p">(</span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><a href="#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><span class="o">...</span><a href="#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Result"><span class="nx">Result</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>IFetcher retrieves a single file without modifying the request.
+On success the caller owns the result and must close its content.
+<h4 id="IRequest">type IRequest</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">IRequest</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="IRequest.Kind"><span class="nf">Kind</span></span><span class="p">()</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="w">
+</span><span class="w">	</span><span id="IRequest.Validate"><span class="nf">Validate</span></span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>IRequest identifies a single resource. Validate checks its fields without I/O.
+<h5 id="NewRequest">func NewRequest</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">NewRequest</span><span class="p">(</span><span class="nx">kind</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">,</span><span class="w"> </span><span class="nx">args</span><span class="w"> </span><span class="o">...</span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewRequest builds and validates a request when the kind is known at runtime.
+Supply a path for file, an endpoint for url, or repository, revision and path
+for git. Prefer <a href="#File">File</a>, <a href="#URL">URL</a> or <a href="#Git">Git</a> when the kind is known at compile time.
+<h4 id="RequestKind">type RequestKind</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">RequestKind</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#uint8"><span class="kt">uint8</span></a></pre>
+    <p>RequestKind identifies the backend that can handle a request. Zero is invalid.
+
+  
+  <pre class="chroma"><span class="kd">const</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span><span class="w">	</span><span id="RequestKindFile"><span class="nx">RequestKindFile</span></span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="w"> </span><span class="p">=</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#iota"><span class="kc">iota</span></a><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="c1">// file</span><span class="w">
+</span><span class="w">	</span><span id="RequestKindURL"><span class="nx">RequestKindURL</span></span><span class="w">                         </span><span class="c1">// url</span><span class="w">
+</span><span class="w">	</span><span id="RequestKindGit"><span class="nx">RequestKindGit</span></span><span class="w">                         </span><span class="c1">// git</span><span class="w">
+</span><span class="p">)</span></pre>
+  <h5 id="RequestKindString">func RequestKindString</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">RequestKindString</span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>RequestKindString retrieves an enum value from the enum constants string name.
+Throws an error if the param is not part of the enum.
+<h5 id="RequestKindValues">func RequestKindValues</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">RequestKindValues</span><span class="p">()</span><span class="w"> </span><span class="p">[]</span><a href="#RequestKind"><span class="nx">RequestKind</span></a></pre>
+  <p>RequestKindValues returns all values of the enum
+<h5 id="RequestKind.IsARequestKind">func (RequestKind) IsARequestKind</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">IsARequestKind</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#bool"><span class="kt">bool</span></a></pre>
+  <p>IsARequestKind returns &quot;true&quot; if the value is listed in the enum definition. &quot;false&quot; otherwise
+<h5 id="RequestKind.MarshalJSON">func (RequestKind) MarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalJSON</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalJSON implements the json.Marshaler interface for RequestKind
+<h5 id="RequestKind.MarshalText">func (RequestKind) MarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalText</span><span class="p">()</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalText implements the encoding.TextMarshaler interface for RequestKind
+<h5 id="RequestKind.MarshalYAML">func (RequestKind) MarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">MarshalYAML</span><span class="p">()</span><span class="w"> </span><span class="p">(</span><span class="kd">interface</span><span class="p">{},</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>MarshalYAML implements a YAML Marshaler for RequestKind
+<h5 id="RequestKind.String">func (RequestKind) String</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">String</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a></pre>
+  <h5 id="RequestKind.UnmarshalJSON">func (*RequestKind) UnmarshalJSON</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalJSON</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalJSON implements the json.Unmarshaler interface for RequestKind
+<h5 id="RequestKind.UnmarshalText">func (*RequestKind) UnmarshalText</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalText</span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="p">[]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalText implements the encoding.TextUnmarshaler interface for RequestKind
+<h5 id="RequestKind.UnmarshalYAML">func (*RequestKind) UnmarshalYAML</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">*</span><a href="#RequestKind"><span class="nx">RequestKind</span></a><span class="p">)</span><span class="w"> </span><span class="nf">UnmarshalYAML</span><span class="p">(</span><span class="nx">unmarshal</span><span class="w"> </span><span class="kd">func</span><span class="p">(</span><span class="kd">interface</span><span class="p">{})</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>UnmarshalYAML implements a YAML Unmarshaler for RequestKind
+<h4 id="Result">type Result</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Result</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="Result.Content"><span class="nx">Content</span></span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#ReadCloser"><span class="nx">ReadCloser</span></a><span class="w">
+</span><span class="w">	</span><span id="Result.Source"><span class="nx">Source</span></span><span class="w">  </span><span class="o">*</span><a href="#Source"><span class="nx">Source</span></a><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Result transfers ownership of Content to the caller. Read through EOF to
+verify size and digest, then close even if a read failed. Closing does not verify.
+<h4 id="Settings">type Settings</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Settings</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">]</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span><span class="w">	</span><span id="Settings.Backend"><span class="nx">Backend</span></span><span class="w"> </span><span class="nx">T</span><span class="w">
+</span><span class="w">	</span><span class="c1">// contains filtered or unexported fields</span><span class="w">
+</span><span class="p">}</span></pre>
+    <p>Settings holds a backend configuration and the shared stream policy.
+<h5 id="NewSettings">func NewSettings</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nx">NewSettings</span><span class="p">[</span><span class="nx">T</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#any"><span class="kt">any</span></a><span class="p">](</span><span class="nx">defaults</span><span class="w"> </span><span class="nx">T</span><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href="#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Settings"><span class="nx">Settings</span></a><span class="p">[</span><span class="nx">T</span><span class="p">],</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>NewSettings applies constructor options to the backend defaults, a 16 MiB
+limit and no digest. Later options override earlier ones.
+<h5 id="Settings.Apply">func (*Settings[T]) Apply</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><a href="#Settings"><span class="nx">Settings</span></a><span class="p">[</span><span class="nx">T</span><span class="p">])</span><span class="w"> </span><span class="nf">Apply</span><span class="p">(</span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href="#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#Settings"><span class="nx">Settings</span></a><span class="p">[</span><span class="nx">T</span><span class="p">],</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>Apply returns a per-call copy. Later options override earlier ones.
+<h5 id="Settings.Result">func (*Settings[T]) Result</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">s</span><span class="w"> </span><span class="o">*</span><a href="#Settings"><span class="nx">Settings</span></a><span class="p">[</span><span class="nx">T</span><span class="p">])</span><span class="w"> </span><span class="nf">Result</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><a href="https://pkg.go.dev/io"><span class="nx">io</span></a><span class="p">.</span><a href="https://pkg.go.dev/io#ReadCloser"><span class="nx">ReadCloser</span></a><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="o">*</span><a href="#Source"><span class="nx">Source</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#Result"><span class="nx">Result</span></a></pre>
+  <p>Result wraps a backend stream with cancellation, size and digest checks.
+<h4 id="Source">type Source</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">Source</span><span class="w"> </span><span class="kd">struct</span><span class="p">{</span><span class="w"> </span><span id="Source.Path"><span class="nx">Path</span></span><span class="p">,</span><span class="w"> </span><span id="Source.URL"><span class="nx">URL</span></span><span class="p">,</span><span class="w"> </span><span id="Source.Repository"><span class="nx">Repository</span></span><span class="p">,</span><span class="w"> </span><span id="Source.Commit"><span class="nx">Commit</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="p">}</span></pre>
+    <p>Source describes the resolved file. URLs omit credentials, queries and fragments.
+<h5 id="FetchBytes">func FetchBytes</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">FetchBytes</span><span class="p">(</span><span class="nx">ctx</span><span class="w"> </span><a href="https://pkg.go.dev/context"><span class="nx">context</span></a><span class="p">.</span><a href="https://pkg.go.dev/context#Context"><span class="nx">Context</span></a><span class="p">,</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><a href="#IFetcher"><span class="nx">IFetcher</span></a><span class="p">,</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><a href="#IRequest"><span class="nx">IRequest</span></a><span class="p">,</span><span class="w"> </span><span class="nx">opts</span><span class="w"> </span><span class="o">...</span><a href="#FetchOption"><span class="nx">FetchOption</span></a><span class="p">)</span><span class="w"> </span><span class="p">([]</span><a href="https://pkg.go.dev/builtin#byte"><span class="kt">byte</span></a><span class="p">,</span><span class="w"> </span><span class="o">*</span><a href="#Source"><span class="nx">Source</span></a><span class="p">,</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a><span class="p">)</span></pre>
+  <p>FetchBytes reads and closes a result. Backends should use Settings.Result to
+propagate constructor defaults. Raw streams also receive the common call limits.
+<h4 id="URLRequest">type URLRequest</h4>
+    
+    <pre class="chroma"><span class="kd">type</span><span class="w"> </span><span class="nx">URLRequest</span><span class="w"> </span><span class="kd">struct</span><span class="p">{</span><span class="w"> </span><span id="URLRequest.URL"><span class="nx">URL</span></span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="w"> </span><span class="p">}</span></pre>
+    <p>URLRequest identifies an HTTP(S) resource.
+<h5 id="URL">func URL</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="nf">URL</span><span class="p">(</span><span class="nx">url</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#string"><span class="kt">string</span></a><span class="p">)</span><span class="w"> </span><span class="o">*</span><a href="#URLRequest"><span class="nx">URLRequest</span></a></pre>
+  <p>URL selects an HTTP(S) resource. Supply credentials through backend options.
+<h5 id="URLRequest.Kind">func (*URLRequest) Kind</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><a href="#URLRequest"><span class="nx">URLRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Kind</span><span class="p">()</span><span class="w"> </span><a href="#RequestKind"><span class="nx">RequestKind</span></a></pre>
+  <p>Kind returns <a href="#RequestKindURL">RequestKindURL</a>.
+<h5 id="URLRequest.Validate">func (*URLRequest) Validate</h5>
+  
+  <pre class="chroma"><span class="kd">func</span><span class="w"> </span><span class="p">(</span><span class="nx">r</span><span class="w"> </span><span class="o">*</span><a href="#URLRequest"><span class="nx">URLRequest</span></a><span class="p">)</span><span class="w"> </span><span class="nf">Validate</span><span class="p">()</span><span class="w"> </span><a href="https://pkg.go.dev/builtin#error"><span class="kt">error</span></a></pre>
+  <p>Validate requires an absolute HTTP(S) URL without embedded credentials.
+<h3 id="pkg-directories">Directories</h3>
+
+<table>
+  <tbody>
+    <tr>
+        <td><a href="fs">fs</a></td>
+        <td>Package fs retrieves files from a caller-owned filesystem.FS.</td>
+      </tr>
+    <tr>
+        <td><a href="git">git</a></td>
+        <td>Package git retrieves regular files from Git repositories without checking out a working tree.</td>
+      </tr>
+    <tr>
+        <td><a href="http">http</a></td>
+        <td>Package http retrieves files over HTTP and HTTPS using a caller-supplied HTTP client.</td>
+      </tr>
+    <tr>
+        <td><a href="mocks">mocks</a></td>
+        <td>Package mocks is a generated GoMock package.</td>
+      </tr>
+    </tbody>
+</table>
+</main>
+    <hr>
+    <footer>
+      <small id="generated-by-footer">
+        Generated with <a href="https://abhinav.github.io/doc2go/">doc2go</a>
+      </small>
+    </footer>
+    <script src="../../../../../_/js/permalink.js"></script></body>
+</html>

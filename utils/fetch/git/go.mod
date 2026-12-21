@@ -3,41 +3,41 @@ module github.com/ARM-software/golang-utils/utils/fetch/git
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
-	github.com/ARM-software/golang-utils/utils/fetch v1.180.0
-	github.com/ARM-software/golang-utils/utils/git v1.180.0
-	github.com/ARM-software/golang-utils/utils/reflection v1.180.0
+	github.com/ARM-software/golang-utils/utils/commonerrors v1.181.0
+	github.com/ARM-software/golang-utils/utils/fetch v1.181.0
+	github.com/ARM-software/golang-utils/utils/git v1.181.0
+	github.com/ARM-software/golang-utils/utils/reflection v1.181.0
 	github.com/go-git/go-git/v5 v5.19.5
 )
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
-	github.com/ARM-software/golang-utils/utils/charset v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
-	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
-	github.com/ARM-software/golang-utils/utils/config v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/encoding v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/filesystem v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/hashing v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/idgen v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/keyring v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/maps v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
-	github.com/ARM-software/golang-utils/utils/platform v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/proc v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/resource v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safecast v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/safeio v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/serialisation v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/strings v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/subprocess/command v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/multiplication v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/units/size v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/url v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/validation v1.180.0 // indirect
-	github.com/ARM-software/golang-utils/utils/value v1.180.0 // indirect
+	github.com/ARM-software/golang-utils/utils/charset v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/collection v1.181.0
+	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.181.0
+	github.com/ARM-software/golang-utils/utils/config v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/encoding v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/field v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/filesystem v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/hashing v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/idgen v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/keyring v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/maps v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/parallelisation v1.181.0
+	github.com/ARM-software/golang-utils/utils/platform v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/proc v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/ptr v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/resource v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safecast v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/safeio v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/serialisation v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/strings v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/subprocess/command v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/multiplication v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/units/size v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/url v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/validation v1.181.0 // indirect
+	github.com/ARM-software/golang-utils/utils/value v1.181.0 // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/OneOfOne/xxhash v1.2.8 // indirect
 	github.com/ProtonMail/go-crypto v1.1.6 // indirect

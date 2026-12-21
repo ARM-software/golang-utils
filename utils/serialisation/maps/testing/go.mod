@@ -2,11 +2,12 @@ module github.com/ARM-software/golang-utils/utils/serialisation/maps/testing
 
 go 1.26.0
 
-require github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
+require github.com/ARM-software/golang-utils/utils/commonerrors v1.181.0
 
 require (
 	github.com/hashicorp/errwrap v1.0.0 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
 
 replace github.com/ARM-software/golang-utils/utils/commonerrors => ../../../commonerrors
