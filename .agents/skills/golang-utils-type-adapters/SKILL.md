@@ -1,6 +1,6 @@
 ---
 name: golang-utils-type-adapters
-description: Adapt generated and external models to typed Go structs using utils/field, reflection and safecast without losing optional values or numeric precision.
+description: Convert Go numeric types with utils/safecast, including lengths, byte counts and limits, and adapt generated or external models with utils/field and reflection.
 metadata:
   scope: repo
   references: >-
@@ -22,6 +22,10 @@ and `map[string]any` local to genuinely open-ended input.
 - Use `field.Equal` for two optional fields and `EqualValue` for a comparison
   with a concrete value. Use `reflection.IsNilInterface` for typed nil
   dependencies and `IsEmpty` for values where whitespace counts as missing.
+- Prefer `utils/safecast` for integer conversions in production and test code,
+  including widening conversions. Use `safecast.ToInt64(len(buf))` for byte
+  counts and `safecast.ToInt(limit)` after checking that the limit fits `int`.
+  Reuse the converted count when comparing and updating a remaining limit.
 - `safecast.ToInt32` and other bounded helpers clamp out-of-range values.
   `RobustCast` can report an unsupported type; it does not turn clamping
   into a range error. Validate first when loss would change the contract.

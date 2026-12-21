@@ -19,6 +19,10 @@ solely to forward private implementation details.
 - Match established initialisms (`URL`, `HTTP`, `ID`, `FS`). For runtime
   string conversion use `utils/strings/casing` helpers such as `ToSnakeCase`
   and `ToPascalCase`. Never change a wire key just to match a Go identifier.
+- For a new closed set of choices, use a typed `iota` enum with `go tool enumer`
+  rather than string constants. Follow `golang-utils-generation` for stable
+  external names and zero-value handling. Keep open-ended names as strings
+  and preserve existing public types.
 - Choose pointer receivers for mutable state, locks and identity-bearing
   objects. Copy a configuration deliberately when applying per-call options;
   a shallow copy still shares maps and slices.
