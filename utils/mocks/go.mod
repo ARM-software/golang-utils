@@ -18,6 +18,7 @@ require (
 
 require (
 	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
+	github.com/bmatcuk/doublestar/v3 v3.0.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
 	github.com/stretchr/objx v0.5.3 // indirect
 )

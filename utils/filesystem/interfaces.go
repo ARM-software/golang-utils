@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"time"
 
+	doublestarv3 "github.com/bmatcuk/doublestar/v3"
 	"github.com/spf13/afero"
 
 	"github.com/ARM-software/golang-utils/utils/config"
@@ -70,6 +71,15 @@ type IStater interface {
 type ISymLinker interface {
 	SymlinkIfPossible(string, string) error
 }
+
+// LegacyDoubleStarFile preserves the return type that doublestar v3 required
+// from [FS.Open] so that GlobOS could read directories on virtual filesystems.
+// Globbing now uses v4 and io/fs. Go requires identical method return types,
+// so only an alias keeps existing implementations and mocks compatible.
+// A new interface with the same methods would be a distinct type.
+//
+// Deprecated: Use [File] with [FS.GenericOpen] for new code.
+type LegacyDoubleStarFile = doublestarv3.File
 
 type File interface {
 	afero.File
@@ -138,8 +148,10 @@ type ILock interface {
 // Note: When an API accepting exclusion patterns, it means its processing will not be applied on path matching an exclusion pattern
 // An exclusion pattern correspond to a regex string following the syntax defined in the [regexp](https://pkg.go.dev/regexp) module.
 type FS interface {
-	// Open opens a file for reading, like GenericOpen.
-	Open(name string) (File, error)
+	// Open retains the signature required by doublestar v3.
+	//
+	// Deprecated: Use [FS.GenericOpen] to open files for reading.
+	Open(name string) (LegacyDoubleStarFile, error)
 	// GenericOpen opens a file for reading. It opens the named file with specified flag (O_RDONLY etc.).
 	// See os.Open()
 	GenericOpen(name string) (File, error)

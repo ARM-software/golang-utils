@@ -184,7 +184,10 @@ func (fs *VFS) Lstat(name string) (fileInfo os.FileInfo, err error) {
 	return
 }
 
-func (fs *VFS) Open(name string) (File, error) {
+// Open delegates to [VFS.GenericOpen] and preserves the doublestar v3 signature.
+//
+// Deprecated: Use [VFS.GenericOpen] instead.
+func (fs *VFS) Open(name string) (LegacyDoubleStarFile, error) {
 	return fs.GenericOpen(name)
 }
 

@@ -1,1 +1,1 @@
-:boom: `[filesystem]` Upgraded globbing to doublestar v4. Update custom `FS.Open` methods and mocks to return `filesystem.File` instead of `doublestar.File`.
+:sparkles: `[filesystem]` Upgraded globbing to doublestar v4 while preserving existing `FS.Open` implementations. Use `GenericOpen` instead of the deprecated `Open` method.

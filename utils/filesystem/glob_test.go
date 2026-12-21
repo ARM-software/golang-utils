@@ -7,6 +7,7 @@ import (
 	"os"
 	"testing"
 
+	doublestarv3 "github.com/bmatcuk/doublestar/v3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,6 +15,34 @@ import (
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/commonerrors/errortest"
 )
+
+// Check both directions: existing implementations still satisfy FS, and
+// callers can still pass an FS to doublestar v3's GlobOS.
+type legacyGlobFS struct{ FS }
+
+func (f legacyGlobFS) Open(name string) (doublestarv3.File, error) {
+	return f.GenericOpen(name)
+}
+
+var (
+	_ FS              = legacyGlobFS{}
+	_ doublestarv3.OS = (FS)(nil)
+)
+
+func TestLegacyOpen(t *testing.T) {
+	fs := NewInMemoryFileSystem()
+	require.NoError(t, fs.MkDir("dir"))
+	require.NoError(t, fs.Touch(FilePathJoin(fs, "dir", "item.txt")))
+
+	var legacy doublestarv3.OS = fs
+	dir, err := legacy.Open("dir")
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, dir.Close()) })
+	entries, err := dir.Readdir(-1)
+	require.NoError(t, err)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "item.txt", entries[0].Name())
+}
 
 func TestGlob(t *testing.T) {
 	collection.ForEach(GeneralPurposeTestFileSystemTypes, func(kind FilesystemType) {

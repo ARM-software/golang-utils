@@ -8,23 +8,27 @@ SPDX-License-Identifier: Apache-2.0
 `fs.Glob` on the filesystem you want to search. Use `filesystem.FilePathJoin`
 to build patterns with that filesystem's separator.
 
-## Custom filesystems and mocks
+## Why `Open` still uses a v3 type
 
-`FS.Open` and `VFS.Open` now return `filesystem.File` instead of
-`doublestar.File` from v3. Go requires an exact return type to satisfy an
-interface. Update custom implementations, function values and interfaces
-that name the old type. If `GenericOpen` already opens files for reading,
-delegate to it:
+Existing implementations and mocks need no changes. Doublestar v3's
+`GlobOS` required an `Open` method returning `doublestar.File` so it could
+list directories on an injected filesystem. Version 4 uses `io/fs` instead.
+
+Go requires identical return types for a method to satisfy an interface.
+`filesystem.LegacyDoubleStarFile` is an alias for v3's `doublestar.File`,
+so both names refer to exactly the same type. Defining a new interface with
+the same methods would break existing implementations. The alias is why v3
+remains a dependency even though all globbing now uses v4.
+
+`Open` and the alias are deprecated. Use `fs.GenericOpen(name)` to read files.
+It returns `filesystem.File`. When implementing `FS`, keep the original
+`Open` signature or use the alias to avoid importing v3 directly:
 
 ```go
-func (f *MyFS) Open(name string) (filesystem.File, error) {
+func (f *MyFS) Open(name string) (filesystem.LegacyDoubleStarFile, error) {
     return f.GenericOpen(name)
 }
 ```
-
-Regenerate mocks for any interfaces you maintain. Update expectations for
-`Open` to return a `filesystem.File`, not a stub with only `Readdir` and
-`Close`. Remove unused v3 imports and run `go mod tidy`.
 
 ## Calling doublestar directly
 

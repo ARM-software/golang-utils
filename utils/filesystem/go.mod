@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/avast/retry-go/v4 v4.7.0
+	github.com/bmatcuk/doublestar/v3 v3.0.0
 	github.com/bmatcuk/doublestar/v4 v4.10.7
 	github.com/djherbis/times v1.6.0
 	github.com/go-faker/faker/v4 v4.12.1

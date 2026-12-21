@@ -13,6 +13,8 @@ require (
 	golang.org/x/sync v0.25.0
 )
 
+require github.com/bmatcuk/doublestar/v3 v3.0.0 // indirect
+
 require (
 	github.com/ARM-software/golang-utils/utils/charset v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/collection v1.180.0

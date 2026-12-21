@@ -1932,10 +1932,10 @@ func (mr *MockFSMockRecorder) NewRemoteLockFile(id, dirToLock any) *gomock.Call 
 }
 
 // Open mocks base method.
-func (m *MockFS) Open(name string) (filesystem.File, error) {
+func (m *MockFS) Open(name string) (filesystem.LegacyDoubleStarFile, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Open", name)
-	ret0, _ := ret[0].(filesystem.File)
+	ret0, _ := ret[0].(filesystem.LegacyDoubleStarFile)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
@@ -3602,10 +3602,10 @@ func (mr *MockICloseableFSMockRecorder) NewRemoteLockFile(id, dirToLock any) *go
 }
 
 // Open mocks base method.
-func (m *MockICloseableFS) Open(name string) (filesystem.File, error) {
+func (m *MockICloseableFS) Open(name string) (filesystem.LegacyDoubleStarFile, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Open", name)
-	ret0, _ := ret[0].(filesystem.File)
+	ret0, _ := ret[0].(filesystem.LegacyDoubleStarFile)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

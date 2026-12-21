@@ -31,8 +31,9 @@ instead of assuming every `io/fs.FS` can write or inspect links.
 
 Use `fs.Glob(filesystem.FilePathJoin(fs, dir, "**", "*.go"))` for recursive
 matches on an injected filesystem. `doublestar.FilepathGlob` searches the host
-instead. Custom `FS` implementations should return `filesystem.File` from
-`Open` and can delegate to `GenericOpen`.
+instead. Use `GenericOpen` for reading files. Custom `FS` implementations
+must retain the `LegacyDoubleStarFile` return type on `Open` for compatibility
+with doublestar v3 and can delegate to `GenericOpen`.
 
 Exercise the same behaviour with `filesystemtest.NewTestFs` on more than one
 backend. Use an OS-backed temporary root for concurrent access, permissions

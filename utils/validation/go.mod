@@ -24,6 +24,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/strings v1.180.0 // indirect
 	github.com/OneOfOne/xxhash v1.2.8 // indirect
 	github.com/avast/retry-go/v4 v4.7.0 // indirect
+	github.com/bmatcuk/doublestar/v3 v3.0.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.7 // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/djherbis/times v1.6.0 // indirect
