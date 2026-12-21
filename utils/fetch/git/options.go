@@ -27,6 +27,10 @@ func WithBasicAuth(username, password string) fetch.FetchOption {
 }
 
 // WithGitHubAuthentication supplies a GitHub access token for HTTPS repositories.
+// It uses "x-access-token" as the username and the token as the password.
+// See [GitHub's installation access token example].
+//
+// [GitHub's installation access token example]: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation#about-authentication-as-a-github-app-installation
 func WithGitHubAuthentication(token string) fetch.FetchOption {
 	return fetch.Option(func(c *config) error {
 		auth, err := c.auth.WithGitHubAuthentication(token)

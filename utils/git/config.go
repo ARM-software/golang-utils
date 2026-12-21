@@ -197,6 +197,10 @@ func NewGitActionConfig(url string) GitActionConfig {
 
 // WithGitHubAuthentication returns a copy configured for GitHub token
 // authentication over HTTPS. It replaces any SSH or basic credentials.
+// It uses the username "x-access-token" and the token as the password,
+// as shown in [GitHub's installation access token example].
+//
+// [GitHub's installation access token example]: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation#about-authentication-as-a-github-app-installation
 func (c GitActionConfig) WithGitHubAuthentication(token string) (GitActionConfig, error) {
 	if reflection.IsEmpty(token) {
 		return GitActionConfig{}, commonerrors.UndefinedParameter("GitHub token")
