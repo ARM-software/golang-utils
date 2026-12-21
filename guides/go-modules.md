@@ -10,7 +10,23 @@ This repository uses a single repository-wide `go.work` file at the repository r
 
 Depend on the specific submodule that provides the package you import.
 
-Examples:
+### Migrating pagination
+
+`utils/collection/pagination` has its own module. Keep the existing Go import
+path. Upgrade `collection` and `pagination` together so an older `collection`
+does not also provide the `pagination` package:
+
+```bash
+go get github.com/ARM-software/golang-utils/utils/collection@latest github.com/ARM-software/golang-utils/utils/collection/pagination@latest
+```
+
+For tests, move fixture calls such as `pagination.GenerateMockPage()` to
+`paginationtest.GenerateMockPage()` from `utils/collection/pagination/paginationtest`.
+Import generated pagination mocks from `utils/collection/pagination/mocks`
+instead of `utils/collection/mocks`. The shared `utils/mocks` path is unchanged.
+Run `go mod tidy` after updating imports.
+
+### Examples
 
 ```bash
 go get github.com/ARM-software/golang-utils/utils/http@latest

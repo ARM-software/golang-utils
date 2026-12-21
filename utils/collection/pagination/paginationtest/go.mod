@@ -3,7 +3,7 @@ module github.com/ARM-software/golang-utils/utils/collection/pagination/paginati
 go 1.26.0
 
 require (
-	github.com/ARM-software/golang-utils/utils/collection v1.180.0
+	github.com/ARM-software/golang-utils/utils/collection/pagination v1.180.0
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.180.0
 	github.com/ARM-software/golang-utils/utils/safecast v1.180.0
@@ -12,6 +12,7 @@ require (
 )
 
 require (
+	github.com/ARM-software/golang-utils/utils/collection v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/field v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/ptr v1.180.0 // indirect
 	github.com/ARM-software/golang-utils/utils/reflection v1.180.0 // indirect
@@ -29,6 +30,8 @@ require (
 )
 
 replace github.com/ARM-software/golang-utils/utils/collection => ../..
+
+replace github.com/ARM-software/golang-utils/utils/collection/pagination => ..
 
 replace github.com/ARM-software/golang-utils/utils/commonerrors => ../../../commonerrors
 

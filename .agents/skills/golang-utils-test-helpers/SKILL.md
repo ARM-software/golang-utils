@@ -1,6 +1,6 @@
 ---
 name: golang-utils-test-helpers
-description: Choose reusable Go test fixtures, including mock pages and streams for pagination. Place builders and assertions in dedicated test modules and verify production dependency isolation.
+description: Place reusable Go test fixtures, builders and assertions in dedicated test helper modules. Avoid import cycles and verify production dependency isolation.
 metadata:
   scope: repo
   references: >-
@@ -15,13 +15,6 @@ Start with the callers. A fixture used only within one package belongs in
 `*_test.go`. If several packages need it, look for a dedicated helper module
 such as `utils/filesystem/filesystemtest` or `utils/commonerrors/errortest`.
 Extend that module before creating another one.
-
-For paginator tests, import `utils/collection/pagination/paginationtest`
-from this repository. Use `page, count, err := paginationtest.GenerateMockCollection()`
-for a finite collection. Check `err` before consuming the pages and compare
-the number of items read with `count`, as in
-[`TestGenerateMockCollection`](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/pagination/paginationtest/testing_test.go).
-Use `GenerateMockEmptyStream` to exercise an empty stream.
 
 ## Choose the dependency direction
 

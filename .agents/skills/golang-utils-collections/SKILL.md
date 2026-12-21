@@ -1,6 +1,6 @@
 ---
 name: golang-utils-collections
-description: Choose slice, iterator and set helpers in utils/collection for transformations, lookups, grouping and duplicate handling.
+description: Choose collection helpers for transformations, lookups, grouping and duplicates, or use the pagination module to traverse paged API results and streams.
 metadata:
   scope: repo
   references: >-
@@ -11,6 +11,13 @@ metadata:
 ---
 
 # Select a helper by the operation
+
+For a paged API, use the separate `utils/collection/pagination` module.
+Use `p, err := pagination.NewCollectionPaginator(ctx, fetchFirstPage)`
+when the first fetch returns `pagination.IPage` and an error. Check `err`
+before using `p`. For a stream with future pages, use `NewStreamPaginator`.
+See [the paginator tests](https://github.com/ARM-software/golang-utils/blob/master/utils/collection/pagination/pagination_test.go)
+for both patterns. Keep `paginationtest` fixtures in tests.
 
 Prefer a named helper when it makes the intent clear at a glance. In a long
 loop, it is easy to miss a `continue` that skips a check, a `break` that
