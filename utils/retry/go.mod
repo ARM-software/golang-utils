@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/avast/retry-go/v4 v4.7.0
 	github.com/go-logr/logr v1.4.4
-	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
+	github.com/go-ozzo/ozzo-validation/v4 v4.6.0
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/atomic v1.12.0
 )

@@ -6,7 +6,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/serialisation v1.180.0
 	github.com/ARM-software/golang-utils/utils/serialisation/maps/testing v1.180.0
 	github.com/go-faker/faker/v4 v4.12.1
-	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
+	github.com/go-ozzo/ozzo-validation/v4 v4.6.0
 	github.com/go-viper/mapstructure/v2 v2.5.0
 	github.com/joho/godotenv v1.5.1
 	github.com/spf13/pflag v1.1.0
