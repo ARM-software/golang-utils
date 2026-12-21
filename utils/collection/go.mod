@@ -19,6 +19,7 @@ require (
 )
 
 require (
+	github.com/ARM-software/golang-utils/utils/collection/pagination/paginationtest v1.180.0
 	github.com/ARM-software/golang-utils/utils/commonerrors v1.180.0
 	github.com/ARM-software/golang-utils/utils/commonerrors/errortest v1.180.0
 	github.com/ARM-software/golang-utils/utils/field v1.180.0
@@ -171,3 +172,5 @@ replace github.com/ARM-software/golang-utils/utils/subprocess/supervisor => ../s
 replace github.com/ARM-software/golang-utils/utils/units/multiplication => ../units/multiplication
 
 replace github.com/ARM-software/golang-utils/utils/units/size => ../units/size
+
+replace github.com/ARM-software/golang-utils/utils/collection/pagination/paginationtest => ./pagination/paginationtest

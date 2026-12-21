@@ -1,7 +1,8 @@
 // Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
-package pagination
+// Package paginationtest provides mock pages, iterators and streams for paginator tests.
+package paginationtest
 
 import (
 	"context"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/go-faker/faker/v4"
 
+	"github.com/ARM-software/golang-utils/utils/collection/pagination"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/parallelisation"
 	"github.com/ARM-software/golang-utils/utils/safecast"
@@ -53,7 +55,7 @@ func (m *MockPageIterator) GetNext() (item interface{}, err error) {
 	return
 }
 
-func NewMockPageIterator(page *MockPage) (IIterator, error) {
+func NewMockPageIterator(page *MockPage) (pagination.IIterator, error) {
 	if page == nil {
 		return nil, commonerrors.ErrUndefined
 	}
@@ -65,15 +67,15 @@ func NewMockPageIterator(page *MockPage) (IIterator, error) {
 
 type MockPage struct {
 	elements   []MockItem
-	nextPage   IStream
-	futurePage IStream
+	nextPage   pagination.IStream
+	futurePage pagination.IStream
 }
 
 func (m *MockPage) HasNext() bool {
 	return m.nextPage != nil
 }
 
-func (m *MockPage) GetNext(ctx context.Context) (page IPage, err error) {
+func (m *MockPage) GetNext(ctx context.Context) (page pagination.IPage, err error) {
 	err = parallelisation.DetermineContextError(ctx)
 	if err != nil {
 		return
@@ -85,7 +87,7 @@ func (m *MockPage) GetNext(ctx context.Context) (page IPage, err error) {
 	return
 }
 
-func (m *MockPage) GetItemIterator() (IIterator, error) {
+func (m *MockPage) GetItemIterator() (pagination.IIterator, error) {
 	return NewMockPageIterator(m)
 }
 
@@ -97,7 +99,7 @@ func (m *MockPage) AppendItem(i *MockItem) error {
 	return nil
 }
 
-func (m *MockPage) SetNext(next IStream) error {
+func (m *MockPage) SetNext(next pagination.IStream) error {
 	if next == nil {
 		return commonerrors.ErrUndefined
 	}
@@ -105,7 +107,7 @@ func (m *MockPage) SetNext(next IStream) error {
 	return nil
 }
 
-func (m *MockPage) SetFuture(future IStream) error {
+func (m *MockPage) SetFuture(future pagination.IStream) error {
 	if future == nil {
 		return commonerrors.ErrUndefined
 	}
@@ -135,7 +137,7 @@ func (m *MockPage) HasFuture() bool {
 	return m.futurePage != nil
 }
 
-func (m *MockPage) GetFuture(ctx context.Context) (future IStream, err error) {
+func (m *MockPage) GetFuture(ctx context.Context) (future pagination.IStream, err error) {
 	err = parallelisation.DetermineContextError(ctx)
 	if err != nil {
 		return
@@ -147,11 +149,11 @@ func (m *MockPage) GetFuture(ctx context.Context) (future IStream, err error) {
 	return
 }
 
-func GenerateEmptyPage() IStream {
+func GenerateEmptyPage() pagination.IStream {
 	return &MockPage{}
 }
 
-func GenerateMockPage() (IStream, int64, error) {
+func GenerateMockPage() (pagination.IStream, int64, error) {
 	randoms, err := faker.RandomInt(0, 50)
 	if err != nil {
 		return nil, 0, err
@@ -167,13 +169,13 @@ func GenerateMockPage() (IStream, int64, error) {
 	return page, safecast.ToInt64(n), nil
 }
 
-func GenerateMockCollection() (firstPage IStream, itemTotal int64, err error) {
+func GenerateMockCollection() (firstPage pagination.IStream, itemTotal int64, err error) {
 	randoms, err := faker.RandomInt(0, 50)
 	if err != nil {
 		return
 	}
 	n := randoms[1]
-	var next IStream
+	var next pagination.IStream
 	for i := 0; i < n; i++ {
 		currentPage, _, subErr := GenerateMockPage()
 		if subErr != nil {
@@ -208,13 +210,13 @@ func GenerateMockCollection() (firstPage IStream, itemTotal int64, err error) {
 }
 
 // GenerateMockStream creates a mock stream which could never end (as in, a future link will be always present)
-func GenerateMockStream() (firstPage IStream, itemTotal int64, err error) {
+func GenerateMockStream() (firstPage pagination.IStream, itemTotal int64, err error) {
 	randoms, err := faker.RandomInt(1, 3)
 	if err != nil {
 		return
 	}
 	n := randoms[0]
-	var future IStream
+	var future pagination.IStream
 	for i := 0; i < n; i++ {
 		currentPage, _, subErr := GenerateMockPage()
 		if subErr != nil {
@@ -251,13 +253,13 @@ func GenerateMockStream() (firstPage IStream, itemTotal int64, err error) {
 }
 
 // GenerateMockStreamWithEnding generates a stream which will end itself (as in the future link will disappear).
-func GenerateMockStreamWithEnding() (firstPage IStream, itemTotal int64, err error) {
+func GenerateMockStreamWithEnding() (firstPage pagination.IStream, itemTotal int64, err error) {
 	randoms, err := faker.RandomInt(1, 50)
 	if err != nil {
 		return
 	}
 	n := randoms[0]
-	var future IStream
+	var future pagination.IStream
 	for i := 0; i < n; i++ {
 		currentPage, _, subErr := GenerateMockPage()
 		if subErr != nil {
@@ -294,13 +296,13 @@ func GenerateMockStreamWithEnding() (firstPage IStream, itemTotal int64, err err
 }
 
 // GenerateMockEmptyStream generates an empty stream (as in stream of pages with no element).
-func GenerateMockEmptyStream() (firstPage IStream, itemTotal int64, err error) {
+func GenerateMockEmptyStream() (firstPage pagination.IStream, itemTotal int64, err error) {
 	randoms, err := faker.RandomInt(1, 50)
 	if err != nil {
 		return
 	}
 	n := randoms[0]
-	var future IStream
+	var future pagination.IStream
 	for i := 0; i < n; i++ {
 		currentPage := GenerateEmptyPage()
 		currentCount, subErr := currentPage.GetItemCount()
