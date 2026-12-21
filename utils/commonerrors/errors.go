@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -332,7 +333,8 @@ func isSpecialCase(target, specialErrorCase error, prefix string) bool {
 	return strings.TrimSuffix(target.Error(), underlyingErr.Error()) == prefix
 }
 
-// Join is similar to errors.Join but follows the common errors convention when printing
+// Join prints each distinct message once, in input order. Distinct errors with
+// identical messages remain available to errors.Is and errors.As.
 func Join(errs ...error) error {
 	switch len(errs) {
 	case 0:
@@ -340,18 +342,29 @@ func Join(errs ...error) error {
 	case 1:
 		return errs[0]
 	default:
-		err := multierror.Append(errs[0], errs[1:]...)
+		err := multierror.Append(nil, errs...)
+		seen := make(map[error]bool)
+		err.Errors = slices.DeleteFunc(err.Errors, func(cause error) bool {
+			if !reflect.ValueOf(cause).Comparable() {
+				return false
+			}
+			if seen[cause] {
+				return true
+			}
+			seen[cause] = true
+			return false
+		})
 		err.ErrorFormat = func(e []error) string {
-			builder := strings.Builder{}
-			_, _ = builder.WriteString(e[0].Error())
-			for i := range e[1:] {
-				if None(e[i+1], nil) {
-					_, _ = builder.WriteString(string(TypeReasonErrorSeparator))
-					_, _ = builder.WriteString(" ")
-					_, _ = builder.WriteString(e[i+1].Error())
+			messages := make([]string, 0, len(e))
+			printed := make(map[string]bool)
+			for _, cause := range e {
+				msg := cause.Error()
+				if !printed[msg] {
+					printed[msg] = true
+					messages = append(messages, msg)
 				}
 			}
-			return builder.String()
+			return strings.Join(messages, string(TypeReasonErrorSeparator)+" ")
 		}
 		return err.ErrorOrNil()
 	}

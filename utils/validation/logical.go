@@ -128,7 +128,7 @@ func (r *anyRule) checkAny(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) == 0 {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "invalid value")
+		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "")
 	}
 	return nil
 }
@@ -191,7 +191,7 @@ func (r *allRule) checkAll(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) != len(errors) {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "invalid value")
+		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "")
 	}
 	return nil
 }
@@ -252,7 +252,7 @@ func (r *noneRule) checkNone(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) > 0 {
-		return commonerrors.New(commonerrors.ErrInvalid, "invalid value")
+		return commonerrors.New(commonerrors.ErrInvalid, "must not match any of the rules")
 	}
 	return nil
 }
@@ -305,7 +305,7 @@ func (r *atMostRule) checkAtMost(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) > r.max {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "invalid value")
+		return commonerrors.WrapErrorf(commonerrors.ErrInvalid, summariseErrors(errors), "must match at most %d rules", r.max)
 	}
 	return nil
 }
@@ -354,7 +354,7 @@ func (r *exactlyRule) checkExactly(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) != r.n {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "invalid value")
+		return commonerrors.WrapErrorf(commonerrors.ErrInvalid, summariseErrors(errors), "must match exactly %d of %d rules", r.n, len(errors))
 	}
 	return nil
 }
@@ -443,7 +443,7 @@ func (r *atLeastRule) checkAtLeast(errors []error) error {
 		return err
 	}
 	if countSuccessfulRules(errors) < r.min {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, summariseErrors(errors), "invalid value")
+		return commonerrors.WrapErrorf(commonerrors.ErrInvalid, summariseErrors(errors), "must match at least %d of %d rules", r.min, len(errors))
 	}
 	return nil
 }
@@ -491,7 +491,7 @@ func Implies(antecedent, consequent validation.Rule) validation.Rule {
 		}
 		err = validation.When(antecedent.Validate(replayableValue) == nil, consequent).Validate(replayableValue)
 		if err != nil {
-			return commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid value")
+			return commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
 		}
 		return nil
 	})
@@ -522,7 +522,7 @@ func (r *impliesWithContextRule) ValidateWithContext(ctx context.Context, value 
 		return nil
 	}
 	if err := r.consequent.ValidateWithContext(ctx, replayableValue); err != nil {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid value")
+		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
 	}
 	return nil
 }
@@ -540,7 +540,7 @@ func IfThenElse(ifRule, thenRule, elseRule validation.Rule) validation.Rule {
 		}
 		condition := ifRule == nil || ifRule.Validate(replayableValue) == nil
 		if err := validation.When(condition, ruleIfNotNil(thenRule)...).Else(ruleIfNotNil(elseRule)...).Validate(replayableValue); err != nil {
-			return commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid value")
+			return commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
 		}
 		return nil
 	})
@@ -577,7 +577,7 @@ func (r *ifThenElseWithContextRule) ValidateWithContext(ctx context.Context, val
 	}
 	condition := r.ifRule == nil || r.ifRule.ValidateWithContext(ctx, replayableValue) == nil
 	if err := validation.When(condition, contextualRuleIfNotNil(r.thenRule)...).Else(contextualRuleIfNotNil(r.elseRule)...).ValidateWithContext(ctx, replayableValue); err != nil {
-		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid value")
+		return commonerrors.WrapError(commonerrors.ErrInvalid, err, "")
 	}
 	return nil
 }

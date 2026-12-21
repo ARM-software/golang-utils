@@ -26,7 +26,7 @@ normal process to make a change is as follows:
 
 1. Fork the repository.
 2. Make your change and write unit tests, please try to match the existing documentation and coding style.
-3. Add a news file describing the changes and add it in the `/changes` directory, see the section [News Files](#news_files) below.
+3. Add a [news file](#news-files) to `changes/` for each distinct change.
 4. Write a [good commit message](http://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html).
 5. Push to your fork.
 6. Submit a pull request.
@@ -44,8 +44,9 @@ News files serve a different purpose to commit messages, which are generally wri
 project. News files will form part of the release notes so should be written to target the consumer of the package or
 tool.
 
-Add at least one news file to `changes/` for each pull request. Use a single line to describe the change and its
-impact on users.
+Add one news file to `changes/` per distinct change, even when a pull request contains several changes to
+the same module. Describe each change and its impact in a single line. Keep supporting tests and documentation
+with the change they explain.
 
 Prefer this format so readers can quickly find changes relevant to them:
 
@@ -62,8 +63,9 @@ outside a Go module, use the action name or repository area instead. For example
 :sparkles: `[go-multimodules]` Added configurable concurrency for independent Go modules.
 ```
 
-Name the file `<number>.<extension>`, for example `202612181756.feature`. Use the issue number or, if there
-is no issue, the date and time in `YYYYMMDDHHMM` format. Choose the extension from the following table:
+Name the file `<number>.<extension>`, for example `202612181756.feature`. Use the issue number if available.
+If there is no issue or the filename is already taken, use a unique timestamp in `YYYYMMDDHHMM` format.
+Choose the extension from the following table:
 
 | Change Type                                                                                                             | Extension  | Version Impact  |
 |-------------------------------------------------------------------------------------------------------------------------|------------|-----------------|

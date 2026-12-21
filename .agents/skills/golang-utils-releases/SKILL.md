@@ -22,7 +22,7 @@ with `go get module@version`, tidy, and review direct and indirect changes.
 Check the Go version, tool requirements and the selected versions in other
 consumers. Test both the isolated module and the workspace.
 
-Add at least one single-line news file under `changes/` per pull request.
+Add a separate single-line news file under `changes/` for each distinct change in a pull request.
 Use `golang-utils-versioning` to choose the extension. For a breaking change,
 use `.feature` with `:boom:` and migration instructions. Do not use `.major`.
 Follow the categories and filename convention in the

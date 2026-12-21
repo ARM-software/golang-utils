@@ -40,6 +40,12 @@ type validatablePropertyOrientedFields struct {
 func (v *validatablePropertyOrientedFields) Validate() error { return nil }
 
 func TestJSONSchemaInspiredRules(t *testing.T) {
+	t.Run("nested rules report field names once without values", func(t *testing.T) {
+		value := map[string]string{"z": "secret", "a": "secret"}
+		rule := NewAllRule(NewAnyRule(AdditionalProperties("name"), AdditionalProperties("name")))
+		assert.EqualError(t, rule.Validate(value), `invalid: unexpected fields: "a", "z"`)
+		assert.EqualError(t, ForbiddenProperties("z").Validate(value), `forbidden fields: "z"`)
+	})
 	invalidCollectionInputs := []struct {
 		name  string
 		value any

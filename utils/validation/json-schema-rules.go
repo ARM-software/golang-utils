@@ -17,10 +17,12 @@ package validation
 //     https://spec.openapis.org/oas/latest.html#schema-object
 
 import (
+	"fmt"
 	"math"
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
@@ -42,7 +44,7 @@ var (
 	errDependentSchemas     = validation.NewError("validation_dependent_schemas", "must satisfy dependent schemas")
 	errPropertyNames        = validation.NewError("validation_property_names", "contains an invalid property name")
 	errPatternProperties    = validation.NewError("validation_pattern_properties", "contains an invalid property value for a matching property pattern")
-	errAdditionalProperties = validation.NewError("validation_additional_properties", "contains unsupported additional properties")
+	errAdditionalProperties = validation.NewError("validation_additional_properties", "contains an item with a key outside the allowed set")
 	errType                 = validation.NewError("validation_type", "must be of an allowed type")
 	errIntOrString          = validation.NewError("validation_int_or_string", "must be an integer or a string")
 	errEnum                 = validation.NewError("validation_enum", "must be one of the allowed values")
@@ -812,14 +814,20 @@ func AdditionalProperties(keys ...string) validation.Rule {
 		if err != nil || isNil {
 			return err
 		}
-		invalid := collection.CountBy(objectPropertyNamesFromAccessor(props), func(key string) bool {
+		invalid := collection.Filter(objectPropertyNamesFromAccessor(props), func(key string) bool {
 			return !collection.In(normalisedKeys, key, collection.StringMatch)
 		})
-		if invalid > 0 {
-			return errAdditionalProperties
-		}
-		return nil
+		return propertyError("unexpected fields", invalid)
 	})
+}
+
+func propertyError(message string, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	quoted := collection.Map(names, strconv.Quote)
+	slices.Sort(quoted)
+	return errAdditionalProperties.SetMessage(fmt.Sprintf("%s: %s", message, strings.Join(quoted, ", ")))
 }
 
 // AdditionalItems validates that a collection contains no item whose derived
@@ -1225,10 +1233,7 @@ func ForbiddenProperties(keys ...string) validation.Rule {
 		if err != nil || isNil {
 			return err
 		}
-		if countPresentProperties(props, normalisedKeys) > 0 {
-			return errAdditionalProperties
-		}
-		return nil
+		return propertyError("forbidden fields", collection.Filter(normalisedKeys, props.presentNonEmpty))
 	})
 }
 
@@ -1261,7 +1266,7 @@ func ForbiddenItemKeys[T any, K comparable](keyFunc collection.KeyFunc[T, K], ke
 			return err
 		}
 		if countPresentKeys(itemsByKey, normalisedKeys) > 0 {
-			return errAdditionalProperties
+			return errAdditionalProperties.SetMessage("contains an item with a forbidden key")
 		}
 		return nil
 	})
@@ -1341,7 +1346,7 @@ func Enum(values ...any) validation.Rule {
 		}) {
 			return nil
 		}
-		return commonerrors.WrapError(commonerrors.ErrInvalid, errEnum, "invalid value")
+		return commonerrors.WrapError(commonerrors.ErrInvalid, errEnum, "")
 	})
 }
 

@@ -58,6 +58,13 @@ func TestIgnoreCorrespondTo(t *testing.T) {
 }
 
 func TestJoin(t *testing.T) {
+	first, second := errors.New("read failed"), errors.New("read failed")
+	base := Join(first, ErrCancelled)
+	joined := Join(base, nil, first, second, ErrConflict)
+	assert.EqualError(t, joined, "read failed: "+ErrCancelled.Error()+": conflict")
+	assert.ErrorIs(t, joined, first)
+	assert.ErrorIs(t, joined, second)
+	assert.False(t, errors.Is(base, ErrConflict))
 	assert.True(t, Any(Join(ErrFailed, ErrMarshalling, ErrCancelled), ErrFailed))
 	assert.True(t, Any(Join(ErrFailed, ErrMarshalling, ErrCancelled), ErrCancelled))
 	assert.False(t, Any(Join(ErrFailed, ErrMarshalling, nil, ErrCancelled), nil))
@@ -348,6 +355,7 @@ func TestErrFromContext(t *testing.T) {
 		t.Run(fmt.Sprintf("%v (timeout)", cause.Error()), func(t *testing.T) {
 			ctx, cancel := context.WithTimeoutCause(context.Background(), time.Nanosecond, cause)
 			defer cancel()
+			<-ctx.Done()
 			err := ErrFromContext(ctx)
 			assert.True(t, Any(err, cause))
 		})
@@ -372,6 +380,7 @@ func TestErrFromContext(t *testing.T) {
 	t.Run("nil cause (timeout)", func(t *testing.T) {
 		ctx, cancel := context.WithTimeoutCause(context.Background(), time.Nanosecond, nil)
 		defer cancel()
+		<-ctx.Done()
 		err := ErrFromContext(ctx)
 		assert.True(t, Any(err, ErrTimeout))
 	})
@@ -379,6 +388,7 @@ func TestErrFromContext(t *testing.T) {
 	t.Run("non-commonerror (timeout)", func(t *testing.T) {
 		ctx, cancel := context.WithTimeoutCause(context.Background(), time.Nanosecond, errors.New(faker.Sentence()))
 		defer cancel()
+		<-ctx.Done()
 		err := ErrFromContext(ctx)
 		assert.True(t, Any(err, ErrTimeout))
 	})
