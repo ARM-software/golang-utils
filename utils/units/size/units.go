@@ -7,6 +7,7 @@ package size
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"regexp"
 	"strconv"
 	"strings"
@@ -64,6 +65,42 @@ var (
 )
 
 var sizeRegex = regexp.MustCompile(`\s*(?P<value>[+-]?\s*[0-9]+[0-9,]*[.]?[0-9]*)\s*(?P<unit>[KkMmGgTtPpEeZzYy]i?[Bb]?)?`)
+
+var byteCountRegex = regexp.MustCompile(`^([+-]?[0-9]+(?:\.[0-9]+)?)\s*([a-zA-Z]*)$`)
+
+// ParseBytes converts a byte count or a complete size string such as "1.5 KiB"
+// to a non-negative int64. Unlike [ParseSize], it rejects trailing text,
+// fractional bytes and overflow instead of rounding the result.
+func ParseBytes[T int | int64 | float64 | string](value T) (int64, error) {
+	var count *big.Rat
+	switch n := any(value).(type) {
+	case int:
+		count = big.NewRat(safecast.ToInt64(n), 1)
+	case int64:
+		count = big.NewRat(n, 1)
+	case float64:
+		count = new(big.Rat).SetFloat64(n)
+	case string:
+		parts := byteCountRegex.FindStringSubmatch(strings.TrimSpace(n))
+		if parts == nil {
+			return 0, commonerrors.New(commonerrors.ErrInvalid, "expected a byte count or a size such as 2 MiB")
+		}
+		unit, _, err := FindUnit(strings.ToUpper(parts[2]))
+		if err != nil {
+			return 0, commonerrors.WrapError(commonerrors.ErrInvalid, err, "invalid size unit")
+		}
+		// Parse the decimal quantity exactly, including integers beyond 2^53.
+		quantity, ok := new(big.Rat).SetString(parts[1])
+		if !ok {
+			return 0, commonerrors.New(commonerrors.ErrInvalid, "invalid size quantity")
+		}
+		count = quantity.Mul(quantity, new(big.Rat).SetFloat64(unit))
+	}
+	if count == nil || count.Sign() < 0 || !count.IsInt() || !count.Num().IsInt64() {
+		return 0, commonerrors.New(commonerrors.ErrOutOfRange, "expected a non-negative whole byte count within int64 range")
+	}
+	return count.Num().Int64(), nil
+}
 
 func ParseSize(s string) (value float64, err error) {
 	matches := sizeRegex.FindStringSubmatch(s)

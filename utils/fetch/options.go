@@ -8,15 +8,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
-	"math/big"
-	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/ARM-software/golang-utils/utils/collection"
 	"github.com/ARM-software/golang-utils/utils/commonerrors"
 	"github.com/ARM-software/golang-utils/utils/reflection"
-	"github.com/ARM-software/golang-utils/utils/safecast"
 	"github.com/ARM-software/golang-utils/utils/units/size"
 )
 
@@ -97,49 +93,11 @@ func WithMaxBytes(n int64) FetchOption {
 // count such as 2*size.MiB or a string such as "1.5 MB" or "512 KiB".
 // The result must be a non-negative whole number of bytes that fits in int64.
 func WithMaxSize[T int | int64 | float64 | string](limit T) FetchOption {
-	var count *big.Rat
-	switch n := any(limit).(type) {
-	case int:
-		return WithMaxBytes(safecast.ToInt64(n))
-	case int64:
-		return WithMaxBytes(n)
-	case float64:
-		count = new(big.Rat).SetFloat64(n)
-	case string:
-		var ok bool
-		count, ok = parseByteCount(n)
-		if !ok {
-			return func(*optionTarget) error {
-				return commonerrors.New(commonerrors.ErrInvalid, "expected a byte count or a size such as 2 MiB")
-			}
-		}
-	}
-	// A size limit must be exact: truncating or clamping would change the policy.
-	if count == nil || !count.IsInt() || !count.Num().IsInt64() {
-		return func(*optionTarget) error {
-			return commonerrors.New(commonerrors.ErrOutOfRange, "expected a whole byte count within int64 range")
-		}
-	}
-	return WithMaxBytes(count.Num().Int64())
-}
-
-// Match the entire input: a valid prefix must not silently set a different limit.
-var sizePattern = regexp.MustCompile(`^([+-]?[0-9]+(?:\.[0-9]+)?)\s*([a-zA-Z]*)$`)
-
-func parseByteCount(text string) (*big.Rat, bool) {
-	parts := sizePattern.FindStringSubmatch(strings.TrimSpace(text))
-	if parts == nil {
-		return nil, false
-	}
-	unit, _, err := size.FindUnit(strings.ToUpper(parts[2]))
+	n, err := size.ParseBytes(limit)
 	if err != nil {
-		return nil, false
+		return func(*optionTarget) error { return err }
 	}
-	count, ok := new(big.Rat).SetString(parts[1])
-	if !ok {
-		return nil, false
-	}
-	return count.Mul(count, new(big.Rat).SetFloat64(unit)), true
+	return WithMaxBytes(n)
 }
 
 // WithSHA256 sets a trusted hexadecimal SHA-256 digest. An empty string clears it.

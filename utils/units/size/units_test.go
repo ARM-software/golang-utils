@@ -4,6 +4,7 @@ package size
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"testing"
@@ -13,6 +14,21 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/exp/maps"
 )
+
+func TestParseBytes(t *testing.T) {
+	for input, want := range map[string]int64{
+		"1.5 KiB": 1536, "1.5 KB": 1500, " 0 B ": 0,
+		"9007199254740993": 9007199254740993, "9223372036854775807 B": math.MaxInt64,
+	} {
+		got, err := ParseBytes(input)
+		require.NoError(t, err, input)
+		assert.Equal(t, want, got, input)
+	}
+	for _, input := range []string{"1 MiB extra", "0.1 B", "-1", "8 EiB", "10 unknown"} {
+		_, err := ParseBytes(input)
+		assert.Error(t, err, input)
+	}
+}
 
 func TestSizes(t *testing.T) {
 	sizes := maps.Values(DecimalSIUnits)
