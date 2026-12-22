@@ -7,7 +7,7 @@ require (
 	github.com/bmatcuk/doublestar/v3 v3.0.0
 	github.com/bmatcuk/doublestar/v4 v4.10.7
 	github.com/djherbis/times v1.6.0
-	github.com/go-faker/faker/v4 v4.12.1
+	github.com/go-faker/faker/v4 v4.13.0
 	github.com/go-ozzo/ozzo-validation/v4 v4.6.0
 	github.com/sasha-s/go-deadlock v0.3.9
 	github.com/shirou/gopsutil/v4 v4.26.11
