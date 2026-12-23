@@ -6,7 +6,7 @@ require (
 	github.com/ARM-software/golang-utils/utils/parallelisation v1.181.0
 	github.com/go-faker/faker/v4 v4.13.0
 	github.com/go-ozzo/ozzo-validation/v4 v4.6.0
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
 	golang.org/x/net v0.65.0
