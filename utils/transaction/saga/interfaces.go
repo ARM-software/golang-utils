@@ -1,4 +1,4 @@
-// Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+// Copyright (C) 2020-2027 Arm Limited or its affiliates and Contributors. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
 // Package saga provides an implementation for the [SAGA pattern](https://microservices.io/patterns/data/saga.html) for [transaction like distribution processes](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) across multiple services without relying on a global ACID transaction.
